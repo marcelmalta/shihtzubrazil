@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shihtzuz 🐾 — Achadinhos da Shopee para Cães e Gatos</title>
+  <meta name="description" content="Os melhores achadinhos e ofertas da Shopee para cães e gatos: brinquedos, higiene e pelos, alimentação e conforto.">
+  <meta name="theme-color" content="#EE4D2D">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Cabeçalho fixo com busca em tempo real -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-row">
+        <a href="./" class="brand" id="brandHome" aria-label="Voltar ao início da Shihtzuz">
+          <h1 class="brand-title">Shihtzuz <span class="paw" aria-hidden="true">🐾</span></h1>
+          <p class="brand-subtitle">Os melhores achadinhos da Shopee para cães e gatos</p>
+        </a>
+
+        <div class="search-area">
+          <div class="search-box" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <path d="m20 20-3.8-3.8"></path>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Buscar achadinhos (ex: fonte, escova, cama, mordedor...)"
+              autocomplete="off"
+              aria-label="Buscar produtos na vitrine"
+            >
+            <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Limpar busca" hidden>&times;</button>
+          </div>
+
+          <div class="quick-shortcuts" id="quickShortcuts" role="group" aria-label="Atalhos rápidos de ofertas">
+            <button type="button" class="shortcut-pill" data-shortcut="desconto50">🔥 +50% OFF</button>
+            <button type="button" class="shortcut-pill" data-shortcut="ate25">💸 Até R$ 25</button>
+            <button type="button" class="shortcut-pill shortcut-pill--clear" id="shortcutClearBtn">✨ Limpar filtros</button>
+          </div>
+        </div>
+
+        <div class="header-badge" aria-label="Ofertas selecionadas">
+          <span class="header-badge-dot" aria-hidden="true"></span>
+          <span id="totalDealsBadge">Achadinhos selecionados</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- Filtros rápidos por pet e categoria -->
+      <section class="filters-section" aria-label="Filtros rápidos">
+        <div class="filters-toolbar">
+          <div class="filter-group" id="petFilters" role="group" aria-label="Filtrar por tipo de pet">
+            <button type="button" class="filter-pill is-active" data-pet="todos">Todos</button>
+            <button type="button" class="filter-pill" data-pet="caes">🐶 Cães</button>
+            <button type="button" class="filter-pill" data-pet="gatos">🐱 Gatos</button>
+            <button type="button" class="filter-pill" data-pet="geral">🐶🐱 Uso Geral</button>
+          </div>
+
+          <span class="filters-divider" aria-hidden="true"></span>
+
+          <div class="filter-group category-group" id="categoryFilters" role="group" aria-label="Filtrar por categoria">
+            <button type="button" class="category-chip is-active" data-category="todas">Todas categorias</button>
+            <button type="button" class="category-chip" data-category="Brinquedos">Brinquedos</button>
+            <button type="button" class="category-chip" data-category="Higiene & Pelos">Higiene &amp; Pelos</button>
+            <button type="button" class="category-chip" data-category="Alimentação">Alimentação</button>
+            <button type="button" class="category-chip" data-category="Conforto">Conforto</button>
+            <button type="button" class="category-chip" data-category="Acessórios">Acessórios</button>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <span id="resultsCount">Carregando achadinhos...</span>
+          <div class="results-controls">
+            <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar</button>
+            <select id="sortSelect" class="sort-select" aria-label="Ordenar achadinhos">
+              <option value="desconto">🔥 Maior Desconto</option>
+              <option value="preco">💰 Menor Preço</option>
+              <option value="vendas">⭐ Mais Vendidos</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vitrine de produtos -->
+      <section aria-label="Vitrine de produtos">
+        <div id="productsGrid" class="products-grid"></div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-emoji" aria-hidden="true">🐾</div>
+          <h3>Nenhum achadinho encontrado</h3>
+          <p>Tente buscar por outra palavra ou limpe os filtros para ver todas as ofertas.</p>
+          <button type="button" id="emptyResetBtn" class="empty-btn">Ver todos os produtos</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Shihtzuz 🐾</strong> — Curadoria de achadinhos da Shopee para cães e gatos.</p>
+      <p>Preços e promoções podem sofrer alterações diretamente no site da Shopee.</p>
+    </div>
+  </footer>
+
+  <!-- Modal de Link Direto (Principal) -->
+  <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <article class="modal-card">
+      <button type="button" id="modalCloseBtn" class="modal-close" aria-label="Fechar detalhes do produto">&times;</button>
+
+      <div class="modal-gallery">
+        <div class="modal-media" id="modalMedia">
+          <img id="modalImage" src="" alt="" draggable="false">
+          <span id="modalDiscount" class="discount-badge"></span>
+          <span id="modalCounter" class="modal-counter" hidden></span>
+          <button type="button" id="modalPrevBtn" class="modal-nav modal-nav--prev" aria-label="Foto anterior" hidden>&#8249;</button>
+          <button type="button" id="modalNextBtn" class="modal-nav modal-nav--next" aria-label="Próxima foto" hidden>&#8250;</button>
+        </div>
+
+        <div id="modalThumbs" class="modal-thumbs" role="tablist" aria-label="Miniaturas das fotos do produto" hidden></div>
+      </div>
+
+      <div class="modal-content">
+        <div class="modal-badges">
+          <span id="modalPetBadge" class="pet-badge"></span>
+          <span id="modalCategory" class="modal-category"></span>
+        </div>
+
+        <h2 id="modalTitle" class="modal-title"></h2>
+
+        <div class="modal-rating-row">
+          <span id="modalRating" class="modal-rating-score"></span>
+          <span aria-hidden="true">&bull;</span>
+          <span id="modalSales"></span>
+        </div>
+
+        <div class="modal-price-box">
+          <div class="modal-price-values">
+            <span id="modalPriceCurrent" class="modal-price-current"></span>
+            <span id="modalPriceOld" class="modal-price-old"></span>
+          </div>
+          <span id="modalSavings" class="modal-savings"></span>
+        </div>
+
+        <div class="cep-bar cep-bar--modal" id="cepBarModal" aria-label="Calcular prazo de entrega deste produto">
+          <form class="cep-form" id="cepFormModal" novalidate>
+            <label for="cepInputModal" class="cep-label">🚚 CEP:</label>
+            <input type="text" id="cepInputModal" class="cep-input" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" aria-label="Digite seu CEP para calcular entrega">
+            <button type="submit" id="cepBtnModal" class="cep-btn">Calcular</button>
+          </form>
+          <div class="cep-result" id="cepResultModal" aria-live="polite" hidden></div>
+        </div>
+
+        <ul class="modal-highlights" aria-label="Informações importantes do produto">
+          <li>
+            <span class="highlight-icon" aria-hidden="true">📏</span>
+            <span><strong id="modalSizeLabel">Tamanho:</strong> <span id="modalSize"></span></span>
+          </li>
+          <li>
+            <span class="highlight-icon" aria-hidden="true">🧵</span>
+            <span><strong id="modalMaterialLabel">Material:</strong> <span id="modalMaterial"></span></span>
+          </li>
+          <li>
+            <span class="highlight-icon" aria-hidden="true">✨</span>
+            <span><strong id="modalBenefitLabel">Benefício:</strong> <span id="modalBenefit"></span></span>
+          </li>
+        </ul>
+
+        <div class="modal-actions">
+          <a id="modalBuyBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-shopee">
+            <span>Comprar na Shopee com Desconto</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+
+          <button type="button" id="modalCopyBtn" class="btn-copy-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span id="modalCopyText">Copiar link de divulgação</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Toast de confirmação -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Lista de produtos editável -->
+  <script src="produtos.js"></script>
+
+  <!-- Lógica da vitrine e do modal de link direto -->
+  <script>
+    (function () {
+      const listaProdutos = Array.isArray(window.PRODUTOS) ? window.PRODUTOS : (typeof PRODUTOS !== "undefined" ? PRODUTOS : []);
+
+      const FALLBACK_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' +
+        '<rect width="400" height="400" fill="#FFF3EA"/>' +
+        '<text x="50%" y="48%" text-anchor="middle" font-size="88">🐾</text>' +
+        '<text x="50%" y="66%" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#96847A">Shihtzuz</text>' +
+        '</svg>'
+      );
+
+      const PET_CONFIG = {
+        caes: { label: "🐶 Cães", className: "pet-badge--caes" },
+        gatos: { label: "🐱 Gatos", className: "pet-badge--gatos" },
+        geral: { label: "🐶🐱 Uso Geral", className: "pet-badge--geral" }
+      };
+
+      const CEP_STORAGE_KEY = "shihtzuz_cep_entrega";
+      const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+      const PRAZOS_POR_UF = {
+        // Sudeste: 2 a 5 dias úteis
+        SP: { min: 2, max: 5 },
+        RJ: { min: 2, max: 5 },
+        MG: { min: 2, max: 5 },
+        ES: { min: 2, max: 5 },
+        // Sul e Centro-Oeste: 4 a 8 dias úteis
+        PR: { min: 4, max: 8 },
+        SC: { min: 4, max: 8 },
+        RS: { min: 4, max: 8 },
+        DF: { min: 4, max: 8 },
+        GO: { min: 4, max: 8 },
+        MT: { min: 4, max: 8 },
+        MS: { min: 4, max: 8 },
+        // Nordeste: 6 a 10 dias úteis
+        BA: { min: 6, max: 10 },
+        SE: { min: 6, max: 10 },
+        AL: { min: 6, max: 10 },
+        PE: { min: 6, max: 10 },
+        PB: { min: 6, max: 10 },
+        RN: { min: 6, max: 10 },
+        CE: { min: 6, max: 10 },
+        PI: { min: 6, max: 10 },
+        MA: { min: 6, max: 10 },
+        // Norte: 8 a 13 dias úteis
+        AM: { min: 8, max: 13 },
+        PA: { min: 8, max: 13 },
+        AC: { min: 8, max: 13 },
+        RO: { min: 8, max: 13 },
+        RR: { min: 8, max: 13 },
+        AP: { min: 8, max: 13 },
+        TO: { min: 8, max: 13 }
+      };
+
+      const state = {
+        pet: "todos",
+        categoria: "todas",
+        busca: "",
+        desconto50: false,
+        ate25: false,
+        ordenacao: "desconto",
+        produtoAberto: null,
+        modalImagens: [],
+        modalImagemIndex: 0
+      };
+
+      // Elementos da interface
+      const els = {
+        grid: document.getElementById("productsGrid"),
+        emptyState: document.getElementById("emptyState"),
+        resultsCount: document.getElementById("resultsCount"),
+        totalDealsBadge: document.getElementById("totalDealsBadge"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        quickShortcuts: document.getElementById("quickShortcuts"),
+        shortcutClearBtn: document.getElementById("shortcutClearBtn"),
+        petFilters: document.getElementById("petFilters"),
+        categoryFilters: document.getElementById("categoryFilters"),
+        sortSelect: document.getElementById("sortSelect"),
+        resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+        emptyResetBtn: document.getElementById("emptyResetBtn"),
+        brandHome: document.getElementById("brandHome"),
+
+        cepFormModal: document.getElementById("cepFormModal"),
+        cepInputModal: document.getElementById("cepInputModal"),
+        cepBtnModal: document.getElementById("cepBtnModal"),
+        cepResultModal: document.getElementById("cepResultModal"),
+
+        modal: document.getElementById("productModal"),
+        modalCloseBtn: document.getElementById("modalCloseBtn"),
+        modalMedia: document.getElementById("modalMedia"),
+        modalImage: document.getElementById("modalImage"),
+        modalDiscount: document.getElementById("modalDiscount"),
+        modalCounter: document.getElementById("modalCounter"),
+        modalPrevBtn: document.getElementById("modalPrevBtn"),
+        modalNextBtn: document.getElementById("modalNextBtn"),
+        modalThumbs: document.getElementById("modalThumbs"),
+        modalPetBadge: document.getElementById("modalPetBadge"),
+        modalCategory: document.getElementById("modalCategory"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalRating: document.getElementById("modalRating"),
+        modalSales: document.getElementById("modalSales"),
+        modalPriceCurrent: document.getElementById("modalPriceCurrent"),
+        modalPriceOld: document.getElementById("modalPriceOld"),
+        modalSavings: document.getElementById("modalSavings"),
+        modalSizeLabel: document.getElementById("modalSizeLabel"),
+        modalSize: document.getElementById("modalSize"),
+        modalMaterialLabel: document.getElementById("modalMaterialLabel"),
+        modalMaterial: document.getElementById("modalMaterial"),
+        modalBenefitLabel: document.getElementById("modalBenefitLabel"),
+        modalBenefit: document.getElementById("modalBenefit"),
+        modalBuyBtn: document.getElementById("modalBuyBtn"),
+        modalCopyBtn: document.getElementById("modalCopyBtn"),
+        modalCopyText: document.getElementById("modalCopyText"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      let copyResetTimer = null;
+      let modalFadeTimer = null;
+      let cardCarouselTimers = [];
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      function limparTimersVitrine() {
+        cardCarouselTimers.forEach(function (timerId) {
+          clearInterval(timerId);
+        });
+        cardCarouselTimers = [];
+      }
+
+      function obterImagensProduto(produto) {
+        if (produto && Array.isArray(produto.imagens)) {
+          const validas = produto.imagens.filter(function (url) {
+            return typeof url === "string" && url.trim() !== "";
+          }).map(function (url) {
+            return url.trim();
+          });
+          if (validas.length > 0) {
+            return validas;
+          }
+        }
+        if (produto && typeof produto.imagem === "string" && produto.imagem.trim() !== "") {
+          return [produto.imagem.trim()];
+        }
+        return [FALLBACK_IMAGE];
+      }
+
+      function formatarPreco(valor) {
+        return Number(valor).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+      }
+
+      function calcularDesconto(produto) {
+        if (typeof produto.desconto === "number") {
+          return Math.max(0, Math.round(produto.desconto));
+        }
+        if (!produto.precoAntigo || produto.precoAntigo <= produto.precoAtual) {
+          return 0;
+        }
+        return Math.round((1 - produto.precoAtual / produto.precoAntigo) * 100);
+      }
+
+      function normalizarTexto(texto) {
+        return String(texto || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function obterPetInfo(petKey) {
+        return PET_CONFIG[petKey] || PET_CONFIG.geral;
+      }
+
+      function gerarUrlDireta(produtoId) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("p", produtoId);
+        return url.toString();
+      }
+
+      function atualizarUrlProduto(produtoId, usarPush) {
+        try {
+          const url = new URL(window.location.href);
+          if (produtoId) {
+            url.searchParams.set("p", produtoId);
+          } else {
+            url.searchParams.delete("p");
+          }
+          if (usarPush && produtoId) {
+            window.history.pushState({ produtoId: produtoId }, "", url.toString());
+          } else {
+            window.history.replaceState({ produtoId: produtoId || null }, "", url.toString());
+          }
+        } catch (err) {
+          // Alguns navegadores restringem history API em arquivos locais (file://)
+        }
+      }
+
+      function mostrarToast(mensagem) {
+        els.toast.textContent = mensagem;
+        els.toast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      function formatarCep(valor) {
+        const digitos = String(valor || "").replace(/\D/g, "").slice(0, 8);
+        if (digitos.length > 5) {
+          return digitos.slice(0, 5) + "-" + digitos.slice(5);
+        }
+        return digitos;
+      }
+
+      function adicionarDiasUteis(dataBase, diasUteis) {
+        const data = new Date(dataBase.getTime());
+        let restantes = Math.max(0, Number(diasUteis) || 0);
+        while (restantes > 0) {
+          data.setDate(data.getDate() + 1);
+          const diaSemana = data.getDay();
+          if (diaSemana !== 0 && diaSemana !== 6) {
+            restantes -= 1;
+          }
+        }
+        return data;
+      }
+
+      function formatarDataCurta(data) {
+        return String(data.getDate()).padStart(2, "0") + "/" + MESES_CURTOS[data.getMonth()];
+      }
+
+      function renderizarResultadoCep(opcoes) {
+        const container = els.cepResultModal;
+        if (!container) return;
+
+        container.innerHTML = "";
+        container.classList.remove("is-error", "is-loading");
+
+        if (!opcoes) {
+          container.hidden = true;
+          return;
+        }
+
+        container.hidden = false;
+
+        if (opcoes.tipo === "loading") {
+          container.classList.add("is-loading");
+          const msgEl = document.createElement("span");
+          msgEl.className = "cep-delivery-text";
+          msgEl.textContent = "Consultando CEP...";
+          container.appendChild(msgEl);
+          return;
+        }
+
+        if (opcoes.tipo === "error") {
+          container.classList.add("is-error");
+          const errEl = document.createElement("span");
+          errEl.className = "cep-delivery-text";
+          errEl.textContent = opcoes.mensagem;
+          container.appendChild(errEl);
+          return;
+        }
+
+        const uf = String(opcoes.uf || "").toUpperCase();
+        const prazo = PRAZOS_POR_UF[uf] || { min: 4, max: 8 };
+        const hoje = new Date();
+        const dataMin = formatarDataCurta(adicionarDiasUteis(hoje, prazo.min));
+        const dataMax = formatarDataCurta(adicionarDiasUteis(hoje, prazo.max));
+
+        const deliveryEl = document.createElement("span");
+        deliveryEl.className = "cep-delivery-text";
+        deliveryEl.textContent = "🚚 Chega entre " + dataMin + " e " + dataMax + " em " + opcoes.cidade + "/" + uf;
+
+        const noteEl = document.createElement("span");
+        noteEl.className = "cep-delivery-note";
+        noteEl.textContent = "Prazo estimado — confirme o frete grátis na Shopee";
+
+        container.appendChild(deliveryEl);
+        container.appendChild(noteEl);
+      }
+
+      function atualizarInputCepModal(cepFormatado) {
+        if (els.cepInputModal) els.cepInputModal.value = cepFormatado;
+      }
+
+      function definirEstadoBotaoCep(carregando) {
+        if (!els.cepBtnModal) return;
+        els.cepBtnModal.disabled = carregando;
+        els.cepBtnModal.textContent = carregando ? "Calculando..." : "Calcular";
+      }
+
+      async function consultarCep(cepBruto) {
+        const cepLimpo = String(cepBruto || "").replace(/\D/g, "");
+        if (cepLimpo.length !== 8) {
+          renderizarResultadoCep({
+            tipo: "error",
+            mensagem: "Digite um CEP válido com 8 números."
+          });
+          return;
+        }
+
+        atualizarInputCepModal(formatarCep(cepLimpo));
+        definirEstadoBotaoCep(true);
+        renderizarResultadoCep({ tipo: "loading" });
+
+        try {
+          const resposta = await fetch("https://viacep.com.br/ws/" + cepLimpo + "/json/");
+          if (!resposta.ok) {
+            throw new Error("Falha na consulta");
+          }
+          const dados = await resposta.json();
+          if (dados.erro || !dados.localidade || !dados.uf) {
+            renderizarResultadoCep({
+              tipo: "error",
+              mensagem: "CEP não encontrado. Verifique os números e tente novamente."
+            });
+            return;
+          }
+
+          const registro = {
+            cep: cepLimpo,
+            cidade: dados.localidade,
+            uf: String(dados.uf).toUpperCase()
+          };
+
+          try {
+            localStorage.setItem(CEP_STORAGE_KEY, JSON.stringify(registro));
+          } catch (storageErr) {
+            // Ignora indisponibilidade de localStorage
+          }
+
+          renderizarResultadoCep(registro);
+        } catch (err) {
+          renderizarResultadoCep({
+            tipo: "error",
+            mensagem: "Não foi possível consultar o CEP agora. Tente novamente em instantes."
+          });
+        } finally {
+          definirEstadoBotaoCep(false);
+        }
+      }
+
+      function carregarCepSalvo() {
+        try {
+          const bruto = localStorage.getItem(CEP_STORAGE_KEY);
+          if (!bruto) return;
+          const salvo = JSON.parse(bruto);
+          if (salvo && salvo.cep && salvo.cidade && salvo.uf) {
+            atualizarInputCepModal(formatarCep(salvo.cep));
+            renderizarResultadoCep(salvo);
+          }
+        } catch (err) {
+          // Ignora leitura inválida do localStorage
+        }
+      }
+
+      function extrairVendasNumericas(produto) {
+        if (typeof produto.vendasNumero === "number") {
+          return produto.vendasNumero;
+        }
+        const texto = String((produto && produto.vendas) || "").toLowerCase();
+        const match = texto.match(/([\d.,]+)\s*(mi|mil|k)?/);
+        if (!match) return 0;
+
+        let numero = parseFloat(match[1].replace(/\./g, "").replace(",", ".")) || 0;
+        const sufixo = match[2];
+        if (sufixo === "mi") {
+          numero *= 1000000;
+        } else if (sufixo === "mil" || sufixo === "k") {
+          numero *= 1000;
+        }
+        return numero;
+      }
+
+      function ordenarProdutos(lista) {
+        return lista.slice().sort(function (a, b) {
+          if (state.ordenacao === "preco") {
+            const diffPreco = Number(a.precoAtual) - Number(b.precoAtual);
+            return diffPreco !== 0 ? diffPreco : calcularDesconto(b) - calcularDesconto(a);
+          }
+          if (state.ordenacao === "vendas") {
+            const diffVendas = extrairVendasNumericas(b) - extrairVendasNumericas(a);
+            if (diffVendas !== 0) return diffVendas;
+            const diffNota = (Number(b.nota) || 0) - (Number(a.nota) || 0);
+            return diffNota !== 0 ? diffNota : calcularDesconto(b) - calcularDesconto(a);
+          }
+          const diffDesconto = calcularDesconto(b) - calcularDesconto(a);
+          if (diffDesconto !== 0) return diffDesconto;
+          const diffVendas = extrairVendasNumericas(b) - extrairVendasNumericas(a);
+          return diffVendas !== 0 ? diffVendas : Number(a.precoAtual) - Number(b.precoAtual);
+        });
+      }
+
+      function filtrarProdutos() {
+        const termo = normalizarTexto(state.busca.trim());
+
+        return listaProdutos.filter(function (produto) {
+          const batePet = state.pet === "todos" || produto.pet === state.pet;
+          const bateCategoria = state.categoria === "todas" || produto.categoria === state.categoria;
+
+          if (!batePet || !bateCategoria) return false;
+          if (state.desconto50 && calcularDesconto(produto) < 50) return false;
+          if (state.ate25 && Number(produto.precoAtual) > 25) return false;
+          if (!termo) return true;
+
+          const textoBusca = normalizarTexto([
+            produto.nome,
+            produto.categoria,
+            obterPetInfo(produto.pet).label,
+            produto.detalhes && produto.detalhes.tamanho,
+            produto.detalhes && produto.detalhes.material,
+            produto.detalhes && produto.detalhes.beneficio
+          ].join(" "));
+
+          return textoBusca.includes(termo);
+        });
+      }
+
+      function criarCard(produto) {
+        const petInfo = obterPetInfo(produto.pet);
+        const desconto = calcularDesconto(produto);
+        const imagens = obterImagensProduto(produto);
+
+        const card = document.createElement("article");
+        card.className = "product-card";
+
+        const media = document.createElement("div");
+        media.className = "card-media";
+        media.tabIndex = 0;
+        media.setAttribute("role", "button");
+        media.setAttribute("aria-label", "Ver detalhes e fotos de " + produto.nome);
+
+        const slideImgs = imagens.map(function (src, index) {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = index === 0 ? produto.nome : produto.nome + " - foto " + (index + 1);
+          img.loading = "lazy";
+          if (index === 0) {
+            img.className = "is-active";
+          }
+          img.onerror = function () {
+            if (this.src !== FALLBACK_IMAGE) this.src = FALLBACK_IMAGE;
+          };
+          media.appendChild(img);
+          return img;
+        });
+
+        if (desconto > 0) {
+          const discountEl = document.createElement("span");
+          discountEl.className = "discount-badge";
+          discountEl.textContent = "-" + desconto + "% OFF";
+          media.appendChild(discountEl);
+        }
+
+        const detailsTag = document.createElement("span");
+        detailsTag.className = "card-details-tag";
+        detailsTag.setAttribute("aria-hidden", "true");
+        detailsTag.textContent = "🔍 Ver detalhes";
+        media.appendChild(detailsTag);
+
+        if (imagens.length > 1) {
+          const dotsWrap = document.createElement("div");
+          dotsWrap.className = "card-dots";
+          dotsWrap.setAttribute("aria-hidden", "true");
+
+          const dots = imagens.map(function (_, index) {
+            const dot = document.createElement("span");
+            dot.className = index === 0 ? "card-dot is-active" : "card-dot";
+            dotsWrap.appendChild(dot);
+            return dot;
+          });
+
+          media.appendChild(dotsWrap);
+
+          let currentIndex = 0;
+          let paused = false;
+
+          card.addEventListener("mouseenter", function () {
+            paused = true;
+          });
+
+          card.addEventListener("mouseleave", function () {
+            paused = false;
+          });
+
+          const timerId = setInterval(function () {
+            if (paused || document.hidden || state.produtoAberto) return;
+            slideImgs[currentIndex].classList.remove("is-active");
+            dots[currentIndex].classList.remove("is-active");
+            currentIndex = (currentIndex + 1) % slideImgs.length;
+            slideImgs[currentIndex].classList.add("is-active");
+            dots[currentIndex].classList.add("is-active");
+          }, 3000);
+
+          cardCarouselTimers.push(timerId);
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const petBadge = document.createElement("span");
+        petBadge.className = "pet-badge " + petInfo.className;
+        petBadge.textContent = petInfo.label;
+
+        const title = document.createElement("h2");
+        title.className = "card-title";
+        title.tabIndex = 0;
+        title.setAttribute("role", "button");
+        title.setAttribute("aria-label", "Ver detalhes de " + produto.nome);
+        title.textContent = produto.nome;
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+
+        const ratingEl = document.createElement("span");
+        ratingEl.className = "rating-pill";
+        ratingEl.textContent = "⭐ " + Number(produto.nota).toFixed(1);
+        meta.appendChild(ratingEl);
+
+        if (produto.vendas) {
+          const salesEl = document.createElement("span");
+          salesEl.textContent = "• " + produto.vendas;
+          meta.appendChild(salesEl);
+        }
+
+        const pricing = document.createElement("div");
+        pricing.className = "card-pricing";
+
+        if (produto.precoAntigo && produto.precoAntigo > produto.precoAtual) {
+          const oldPrice = document.createElement("span");
+          oldPrice.className = "price-old";
+          oldPrice.textContent = formatarPreco(produto.precoAntigo);
+          pricing.appendChild(oldPrice);
+        }
+
+        const currentPrice = document.createElement("span");
+        currentPrice.className = "price-current";
+        currentPrice.textContent = formatarPreco(produto.precoAtual);
+        pricing.appendChild(currentPrice);
+
+        const buyLink = document.createElement("a");
+        buyLink.className = "card-btn";
+        buyLink.href = produto.linkShopee || "https://shopee.com.br";
+        buyLink.target = "_blank";
+        buyLink.rel = "noopener noreferrer";
+        buyLink.textContent = "Comprar na Shopee ↗";
+        buyLink.addEventListener("click", function (event) {
+          event.stopPropagation();
+        });
+
+        body.appendChild(petBadge);
+        body.appendChild(title);
+        body.appendChild(meta);
+        body.appendChild(pricing);
+        body.appendChild(buyLink);
+
+        card.appendChild(media);
+        card.appendChild(body);
+
+        function abrirDetalhesCard() {
+          abrirModal(produto);
+        }
+
+        function abrirPorTeclado(event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            abrirModal(produto);
+          }
+        }
+
+        media.addEventListener("click", abrirDetalhesCard);
+        media.addEventListener("keydown", abrirPorTeclado);
+        title.addEventListener("click", abrirDetalhesCard);
+        title.addEventListener("keydown", abrirPorTeclado);
+
+        return card;
+      }
+
+      function renderizarVitrine() {
+        limparTimersVitrine();
+        const ordenados = ordenarProdutos(filtrarProdutos());
+        els.grid.innerHTML = "";
+
+        const filtroAtivo = state.pet !== "todos"
+          || state.categoria !== "todas"
+          || state.busca.trim() !== ""
+          || state.desconto50
+          || state.ate25;
+        els.resetFiltersBtn.hidden = !filtroAtivo;
+
+        const total = ordenados.length;
+        els.resultsCount.textContent = total === 1
+          ? "1 achadinho encontrado"
+          : total + " achadinhos encontrados";
+
+        if (total === 0) {
+          els.emptyState.hidden = false;
+          return;
+        }
+
+        els.emptyState.hidden = true;
+        const fragment = document.createDocumentFragment();
+        ordenados.forEach(function (produto) {
+          fragment.appendChild(criarCard(produto));
+        });
+        els.grid.appendChild(fragment);
+      }
+
+      function selecionarImagemModal(indice, imediato) {
+        const imagens = state.modalImagens;
+        const total = imagens.length;
+        if (total === 0) return;
+
+        const idx = ((indice % total) + total) % total;
+        state.modalImagemIndex = idx;
+
+        const produtoNome = state.produtoAberto ? state.produtoAberto.nome : "Produto";
+        const novaSrc = imagens[idx] || FALLBACK_IMAGE;
+        const novoAlt = total > 1
+          ? produtoNome + " - foto " + (idx + 1) + " de " + total
+          : produtoNome;
+
+        clearTimeout(modalFadeTimer);
+
+        if (imediato) {
+          els.modalImage.classList.remove("is-fading");
+          els.modalImage.src = novaSrc;
+          els.modalImage.alt = novoAlt;
+        } else {
+          els.modalImage.classList.add("is-fading");
+          modalFadeTimer = setTimeout(function () {
+            els.modalImage.src = novaSrc;
+            els.modalImage.alt = novoAlt;
+            els.modalImage.classList.remove("is-fading");
+          }, 90);
+        }
+
+        if (total > 1) {
+          els.modalCounter.textContent = (idx + 1) + " / " + total;
+        }
+
+        const thumbs = els.modalThumbs.querySelectorAll(".modal-thumb");
+        thumbs.forEach(function (thumb, thumbIdx) {
+          const ativa = thumbIdx === idx;
+          thumb.classList.toggle("is-active", ativa);
+          thumb.setAttribute("aria-selected", ativa ? "true" : "false");
+          if (ativa && !imediato) {
+            thumb.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+          }
+        });
+      }
+
+      function abrirModal(produto, opcoes) {
+        const opts = opcoes || { atualizarUrl: true };
+        const petInfo = obterPetInfo(produto.pet);
+        const desconto = calcularDesconto(produto);
+        const economia = Math.max(0, (produto.precoAntigo || 0) - produto.precoAtual);
+        const imagens = obterImagensProduto(produto);
+        const temMultiplas = imagens.length > 1;
+
+        state.produtoAberto = produto;
+        state.modalImagens = imagens;
+        state.modalImagemIndex = 0;
+
+        els.modalImage.onerror = function () {
+          if (this.src !== FALLBACK_IMAGE) this.src = FALLBACK_IMAGE;
+        };
+
+        els.modalPrevBtn.hidden = !temMultiplas;
+        els.modalNextBtn.hidden = !temMultiplas;
+        els.modalCounter.hidden = !temMultiplas;
+        els.modalThumbs.hidden = !temMultiplas;
+        els.modalThumbs.innerHTML = "";
+
+        if (temMultiplas) {
+          imagens.forEach(function (src, index) {
+            const thumbBtn = document.createElement("button");
+            thumbBtn.type = "button";
+            thumbBtn.className = index === 0 ? "modal-thumb is-active" : "modal-thumb";
+            thumbBtn.setAttribute("role", "tab");
+            thumbBtn.setAttribute("aria-selected", index === 0 ? "true" : "false");
+            thumbBtn.setAttribute("aria-label", "Ver foto " + (index + 1) + " de " + imagens.length);
+
+            const thumbImg = document.createElement("img");
+            thumbImg.src = src;
+            thumbImg.alt = "";
+            thumbImg.loading = "lazy";
+            thumbImg.onerror = function () {
+              if (this.src !== FALLBACK_IMAGE) this.src = FALLBACK_IMAGE;
+            };
+
+            thumbBtn.appendChild(thumbImg);
+            thumbBtn.addEventListener("click", function () {
+              selecionarImagemModal(index);
+            });
+            els.modalThumbs.appendChild(thumbBtn);
+          });
+        }
+
+        selecionarImagemModal(0, true);
+
+        if (desconto > 0) {
+          els.modalDiscount.textContent = "-" + desconto + "% OFF";
+          els.modalDiscount.hidden = false;
+        } else {
+          els.modalDiscount.hidden = true;
+        }
+
+        els.modalPetBadge.className = "pet-badge " + petInfo.className;
+        els.modalPetBadge.textContent = petInfo.label;
+        els.modalCategory.textContent = produto.categoria;
+
+        els.modalTitle.textContent = produto.nome;
+        els.modalRating.textContent = "⭐ " + Number(produto.nota).toFixed(1) + " na Shopee";
+        els.modalSales.textContent = produto.vendas || "Alta aprovação";
+
+        els.modalPriceCurrent.textContent = formatarPreco(produto.precoAtual);
+        if (produto.precoAntigo && produto.precoAntigo > produto.precoAtual) {
+          els.modalPriceOld.textContent = formatarPreco(produto.precoAntigo);
+          els.modalPriceOld.hidden = false;
+        } else {
+          els.modalPriceOld.hidden = true;
+        }
+
+        if (economia > 0) {
+          els.modalSavings.textContent = "Economize " + formatarPreco(economia);
+          els.modalSavings.hidden = false;
+        } else {
+          els.modalSavings.hidden = true;
+        }
+
+        const detalhes = produto.detalhes || {};
+        els.modalSizeLabel.textContent = (detalhes.tamanhoLabel || "Tamanho") + ":";
+        els.modalSize.textContent = detalhes.tamanho || "Consulte variações no anúncio";
+        els.modalMaterialLabel.textContent = (detalhes.materialLabel || "Material") + ":";
+        els.modalMaterial.textContent = detalhes.material || "Material seguro para pets";
+        els.modalBenefitLabel.textContent = (detalhes.beneficioLabel || "Benefício") + ":";
+        els.modalBenefit.textContent = detalhes.beneficio || "Mais praticidade e bem-estar no dia a dia";
+
+        els.modalBuyBtn.href = produto.linkShopee || "https://shopee.com.br";
+
+        // Reseta o estado do botão de copiar link
+        clearTimeout(copyResetTimer);
+        els.modalCopyBtn.classList.remove("is-copied");
+        els.modalCopyText.textContent = "Copiar link de divulgação";
+
+        els.modal.classList.add("is-open");
+        els.modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+
+        if (opts.atualizarUrl !== false) {
+          atualizarUrlProduto(produto.id, true);
+        }
+
+        els.modalCloseBtn.focus();
+      }
+
+      function fecharModal(opcoes) {
+        const opts = opcoes || { atualizarUrl: true };
+        if (!state.produtoAberto) return;
+
+        clearTimeout(modalFadeTimer);
+        els.modalImage.classList.remove("is-fading");
+        state.produtoAberto = null;
+        state.modalImagens = [];
+        state.modalImagemIndex = 0;
+        els.modal.classList.remove("is-open");
+        els.modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+
+        if (opts.atualizarUrl !== false) {
+          atualizarUrlProduto(null);
+        }
+      }
+
+      function copiarLinkDivulgacao() {
+        if (!state.produtoAberto) return;
+        const linkDireto = gerarUrlDireta(state.produtoAberto.id);
+
+        function marcarCopiado() {
+          els.modalCopyBtn.classList.add("is-copied");
+          els.modalCopyText.textContent = "Link copiado! Pronto para divulgar";
+          mostrarToast("Link direto copiado! 🐾");
+
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function () {
+            els.modalCopyBtn.classList.remove("is-copied");
+            els.modalCopyText.textContent = "Copiar link de divulgação";
+          }, 2400);
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(linkDireto).then(marcarCopiado).catch(function () {
+            copiarComFallback(linkDireto, marcarCopiado);
+          });
+        } else {
+          copiarComFallback(linkDireto, marcarCopiado);
+        }
+      }
+
+      function copiarComFallback(texto, onSuccess) {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = texto;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand("copy");
+          onSuccess();
+        } catch (err) {
+          mostrarToast("Copie o link pela barra de endereço.");
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      function atualizarAtalhosUI() {
+        els.quickShortcuts.querySelectorAll("[data-shortcut]").forEach(function (btn) {
+          const chave = btn.dataset.shortcut;
+          btn.classList.toggle("is-active", Boolean(state[chave]));
+        });
+      }
+
+      function resetarFiltros() {
+        state.pet = "todos";
+        state.categoria = "todas";
+        state.busca = "";
+        state.desconto50 = false;
+        state.ate25 = false;
+        state.ordenacao = "desconto";
+        els.searchInput.value = "";
+        els.clearSearchBtn.hidden = true;
+        els.sortSelect.value = "desconto";
+
+        els.petFilters.querySelectorAll(".filter-pill").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.dataset.pet === "todos");
+        });
+        els.categoryFilters.querySelectorAll(".category-chip").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.dataset.category === "todas");
+        });
+        atualizarAtalhosUI();
+
+        renderizarVitrine();
+      }
+
+      function verificarParametroUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get("p");
+        if (!slug) return;
+
+        const encontrado = listaProdutos.find(function (item) {
+          return item.id.toLowerCase() === slug.trim().toLowerCase();
+        });
+
+        if (encontrado) {
+          abrirModal(encontrado, { atualizarUrl: false });
+        }
+      }
+
+      // Eventos de busca em tempo real
+      els.searchInput.addEventListener("input", function (event) {
+        state.busca = event.target.value;
+        els.clearSearchBtn.hidden = state.busca.length === 0;
+        renderizarVitrine();
+      });
+
+      els.clearSearchBtn.addEventListener("click", function () {
+        state.busca = "";
+        els.searchInput.value = "";
+        els.clearSearchBtn.hidden = true;
+        els.searchInput.focus();
+        renderizarVitrine();
+      });
+
+      // Eventos de filtro por pet
+      els.petFilters.addEventListener("click", function (event) {
+        const btn = event.target.closest(".filter-pill");
+        if (!btn) return;
+        state.pet = btn.dataset.pet;
+
+        els.petFilters.querySelectorAll(".filter-pill").forEach(function (el) {
+          el.classList.toggle("is-active", el === btn);
+        });
+        renderizarVitrine();
+      });
+
+      // Eventos de filtro por categoria
+      els.categoryFilters.addEventListener("click", function (event) {
+        const btn = event.target.closest(".category-chip");
+        if (!btn) return;
+        state.categoria = btn.dataset.category;
+
+        els.categoryFilters.querySelectorAll(".category-chip").forEach(function (el) {
+          el.classList.toggle("is-active", el === btn);
+        });
+        renderizarVitrine();
+      });
+
+      // Eventos dos atalhos rápidos abaixo da busca
+      els.quickShortcuts.addEventListener("click", function (event) {
+        const btn = event.target.closest(".shortcut-pill");
+        if (!btn) return;
+
+        if (btn === els.shortcutClearBtn) {
+          resetarFiltros();
+          return;
+        }
+
+        const chave = btn.dataset.shortcut;
+        if (!chave) return;
+        state[chave] = !state[chave];
+        atualizarAtalhosUI();
+        renderizarVitrine();
+      });
+
+      // Evento do seletor de ordenação
+      els.sortSelect.addEventListener("change", function (event) {
+        state.ordenacao = event.target.value;
+        renderizarVitrine();
+      });
+
+      // Eventos do campo e formulário de CEP dentro do modal
+      if (els.cepInputModal) {
+        els.cepInputModal.addEventListener("input", function (event) {
+          atualizarInputCepModal(formatarCep(event.target.value));
+        });
+      }
+
+      if (els.cepFormModal) {
+        els.cepFormModal.addEventListener("submit", function (event) {
+          event.preventDefault();
+          consultarCep(els.cepInputModal.value);
+        });
+      }
+
+      // Resetar filtros
+      els.resetFiltersBtn.addEventListener("click", resetarFiltros);
+      els.emptyResetBtn.addEventListener("click", resetarFiltros);
+      els.brandHome.addEventListener("click", function (event) {
+        event.preventDefault();
+        fecharModal();
+        resetarFiltros();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Eventos do modal
+      els.modalCloseBtn.addEventListener("click", function () {
+        fecharModal();
+      });
+
+      els.modal.addEventListener("click", function (event) {
+        if (event.target === els.modal) {
+          fecharModal();
+        }
+      });
+
+      els.modalPrevBtn.addEventListener("click", function () {
+        selecionarImagemModal(state.modalImagemIndex - 1);
+      });
+
+      els.modalNextBtn.addEventListener("click", function () {
+        selecionarImagemModal(state.modalImagemIndex + 1);
+      });
+
+      els.modalMedia.addEventListener("touchstart", function (event) {
+        if (state.modalImagens.length <= 1 || !event.touches || event.touches.length !== 1) return;
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+      }, { passive: true });
+
+      els.modalMedia.addEventListener("touchend", function (event) {
+        if (state.modalImagens.length <= 1 || !event.changedTouches || event.changedTouches.length !== 1) return;
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        const deltaY = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(deltaX) >= 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          selecionarImagemModal(state.modalImagemIndex + (deltaX < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      document.addEventListener("keydown", function (event) {
+        if (!state.produtoAberto) return;
+        if (event.key === "Escape") {
+          fecharModal();
+        } else if (event.key === "ArrowLeft" && state.modalImagens.length > 1) {
+          selecionarImagemModal(state.modalImagemIndex - 1);
+        } else if (event.key === "ArrowRight" && state.modalImagens.length > 1) {
+          selecionarImagemModal(state.modalImagemIndex + 1);
+        }
+      });
+
+      els.modalCopyBtn.addEventListener("click", copiarLinkDivulgacao);
+
+      window.addEventListener("popstate", function () {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get("p");
+        if (slug) {
+          const encontrado = listaProdutos.find(function (item) {
+            return item.id.toLowerCase() === slug.trim().toLowerCase();
+          });
+          if (encontrado) {
+            abrirModal(encontrado, { atualizarUrl: false });
+            return;
+          }
+        }
+        fecharModal({ atualizarUrl: false });
+      });
+
+      // Inicialização
+      els.totalDealsBadge.textContent = listaProdutos.length + " achadinhos selecionados";
+      els.sortSelect.value = state.ordenacao;
+      carregarCepSalvo();
+      renderizarVitrine();
+      verificarParametroUrl();
+    })();
+  </script>
+</body>
+</html>
