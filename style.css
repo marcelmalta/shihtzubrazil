@@ -198,14 +198,65 @@ button {
   color: transparent;
 }
 
+.brand-subtitle-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 1px;
+}
+
 .brand-subtitle {
   margin: 0;
   font-size: 0.66rem;
   color: #cfc5b4;
   font-weight: 500;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.header-store-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.header-store-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 4px;
+  border-radius: var(--radius-pill);
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.header-store-chip svg {
+  display: block;
+  height: 11px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.header-store-chip--shopee {
+  background: var(--shopee);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.header-store-chip--ml {
+  background: var(--ml);
+  color: var(--ml-navy);
+  border: 1px solid rgba(45, 50, 119, 0.22);
+}
+
+.header-store-chip--amazon {
+  background: var(--amazon);
+  color: #ffffff;
+  border: 1px solid rgba(255, 153, 0, 0.72);
 }
 
 .search-area {
@@ -638,11 +689,11 @@ button {
 
 .product-card--ml {
   font-family: "Figtree", "Plus Jakarta Sans", sans-serif;
-  border-color: #e6e6e6;
+  border-color: #e8e1b5;
 }
 
 .product-card--ml:hover {
-  border-color: rgba(52, 131, 250, 0.45);
+  border-color: rgba(52, 131, 250, 0.55);
 }
 
 .product-card--amazon {
@@ -718,14 +769,18 @@ button {
 }
 
 .card-store-banner--ml {
-  background: var(--ml);
+  background: linear-gradient(180deg, #fff159 0%, #ffe600 100%);
   color: var(--ml-navy);
-  border-bottom-color: rgba(45, 50, 119, 0.14);
+  border-bottom: 1px solid #e6cf00;
+}
+
+.card-store-banner--ml .banner-store-name--short {
+  font-size: 0.5rem;
+  letter-spacing: -0.025em;
 }
 
 .card-store-banner--ml .store-mark--ml {
-  background: var(--ml-navy);
-  color: var(--ml);
+  background: transparent;
   box-shadow: none;
 }
 
@@ -1099,30 +1154,41 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 13px;
-  height: 13px;
-  padding: 0 2px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
   border-radius: 3px;
-  font-size: 0.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
   line-height: 1;
   flex-shrink: 0;
+}
+
+.store-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .store-mark--shopee {
   background: var(--shopee);
   color: #ffffff;
+  padding: 1px;
+}
+
+.card-store-banner--shopee .store-mark--shopee {
+  background: transparent;
+  padding: 0;
 }
 
 .store-mark--ml {
-  background: var(--ml);
-  color: var(--ml-navy);
-  box-shadow: 0 0 0 1px rgba(45, 50, 119, 0.16) inset;
+  width: 19px;
+  height: 13px;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .store-mark--amazon {
-  background: var(--amazon);
+  background: #131921;
   color: var(--amazon-accent);
 }
 
@@ -2144,6 +2210,16 @@ button {
     font-size: 0.76rem;
   }
 
+  .header-store-chip {
+    gap: 4px;
+    padding: 2px 8px 2px 5px;
+    font-size: 0.68rem;
+  }
+
+  .header-store-chip svg {
+    height: 13px;
+  }
+
   .search-area {
     gap: 7px;
   }
@@ -2279,11 +2355,23 @@ button {
   }
 
   .store-mark {
-    min-width: 16px;
-    height: 16px;
-    padding: 0 3px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
     border-radius: 4px;
-    font-size: 0.6rem;
+  }
+
+  .store-mark--shopee {
+    padding: 2px;
+  }
+
+  .card-store-banner--shopee .store-mark--shopee {
+    padding: 0;
+  }
+
+  .store-mark--ml {
+    width: 24px;
+    height: 16px;
   }
 
   .banner-discount {
