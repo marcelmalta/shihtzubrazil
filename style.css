@@ -137,7 +137,7 @@ button {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 8px;
+  padding: 0 6px;
 }
 
 /* ============================================================================
@@ -465,8 +465,40 @@ button {
   display: none;
 }
 
+.carousel-toggle-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.62rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.carousel-toggle-btn:hover {
+  background: var(--brand-gold-soft);
+  border-color: var(--brand-gold-deep);
+}
+
+.carousel-toggle-btn[aria-pressed="true"] {
+  background: var(--brand-dark);
+  border-color: var(--brand-gold);
+  color: var(--brand-gold-bright);
+}
+
+.carousel-toggle-btn[hidden] {
+  display: none;
+}
+
 /* ============================================================================
-   VITRINE DE CARDS (MOBILE-FIRST: 2 COLUNAS NO CELULAR)
+   VITRINE DE CARDS (MOBILE-FIRST: 3 COLUNAS COMPACTAS + CARROSSEL)
    ============================================================================ */
 
 .main-content {
@@ -476,14 +508,48 @@ button {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.products-grid--carousels {
+  display: flex;
+  flex-direction: column;
   gap: 7px;
+}
+
+.carousel-row {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.carousel-track {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 1px 0 3px;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-track .product-card {
+  flex: 0 0 calc((100% - 12px) / 3);
+  min-width: 0;
 }
 
 .product-card {
   background: var(--surface);
   border: 1px solid #e5e5e5;
-  border-radius: 9px;
+  border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -527,9 +593,9 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  padding: 4px 6px;
-  font-size: 0.62rem;
+  gap: 2px;
+  padding: 3px 4px;
+  font-size: 0.54rem;
   font-weight: 700;
   line-height: 1.15;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
@@ -539,7 +605,7 @@ button {
 .banner-store-left {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -549,11 +615,19 @@ button {
   white-space: nowrap;
 }
 
+.banner-store-name--full {
+  display: none;
+}
+
+.banner-store-name--short {
+  display: inline;
+}
+
 .banner-discount {
   flex-shrink: 0;
-  font-size: 0.59rem;
+  font-size: 0.52rem;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 1px 3px;
   border-radius: 4px;
   white-space: nowrap;
 }
@@ -610,7 +684,7 @@ button {
   position: relative;
   width: 100%;
   flex-shrink: 0;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 6 / 5;
   background: #ffffff;
   border-bottom: 1px solid var(--border);
   overflow: hidden;
@@ -628,7 +702,7 @@ button {
   inset: 0;
   width: 100%;
   height: 100%;
-  padding: 4px;
+  padding: 3px;
   object-fit: contain;
   object-position: center;
   background: #ffffff;
@@ -639,11 +713,11 @@ button {
 
 .card-media .card-media-pet {
   position: absolute;
-  top: 4px;
-  left: 4px;
+  top: 3px;
+  left: 3px;
   z-index: 3;
-  font-size: 0.56rem;
-  padding: 1px 5px;
+  font-size: 0.48rem;
+  padding: 1px 4px;
   line-height: 1.2;
   pointer-events: none;
 }
@@ -727,11 +801,11 @@ button {
 }
 
 .card-body {
-  padding: 6px 6px 7px;
+  padding: 4px 4px 5px;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 3px;
+  gap: 2px;
 }
 
 .pet-badge {
@@ -767,15 +841,15 @@ button {
 
 .card-title {
   margin: 0;
-  font-size: 0.74rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  line-height: 1.22;
+  line-height: 1.18;
   color: var(--ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.44em;
+  min-height: 2.36em;
   cursor: pointer;
   border-radius: 4px;
   transition: color 0.16s ease;
@@ -802,8 +876,8 @@ button {
   align-items: center;
   flex-wrap: nowrap;
   overflow: hidden;
-  gap: 3px;
-  font-size: 0.64rem;
+  gap: 2px;
+  font-size: 0.54rem;
   color: var(--ink-muted);
 }
 
@@ -815,7 +889,7 @@ button {
 }
 
 .rating-stars {
-  font-size: 0.62rem;
+  font-size: 0.52rem;
   letter-spacing: -0.05em;
   line-height: 1;
   color: var(--star);
@@ -856,52 +930,56 @@ button {
 .price-old-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 2px;
   line-height: 1.1;
 }
 
 .price-old {
-  font-size: 0.64rem;
+  font-size: 0.52rem;
   color: var(--ink-light);
   text-decoration: line-through;
+  white-space: nowrap;
 }
 
 .price-save-value {
-  font-size: 0.6rem;
+  font-size: 0.49rem;
   font-weight: 700;
   color: var(--both-ink);
   background: var(--both-bg);
-  padding: 1px 4px;
-  border-radius: 4px;
+  padding: 0 3px;
+  border-radius: 3px;
   white-space: nowrap;
 }
 
 .price-main-row {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
+  gap: 3px;
 }
 
 .price-current {
-  font-size: 0.98rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: var(--brand-dark);
   letter-spacing: -0.02em;
   line-height: 1.15;
+  white-space: nowrap;
 }
 
 .price-inline-off {
-  font-size: 0.63rem;
+  font-size: 0.52rem;
   font-weight: 700;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .product-card--shopee .card-pricing {
   background: var(--shopee-price-bg);
-  padding: 4px 5px;
-  border-radius: 5px;
+  padding: 3px 4px;
+  border-radius: 4px;
 }
 
 .product-card--shopee .price-current {
@@ -913,8 +991,8 @@ button {
 .product-card--shopee .price-inline-off {
   background: var(--shopee-tag-bg);
   color: var(--shopee);
-  font-size: 0.6rem;
-  padding: 1px 4px;
+  font-size: 0.5rem;
+  padding: 1px 3px;
   border-radius: 3px;
 }
 
@@ -951,11 +1029,11 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 3px;
-  border-radius: 4px;
-  font-size: 0.6rem;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-size: 0.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -1056,12 +1134,18 @@ button {
 }
 
 .compare-pill--inline {
-  font-size: 0.6rem;
-  padding: 2px 5px;
+  font-size: 0.5rem;
+  padding: 1px 4px;
+  width: 100%;
   max-width: 100%;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.compare-pill + .shipping-pill {
+  display: none;
 }
 
 .compare-pill:hover {
@@ -1081,16 +1165,24 @@ button {
   border: 1px solid transparent;
   background: var(--shopee);
   color: #ffffff;
-  font-size: 0.69rem;
+  font-size: 0.62rem;
   font-weight: 700;
   line-height: 1.2;
-  padding: 6px 5px;
-  border-radius: 6px;
+  padding: 4px 3px;
+  border-radius: 5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   box-shadow: 0 4px 12px var(--shopee-shadow);
   transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.btn-label-full {
+  display: none;
+}
+
+.btn-label-short {
+  display: inline;
 }
 
 .card-btn:hover {
@@ -1989,9 +2081,13 @@ button {
    RESPONSIVIDADE (TELAS MUITO PEQUENAS, TABLET E DESKTOP)
    ============================================================================ */
 
-@media (max-width: 349px) {
+@media (max-width: 320px) {
   .products-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .carousel-track .product-card {
+    flex: 0 0 calc((100% - 6px) / 2);
   }
 }
 
@@ -2105,6 +2201,18 @@ button {
     gap: 14px;
   }
 
+  .products-grid--carousels {
+    gap: 14px;
+  }
+
+  .carousel-track {
+    gap: 10px;
+  }
+
+  .carousel-track .product-card {
+    flex: 0 0 calc((100% - 30px) / 4);
+  }
+
   .product-card {
     border-radius: 12px;
   }
@@ -2113,6 +2221,22 @@ button {
     gap: 6px;
     padding: 7px 10px;
     font-size: 0.72rem;
+  }
+
+  .banner-store-name--full {
+    display: inline;
+  }
+
+  .banner-store-name--short {
+    display: none;
+  }
+
+  .store-mark {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 4px;
+    font-size: 0.6rem;
   }
 
   .banner-discount {
@@ -2175,6 +2299,11 @@ button {
     font-size: 0.72rem;
   }
 
+  .price-old-row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
   .price-old {
     font-size: 0.73rem;
   }
@@ -2182,6 +2311,11 @@ button {
   .price-save-value {
     font-size: 0.66rem;
     padding: 1px 5px;
+  }
+
+  .price-main-row {
+    flex-wrap: wrap;
+    gap: 5px;
   }
 
   .price-current {
@@ -2203,8 +2337,13 @@ button {
   }
 
   .compare-pill--inline {
+    width: auto;
     font-size: 0.66rem;
     padding: 2px 7px;
+  }
+
+  .compare-pill + .shipping-pill {
+    display: inline-flex;
   }
 
   .shipping-pill,
@@ -2218,6 +2357,14 @@ button {
     font-size: 0.78rem;
     padding: 8px 8px;
     border-radius: 8px;
+  }
+
+  .btn-label-full {
+    display: inline;
+  }
+
+  .btn-label-short {
+    display: none;
   }
 
   .discount-badge {
@@ -2297,11 +2444,23 @@ button {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
+
+  .carousel-track {
+    gap: 12px;
+  }
+
+  .carousel-track .product-card {
+    flex: 0 0 calc((100% - 48px) / 5);
+  }
 }
 
 @media (min-width: 1200px) {
   .products-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  .carousel-track .product-card {
+    flex: 0 0 calc((100% - 60px) / 6);
   }
 }

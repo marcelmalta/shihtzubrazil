@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -65,6 +65,7 @@
         <div class="results-bar">
           <div class="results-top-row">
             <span id="resultsCount">Carregando achadinhos...</span>
+            <button type="button" id="carouselToggleBtn" class="carousel-toggle-btn" aria-pressed="false" title="Pausar rolagem automática" aria-label="Pausar rolagem automática">⏸</button>
             <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar</button>
           </div>
           <div class="results-controls">
@@ -213,7 +214,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Lista de produtos editável -->
-  <script src="produtos.js?v=2"></script>
+  <script src="produtos.js?v=3"></script>
 
   <!-- Lógica da vitrine e do modal de link direto -->
   <script>
@@ -321,6 +322,7 @@
         desconto50: false,
         ate25: false,
         ordenacao: "desconto",
+        carrosselPausado: false,
         produtoAberto: null,
         modalImagens: [],
         modalImagemIndex: 0
@@ -331,6 +333,7 @@
         grid: document.getElementById("productsGrid"),
         emptyState: document.getElementById("emptyState"),
         resultsCount: document.getElementById("resultsCount"),
+        carouselToggleBtn: document.getElementById("carouselToggleBtn"),
         totalDealsBadge: document.getElementById("totalDealsBadge"),
         searchInput: document.getElementById("searchInput"),
         clearSearchBtn: document.getElementById("clearSearchBtn"),
@@ -381,14 +384,27 @@
       let copyResetTimer = null;
       let modalFadeTimer = null;
       let cardCarouselTimers = [];
+      let carouselRows = [];
+      let carouselRafId = null;
+      let carouselLastTs = 0;
       let touchStartX = 0;
       let touchStartY = 0;
+
+      function pararCarrosseis() {
+        if (carouselRafId !== null) {
+          cancelAnimationFrame(carouselRafId);
+          carouselRafId = null;
+        }
+        carouselRows = [];
+        carouselLastTs = 0;
+      }
 
       function limparTimersVitrine() {
         cardCarouselTimers.forEach(function (timerId) {
           clearInterval(timerId);
         });
         cardCarouselTimers = [];
+        pararCarrosseis();
       }
 
       function obterImagensProduto(produto) {
@@ -600,7 +616,8 @@
         });
       }
 
-      function criarCard(produto) {
+      function criarCard(produto, opcoes) {
+        const isClone = Boolean(opcoes && opcoes.isClone);
         const petInfo = obterPetInfo(produto.pet);
         const ofertas = obterOfertasProduto(produto);
         const melhorOferta = ofertas[0];
@@ -611,6 +628,9 @@
 
         const card = document.createElement("article");
         card.className = ("product-card " + melhorLojaInfo.cardClass).trim();
+        if (isClone) {
+          card.setAttribute("aria-hidden", "true");
+        }
 
         const storeBanner = document.createElement("div");
         storeBanner.className = ("card-store-banner " + melhorLojaInfo.bannerClass).trim();
@@ -619,12 +639,19 @@
         bannerLeft.className = "banner-store-left";
         bannerLeft.appendChild(criarMarcaLoja(melhorLojaInfo));
 
-        const bannerName = document.createElement("span");
-        bannerName.className = "banner-store-name";
-        bannerName.textContent = ofertas.length > 1
+        const bannerNameFull = document.createElement("span");
+        bannerNameFull.className = "banner-store-name banner-store-name--full";
+        bannerNameFull.textContent = ofertas.length > 1
           ? melhorLojaInfo.menorTexto
           : melhorLojaInfo.nomeCurto;
-        bannerLeft.appendChild(bannerName);
+        bannerLeft.appendChild(bannerNameFull);
+
+        const bannerNameShort = document.createElement("span");
+        bannerNameShort.className = "banner-store-name banner-store-name--short";
+        bannerNameShort.textContent = melhorOferta.loja === "mercadolivre"
+          ? "ML"
+          : melhorLojaInfo.nomeCurto;
+        bannerLeft.appendChild(bannerNameShort);
         storeBanner.appendChild(bannerLeft);
 
         const bannerTag = document.createElement("span");
@@ -686,27 +713,29 @@
 
           media.appendChild(dotsWrap);
 
-          let currentIndex = 0;
-          let paused = false;
+          if (!isClone) {
+            let currentIndex = 0;
+            let paused = false;
 
-          card.addEventListener("mouseenter", function () {
-            paused = true;
-          });
+            card.addEventListener("mouseenter", function () {
+              paused = true;
+            });
 
-          card.addEventListener("mouseleave", function () {
-            paused = false;
-          });
+            card.addEventListener("mouseleave", function () {
+              paused = false;
+            });
 
-          const timerId = setInterval(function () {
-            if (paused || document.hidden || state.produtoAberto) return;
-            slideImgs[currentIndex].classList.remove("is-active");
-            dots[currentIndex].classList.remove("is-active");
-            currentIndex = (currentIndex + 1) % slideImgs.length;
-            slideImgs[currentIndex].classList.add("is-active");
-            dots[currentIndex].classList.add("is-active");
-          }, 3000);
+            const timerId = setInterval(function () {
+              if (paused || document.hidden || state.produtoAberto) return;
+              slideImgs[currentIndex].classList.remove("is-active");
+              dots[currentIndex].classList.remove("is-active");
+              currentIndex = (currentIndex + 1) % slideImgs.length;
+              slideImgs[currentIndex].classList.add("is-active");
+              dots[currentIndex].classList.add("is-active");
+            }, 3000);
 
-          cardCarouselTimers.push(timerId);
+            cardCarouselTimers.push(timerId);
+          }
         }
 
         const body = document.createElement("div");
@@ -821,7 +850,18 @@
         buyLink.href = melhorOferta.link;
         buyLink.target = "_blank";
         buyLink.rel = "noopener noreferrer";
-        buyLink.textContent = melhorLojaInfo.comprarCard;
+        if (isClone) buyLink.tabIndex = -1;
+
+        const buyLabelFull = document.createElement("span");
+        buyLabelFull.className = "btn-label-full";
+        buyLabelFull.textContent = melhorLojaInfo.comprarCard;
+        buyLink.appendChild(buyLabelFull);
+
+        const buyLabelShort = document.createElement("span");
+        buyLabelShort.className = "btn-label-short";
+        buyLabelShort.textContent = "Comprar";
+        buyLink.appendChild(buyLabelShort);
+
         buyLink.addEventListener("click", function (event) {
           event.stopPropagation();
         });
@@ -837,6 +877,11 @@
         card.appendChild(storeBanner);
         card.appendChild(media);
         card.appendChild(body);
+
+        if (isClone) {
+          media.tabIndex = -1;
+          title.tabIndex = -1;
+        }
 
         function abrirDetalhesCard() {
           abrirModal(produto);
@@ -855,6 +900,95 @@
         title.addEventListener("keydown", abrirPorTeclado);
 
         return card;
+      }
+
+      function iniciarLoopCarrosseis() {
+        if (carouselRows.length === 0) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        carouselLastTs = 0;
+
+        function step(ts) {
+          if (!carouselLastTs) carouselLastTs = ts;
+          const dt = Math.min(0.05, Math.max(0, (ts - carouselLastTs) / 1000));
+          carouselLastTs = ts;
+
+          if (!document.hidden && !state.produtoAberto && !state.carrosselPausado) {
+            carouselRows.forEach(function (row) {
+              if (row.paused || ts < row.resumeAt) return;
+              const half = row.track.scrollWidth / 2;
+              if (half <= row.track.clientWidth) return;
+              row.pos += row.speed * dt;
+              if (row.pos >= half) {
+                row.pos -= half;
+              }
+              row.track.scrollLeft = row.pos;
+            });
+          }
+
+          carouselRafId = requestAnimationFrame(step);
+        }
+
+        carouselRafId = requestAnimationFrame(step);
+      }
+
+      function criarLinhaCarrossel(itensLinha, indiceLinha) {
+        const rowWrap = document.createElement("div");
+        rowWrap.className = "carousel-row";
+
+        const track = document.createElement("div");
+        track.className = "carousel-track";
+
+        const speeds = [22, 17, 25, 19, 23, 18];
+        const rowState = {
+          track: track,
+          speed: speeds[indiceLinha % speeds.length],
+          pos: 0,
+          paused: false,
+          resumeAt: 0
+        };
+
+        itensLinha.forEach(function (produto) {
+          track.appendChild(criarCard(produto));
+        });
+        itensLinha.forEach(function (produto) {
+          track.appendChild(criarCard(produto, { isClone: true }));
+        });
+
+        track.addEventListener("mouseenter", function () {
+          rowState.paused = true;
+        });
+
+        track.addEventListener("mouseleave", function () {
+          rowState.pos = track.scrollLeft;
+          rowState.paused = false;
+        });
+
+        track.addEventListener("touchstart", function () {
+          rowState.paused = true;
+        }, { passive: true });
+
+        track.addEventListener("pointerdown", function () {
+          rowState.paused = true;
+        }, { passive: true });
+
+        function agendarRetomada() {
+          rowState.pos = track.scrollLeft;
+          rowState.paused = false;
+          rowState.resumeAt = performance.now() + 2400;
+        }
+
+        track.addEventListener("touchend", agendarRetomada, { passive: true });
+        track.addEventListener("touchcancel", agendarRetomada, { passive: true });
+        track.addEventListener("pointerup", agendarRetomada, { passive: true });
+        track.addEventListener("wheel", function () {
+          rowState.pos = track.scrollLeft;
+          rowState.resumeAt = performance.now() + 2400;
+        }, { passive: true });
+
+        rowWrap.appendChild(track);
+        carouselRows.push(rowState);
+        return rowWrap;
       }
 
       function renderizarVitrine() {
@@ -883,17 +1017,42 @@
         els.resultsCount.appendChild(countNumEl);
         els.resultsCount.appendChild(countSuffixEl);
 
+        if (els.carouselToggleBtn) {
+          els.carouselToggleBtn.hidden = total <= 6;
+        }
+
         if (total === 0) {
+          els.grid.classList.remove("products-grid--carousels");
           els.emptyState.hidden = false;
           return;
         }
 
         els.emptyState.hidden = true;
         const fragment = document.createDocumentFragment();
-        ordenados.forEach(function (produto) {
-          fragment.appendChild(criarCard(produto));
-        });
+
+        if (total <= 6) {
+          els.grid.classList.remove("products-grid--carousels");
+          ordenados.forEach(function (produto) {
+            fragment.appendChild(criarCard(produto));
+          });
+          els.grid.appendChild(fragment);
+          return;
+        }
+
+        els.grid.classList.add("products-grid--carousels");
+        const numLinhas = total >= 24 ? Math.min(6, Math.ceil(total / 14)) : (total >= 14 ? 2 : 1);
+        const tamanhoBase = Math.ceil(total / numLinhas);
+
+        for (let i = 0; i < numLinhas; i += 1) {
+          const inicio = i * tamanhoBase;
+          const fatia = ordenados.slice(inicio, inicio + tamanhoBase);
+          if (fatia.length > 0) {
+            fragment.appendChild(criarLinhaCarrossel(fatia, i));
+          }
+        }
+
         els.grid.appendChild(fragment);
+        iniciarLoopCarrosseis();
       }
 
       function selecionarImagemModal(indice, imediato) {
@@ -1313,6 +1472,25 @@
         state.ordenacao = event.target.value;
         renderizarVitrine();
       });
+
+      // Pausar / retomar rolagem automática do carrossel
+      if (els.carouselToggleBtn) {
+        els.carouselToggleBtn.addEventListener("click", function () {
+          state.carrosselPausado = !state.carrosselPausado;
+          els.carouselToggleBtn.textContent = state.carrosselPausado ? "▶" : "⏸";
+          els.carouselToggleBtn.setAttribute("aria-pressed", state.carrosselPausado ? "true" : "false");
+          els.carouselToggleBtn.title = state.carrosselPausado
+            ? "Retomar rolagem automática"
+            : "Pausar rolagem automática";
+          els.carouselToggleBtn.setAttribute("aria-label", els.carouselToggleBtn.title);
+          if (!state.carrosselPausado) {
+            carouselRows.forEach(function (row) {
+              row.pos = row.track.scrollLeft;
+              row.resumeAt = 0;
+            });
+          }
+        });
+      }
 
       // Resetar filtros
       els.resetFiltersBtn.addEventListener("click", resetarFiltros);
