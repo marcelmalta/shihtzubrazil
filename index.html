@@ -261,7 +261,7 @@
           nomeCurto: "Mercado Livre",
           sigla: "ML",
           menorTexto: "Menor no ML",
-          comprarCard: "Comprar no Mercado Livre ↗",
+          comprarCard: "Comprar no ML ↗",
           comprarModal: "Comprar agora no Mercado Livre ↗",
           bannerClass: "card-store-banner--ml",
           modalCardClass: "modal-card--ml",
@@ -665,6 +665,11 @@
           return img;
         });
 
+        const petBadge = document.createElement("span");
+        petBadge.className = "pet-badge card-media-pet " + petInfo.className;
+        petBadge.textContent = petInfo.label;
+        media.appendChild(petBadge);
+
         const detailsTag = document.createElement("span");
         detailsTag.className = "card-details-tag";
         detailsTag.setAttribute("aria-hidden", "true");
@@ -711,10 +716,6 @@
         const body = document.createElement("div");
         body.className = "card-body";
 
-        const petBadge = document.createElement("span");
-        petBadge.className = "pet-badge " + petInfo.className;
-        petBadge.textContent = petInfo.label;
-
         const title = document.createElement("h2");
         title.className = "card-title";
         title.tabIndex = 0;
@@ -738,6 +739,7 @@
 
         if (produto.vendas) {
           const salesEl = document.createElement("span");
+          salesEl.className = "card-sales";
           salesEl.textContent = "• " + produto.vendas;
           meta.appendChild(salesEl);
         }
@@ -745,11 +747,25 @@
         const pricing = document.createElement("div");
         pricing.className = "card-pricing";
 
-        if (produto.precoAntigo && menorPreco > 0 && produto.precoAntigo > menorPreco) {
+        const economia = (produto.precoAntigo && menorPreco > 0 && produto.precoAntigo > menorPreco)
+          ? (produto.precoAntigo - menorPreco)
+          : 0;
+
+        if (economia > 0) {
+          const oldRow = document.createElement("div");
+          oldRow.className = "price-old-row";
+
           const oldPrice = document.createElement("span");
           oldPrice.className = "price-old";
           oldPrice.textContent = formatarPreco(produto.precoAntigo);
-          pricing.appendChild(oldPrice);
+          oldRow.appendChild(oldPrice);
+
+          const saveValue = document.createElement("span");
+          saveValue.className = "price-save-value";
+          saveValue.textContent = "-" + formatarPreco(economia);
+          oldRow.appendChild(saveValue);
+
+          pricing.appendChild(oldRow);
         }
 
         const priceMainRow = document.createElement("div");
@@ -775,10 +791,18 @@
         storeRow.className = "card-store-row";
 
         if (ofertas.length > 1) {
+          const segundaOferta = ofertas[1];
+          const segundaLojaInfo = obterLojaInfo(segundaOferta.loja);
+          const nomeSegunda = segundaOferta.loja === "mercadolivre" ? "ML" : segundaLojaInfo.nomeCurto;
+
           const compareBtn = document.createElement("button");
           compareBtn.type = "button";
-          compareBtn.className = "compare-pill";
-          compareBtn.textContent = "⚖️ Compare em " + ofertas.length + " lojas";
+          compareBtn.className = "compare-pill compare-pill--inline";
+          compareBtn.title = "Comparar preços entre lojas";
+          compareBtn.setAttribute("aria-label", "Comparar preços entre lojas");
+          compareBtn.textContent = segundaOferta.preco > 0
+            ? "⚖️ " + nomeSegunda + ": " + formatarPreco(segundaOferta.preco)
+            : "⚖️ Compare " + ofertas.length + " lojas";
           compareBtn.addEventListener("click", function (event) {
             event.stopPropagation();
             abrirModal(produto);
@@ -806,7 +830,6 @@
           event.stopPropagation();
         });
 
-        body.appendChild(petBadge);
         body.appendChild(title);
         body.appendChild(meta);
         body.appendChild(pricing);
