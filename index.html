@@ -69,30 +69,30 @@
           </div>
           <div class="results-controls">
             <select id="petSelect" class="sort-select" aria-label="Filtrar por tipo de pet">
-              <option value="todos">🐾 Todos pets</option>
+              <option value="todos">🐾 Pets</option>
               <option value="caes">🐶 Cães</option>
               <option value="gatos">🐱 Gatos</option>
-              <option value="geral">🐶🐱 Uso Geral</option>
+              <option value="geral">🐶🐱 Geral</option>
             </select>
             <select id="categorySelect" class="sort-select" aria-label="Filtrar por categoria">
-              <option value="todas">🏷️ Todas categorias</option>
+              <option value="todas">🏷️ Categorias</option>
               <option value="Brinquedos">🧸 Brinquedos</option>
-              <option value="Higiene & Pelos">🛁 Higiene &amp; Pelos</option>
+              <option value="Higiene & Pelos">🛁 Higiene</option>
               <option value="Alimentação">🥣 Alimentação</option>
               <option value="Conforto">🛏️ Conforto</option>
               <option value="Acessórios">🦴 Acessórios</option>
             </select>
             <select id="storeSelect" class="sort-select" aria-label="Filtrar por loja">
-              <option value="todas">🏪 Todas lojas</option>
+              <option value="todas">🏪 Lojas</option>
               <option value="shopee">🟠 Shopee</option>
-              <option value="mercadolivre">🟡 Mercado Livre</option>
+              <option value="mercadolivre">🟡 ML</option>
               <option value="amazon">⚫ Amazon</option>
-              <option value="comparativo">⚖️ Com comparativo</option>
+              <option value="comparativo">⚖️ Comparar</option>
             </select>
             <select id="sortSelect" class="sort-select" aria-label="Ordenar achadinhos">
-              <option value="desconto">🔥 Maior Desconto</option>
+              <option value="desconto">🔥 Desconto</option>
               <option value="preco">💰 Menor Preço</option>
-              <option value="vendas">⭐ Mais Vendidos</option>
+              <option value="vendas">⭐ Vendidos</option>
             </select>
           </div>
         </div>
@@ -871,9 +871,17 @@
         els.resetFiltersBtn.hidden = !filtroAtivo;
 
         const total = ordenados.length;
-        els.resultsCount.textContent = total === 1
-          ? "1 achadinho encontrado"
-          : total + " achadinhos encontrados";
+        els.resultsCount.textContent = "";
+        const countNumEl = document.createElement("span");
+        countNumEl.className = "results-count-num";
+        countNumEl.textContent = String(total);
+        const countSuffixEl = document.createElement("span");
+        countSuffixEl.className = "results-count-suffix";
+        countSuffixEl.textContent = total === 1
+          ? " achadinho encontrado"
+          : " achadinhos encontrados";
+        els.resultsCount.appendChild(countNumEl);
+        els.resultsCount.appendChild(countSuffixEl);
 
         if (total === 0) {
           els.emptyState.hidden = false;
