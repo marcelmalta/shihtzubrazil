@@ -758,11 +758,6 @@ button {
   color: #ffffff;
 }
 
-.card-store-banner--shopee .store-mark--shopee {
-  background: #ffffff;
-  color: #ee4d2d;
-}
-
 .card-store-banner--shopee .banner-discount {
   background: rgba(255, 255, 255, 0.94);
   color: #ee4d2d;
@@ -1175,7 +1170,10 @@ button {
 }
 
 .card-store-banner--shopee .store-mark--shopee {
+  width: 15px;
+  height: 15px;
   background: transparent;
+  color: #ffffff;
   padding: 0;
 }
 
@@ -2366,6 +2364,8 @@ button {
   }
 
   .card-store-banner--shopee .store-mark--shopee {
+    width: 18px;
+    height: 18px;
     padding: 0;
   }
 
