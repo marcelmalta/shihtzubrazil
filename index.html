@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shihtzuz 🐾 — Achadinhos da Shopee para Cães e Gatos</title>
-  <meta name="description" content="Os melhores achadinhos e ofertas da Shopee para cães e gatos: brinquedos, higiene e pelos, alimentação e conforto.">
-  <meta name="theme-color" content="#EE4D2D">
+  <title>Shihtzuz 🐾 — Compare Preços Pet na Shopee, Mercado Livre e Amazon</title>
+  <meta name="description" content="Compare preços e encontre as melhores ofertas para cães e gatos na Shopee, Mercado Livre e Amazon.">
+  <meta name="theme-color" content="#14110E">
+  <link rel="icon" type="image/png" href="logo-shihtzuz.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,8 +19,11 @@
     <div class="container">
       <div class="header-row">
         <a href="./" class="brand" id="brandHome" aria-label="Voltar ao início da Shihtzuz">
-          <h1 class="brand-title">Shihtzuz <span class="paw" aria-hidden="true">🐾</span></h1>
-          <p class="brand-subtitle">Os melhores achadinhos da Shopee para cães e gatos</p>
+          <img src="logo-shihtzuz.png" alt="Logo Shihtzuz" class="brand-logo">
+          <div class="brand-text">
+            <h1 class="brand-title">Shihtzuz</h1>
+            <p class="brand-subtitle">Compare preços pet na Shopee, Mercado Livre e Amazon</p>
+          </div>
         </a>
 
         <div class="search-area">
@@ -82,6 +86,13 @@
           <span id="resultsCount">Carregando achadinhos...</span>
           <div class="results-controls">
             <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar</button>
+            <select id="storeSelect" class="sort-select" aria-label="Filtrar por loja">
+              <option value="todas">🏪 Todas lojas</option>
+              <option value="shopee">🟠 Shopee</option>
+              <option value="mercadolivre">🟡 Mercado Livre</option>
+              <option value="amazon">⚫ Amazon</option>
+              <option value="comparativo">⚖️ Com comparativo</option>
+            </select>
             <select id="sortSelect" class="sort-select" aria-label="Ordenar achadinhos">
               <option value="desconto">🔥 Maior Desconto</option>
               <option value="preco">💰 Menor Preço</option>
@@ -108,8 +119,11 @@
   <!-- Rodapé -->
   <footer class="site-footer">
     <div class="container">
-      <p><strong>Shihtzuz 🐾</strong> — Curadoria de achadinhos da Shopee para cães e gatos.</p>
-      <p>Preços e promoções podem sofrer alterações diretamente no site da Shopee.</p>
+      <div class="footer-brand">
+        <img src="logo-shihtzuz.png" alt="" class="footer-logo" aria-hidden="true">
+        <p><strong>Shihtzuz</strong> — Comparador de ofertas pet na Shopee, Mercado Livre e Amazon.</p>
+      </div>
+      <p>Preços, frete e disponibilidade podem variar — confira sempre o valor final na loja.</p>
     </div>
   </footer>
 
@@ -152,15 +166,6 @@
           <span id="modalSavings" class="modal-savings"></span>
         </div>
 
-        <div class="cep-bar cep-bar--modal" id="cepBarModal" aria-label="Calcular prazo de entrega deste produto">
-          <form class="cep-form" id="cepFormModal" novalidate>
-            <label for="cepInputModal" class="cep-label">🚚 CEP:</label>
-            <input type="text" id="cepInputModal" class="cep-input" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" aria-label="Digite seu CEP para calcular entrega">
-            <button type="submit" id="cepBtnModal" class="cep-btn">Calcular</button>
-          </form>
-          <div class="cep-result" id="cepResultModal" aria-live="polite" hidden></div>
-        </div>
-
         <ul class="modal-highlights" aria-label="Informações importantes do produto">
           <li>
             <span class="highlight-icon" aria-hidden="true">📏</span>
@@ -176,9 +181,17 @@
           </li>
         </ul>
 
+        <section id="modalOffersSection" class="modal-offers" aria-label="Comparativo de preços entre lojas" hidden>
+          <div class="modal-offers-header">
+            <span class="modal-offers-title">⚖️ Compare o preço nas lojas</span>
+            <span class="modal-offers-sub">Menor preço primeiro</span>
+          </div>
+          <div id="modalOffersList" class="modal-offers-list"></div>
+        </section>
+
         <div class="modal-actions">
           <a id="modalBuyBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-shopee">
-            <span>Comprar na Shopee com Desconto</span>
+            <span id="modalBuyText">Comprar na Shopee com Desconto</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -193,6 +206,8 @@
             </svg>
             <span id="modalCopyText">Copiar link de divulgação</span>
           </button>
+
+          <p class="modal-store-note">Frete, prazo e valor final são confirmados diretamente no site da loja.</p>
         </div>
       </div>
     </article>
@@ -223,45 +238,89 @@
         geral: { label: "🐶🐱 Uso Geral", className: "pet-badge--geral" }
       };
 
-      const CEP_STORAGE_KEY = "shihtzuz_cep_entrega";
-      const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-      const PRAZOS_POR_UF = {
-        // Sudeste: 2 a 5 dias úteis
-        SP: { min: 2, max: 5 },
-        RJ: { min: 2, max: 5 },
-        MG: { min: 2, max: 5 },
-        ES: { min: 2, max: 5 },
-        // Sul e Centro-Oeste: 4 a 8 dias úteis
-        PR: { min: 4, max: 8 },
-        SC: { min: 4, max: 8 },
-        RS: { min: 4, max: 8 },
-        DF: { min: 4, max: 8 },
-        GO: { min: 4, max: 8 },
-        MT: { min: 4, max: 8 },
-        MS: { min: 4, max: 8 },
-        // Nordeste: 6 a 10 dias úteis
-        BA: { min: 6, max: 10 },
-        SE: { min: 6, max: 10 },
-        AL: { min: 6, max: 10 },
-        PE: { min: 6, max: 10 },
-        PB: { min: 6, max: 10 },
-        RN: { min: 6, max: 10 },
-        CE: { min: 6, max: 10 },
-        PI: { min: 6, max: 10 },
-        MA: { min: 6, max: 10 },
-        // Norte: 8 a 13 dias úteis
-        AM: { min: 8, max: 13 },
-        PA: { min: 8, max: 13 },
-        AC: { min: 8, max: 13 },
-        RO: { min: 8, max: 13 },
-        RR: { min: 8, max: 13 },
-        AP: { min: 8, max: 13 },
-        TO: { min: 8, max: 13 }
+      const LOJAS_CONFIG = {
+        shopee: {
+          nome: "Shopee",
+          nomeCurto: "Shopee",
+          sigla: "S",
+          menorTexto: "Menor na Shopee",
+          comprarCard: "Comprar na Shopee ↗",
+          comprarModal: "Comprar na Shopee ↗",
+          bannerClass: "card-store-banner--shopee",
+          modalCardClass: "modal-card--shopee",
+          cardClass: "product-card--shopee",
+          pillClass: "store-pill--shopee",
+          markClass: "store-mark--shopee",
+          btnClass: "",
+          modalBtnClass: "",
+          rowClass: "offer-row--shopee",
+          ofertaBtnClass: "offer-go-btn--shopee"
+        },
+        mercadolivre: {
+          nome: "Mercado Livre",
+          nomeCurto: "Mercado Livre",
+          sigla: "ML",
+          menorTexto: "Menor no ML",
+          comprarCard: "Comprar no Mercado Livre ↗",
+          comprarModal: "Comprar agora no Mercado Livre ↗",
+          bannerClass: "card-store-banner--ml",
+          modalCardClass: "modal-card--ml",
+          cardClass: "product-card--ml",
+          pillClass: "store-pill--ml",
+          markClass: "store-mark--ml",
+          btnClass: "card-btn--ml",
+          modalBtnClass: "btn-ml",
+          rowClass: "offer-row--ml",
+          ofertaBtnClass: "offer-go-btn--ml"
+        },
+        amazon: {
+          nome: "Amazon",
+          nomeCurto: "Amazon",
+          sigla: "a",
+          menorTexto: "Menor na Amazon",
+          comprarCard: "Comprar na Amazon ↗",
+          comprarModal: "Comprar na Amazon ↗",
+          bannerClass: "card-store-banner--amazon",
+          modalCardClass: "modal-card--amazon",
+          cardClass: "product-card--amazon",
+          pillClass: "store-pill--amazon",
+          markClass: "store-mark--amazon",
+          btnClass: "card-btn--amazon",
+          modalBtnClass: "btn-amazon",
+          rowClass: "offer-row--amazon",
+          ofertaBtnClass: "offer-go-btn--amazon"
+        }
       };
+
+      function criarSeloEnvio(selo, baseClass) {
+        if (!selo) return null;
+        const norm = normalizarTexto(selo);
+        const badge = document.createElement("span");
+        if (norm.indexOf("full") !== -1) {
+          badge.className = baseClass + " " + baseClass + "--full";
+          badge.textContent = "⚡ FULL";
+        } else if (norm.indexOf("prime") !== -1) {
+          badge.className = baseClass + " " + baseClass + "--prime";
+          badge.textContent = "Prime";
+        } else {
+          badge.className = baseClass;
+          badge.textContent = selo;
+        }
+        return badge;
+      }
+
+      function criarMarcaLoja(lojaInfo) {
+        const mark = document.createElement("span");
+        mark.className = "store-mark " + lojaInfo.markClass;
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = lojaInfo.sigla;
+        return mark;
+      }
 
       const state = {
         pet: "todos",
         categoria: "todas",
+        loja: "todas",
         busca: "",
         desconto50: false,
         ate25: false,
@@ -283,17 +342,14 @@
         shortcutClearBtn: document.getElementById("shortcutClearBtn"),
         petFilters: document.getElementById("petFilters"),
         categoryFilters: document.getElementById("categoryFilters"),
+        storeSelect: document.getElementById("storeSelect"),
         sortSelect: document.getElementById("sortSelect"),
         resetFiltersBtn: document.getElementById("resetFiltersBtn"),
         emptyResetBtn: document.getElementById("emptyResetBtn"),
         brandHome: document.getElementById("brandHome"),
 
-        cepFormModal: document.getElementById("cepFormModal"),
-        cepInputModal: document.getElementById("cepInputModal"),
-        cepBtnModal: document.getElementById("cepBtnModal"),
-        cepResultModal: document.getElementById("cepResultModal"),
-
         modal: document.getElementById("productModal"),
+        modalCard: document.querySelector("#productModal .modal-card"),
         modalCloseBtn: document.getElementById("modalCloseBtn"),
         modalMedia: document.getElementById("modalMedia"),
         modalImage: document.getElementById("modalImage"),
@@ -316,7 +372,10 @@
         modalMaterial: document.getElementById("modalMaterial"),
         modalBenefitLabel: document.getElementById("modalBenefitLabel"),
         modalBenefit: document.getElementById("modalBenefit"),
+        modalOffersSection: document.getElementById("modalOffersSection"),
+        modalOffersList: document.getElementById("modalOffersList"),
         modalBuyBtn: document.getElementById("modalBuyBtn"),
+        modalBuyText: document.getElementById("modalBuyText"),
         modalCopyBtn: document.getElementById("modalCopyBtn"),
         modalCopyText: document.getElementById("modalCopyText"),
         toast: document.getElementById("toast")
@@ -360,14 +419,67 @@
         });
       }
 
+      function obterOfertasProduto(produto) {
+        let lista = [];
+        if (produto && Array.isArray(produto.ofertas) && produto.ofertas.length > 0) {
+          lista = produto.ofertas.filter(function (oferta) {
+            return oferta
+              && typeof oferta.link === "string"
+              && oferta.link.trim() !== ""
+              && LOJAS_CONFIG[String(oferta.loja || "").toLowerCase()];
+          }).map(function (oferta) {
+            const temPreco = typeof oferta.preco === "number" && !Number.isNaN(oferta.preco) && oferta.preco > 0;
+            return {
+              loja: String(oferta.loja).toLowerCase(),
+              preco: temPreco ? oferta.preco : null,
+              link: oferta.link.trim(),
+              selo: typeof oferta.selo === "string" ? oferta.selo.trim() : ""
+            };
+          });
+        }
+
+        if (lista.length === 0) {
+          const temPrecoAtual = produto && typeof produto.precoAtual === "number" && !Number.isNaN(produto.precoAtual) && produto.precoAtual > 0;
+          lista = [{
+            loja: "shopee",
+            preco: temPrecoAtual ? produto.precoAtual : null,
+            link: (produto && produto.linkShopee) || "https://shopee.com.br",
+            selo: ""
+          }];
+        }
+
+        return lista.slice().sort(function (a, b) {
+          const precoA = a.preco !== null ? a.preco : Infinity;
+          const precoB = b.preco !== null ? b.preco : Infinity;
+          return precoA - precoB;
+        });
+      }
+
+      function obterMelhorOferta(produto) {
+        return obterOfertasProduto(produto)[0];
+      }
+
+      function obterMenorPreco(produto) {
+        const melhor = obterMelhorOferta(produto);
+        if (melhor && melhor.preco !== null) {
+          return melhor.preco;
+        }
+        return Number(produto && produto.precoAtual) || 0;
+      }
+
+      function obterLojaInfo(lojaKey) {
+        return LOJAS_CONFIG[lojaKey] || LOJAS_CONFIG.shopee;
+      }
+
       function calcularDesconto(produto) {
         if (typeof produto.desconto === "number") {
           return Math.max(0, Math.round(produto.desconto));
         }
-        if (!produto.precoAntigo || produto.precoAntigo <= produto.precoAtual) {
+        const menorPreco = obterMenorPreco(produto);
+        if (!produto.precoAntigo || !menorPreco || produto.precoAntigo <= menorPreco) {
           return 0;
         }
-        return Math.round((1 - produto.precoAtual / produto.precoAntigo) * 100);
+        return Math.round((1 - menorPreco / produto.precoAntigo) * 100);
       }
 
       function normalizarTexto(texto) {
@@ -414,156 +526,6 @@
         }, 2600);
       }
 
-      function formatarCep(valor) {
-        const digitos = String(valor || "").replace(/\D/g, "").slice(0, 8);
-        if (digitos.length > 5) {
-          return digitos.slice(0, 5) + "-" + digitos.slice(5);
-        }
-        return digitos;
-      }
-
-      function adicionarDiasUteis(dataBase, diasUteis) {
-        const data = new Date(dataBase.getTime());
-        let restantes = Math.max(0, Number(diasUteis) || 0);
-        while (restantes > 0) {
-          data.setDate(data.getDate() + 1);
-          const diaSemana = data.getDay();
-          if (diaSemana !== 0 && diaSemana !== 6) {
-            restantes -= 1;
-          }
-        }
-        return data;
-      }
-
-      function formatarDataCurta(data) {
-        return String(data.getDate()).padStart(2, "0") + "/" + MESES_CURTOS[data.getMonth()];
-      }
-
-      function renderizarResultadoCep(opcoes) {
-        const container = els.cepResultModal;
-        if (!container) return;
-
-        container.innerHTML = "";
-        container.classList.remove("is-error", "is-loading");
-
-        if (!opcoes) {
-          container.hidden = true;
-          return;
-        }
-
-        container.hidden = false;
-
-        if (opcoes.tipo === "loading") {
-          container.classList.add("is-loading");
-          const msgEl = document.createElement("span");
-          msgEl.className = "cep-delivery-text";
-          msgEl.textContent = "Consultando CEP...";
-          container.appendChild(msgEl);
-          return;
-        }
-
-        if (opcoes.tipo === "error") {
-          container.classList.add("is-error");
-          const errEl = document.createElement("span");
-          errEl.className = "cep-delivery-text";
-          errEl.textContent = opcoes.mensagem;
-          container.appendChild(errEl);
-          return;
-        }
-
-        const uf = String(opcoes.uf || "").toUpperCase();
-        const prazo = PRAZOS_POR_UF[uf] || { min: 4, max: 8 };
-        const hoje = new Date();
-        const dataMin = formatarDataCurta(adicionarDiasUteis(hoje, prazo.min));
-        const dataMax = formatarDataCurta(adicionarDiasUteis(hoje, prazo.max));
-
-        const deliveryEl = document.createElement("span");
-        deliveryEl.className = "cep-delivery-text";
-        deliveryEl.textContent = "🚚 Chega entre " + dataMin + " e " + dataMax + " em " + opcoes.cidade + "/" + uf;
-
-        const noteEl = document.createElement("span");
-        noteEl.className = "cep-delivery-note";
-        noteEl.textContent = "Prazo estimado — confirme o frete grátis na Shopee";
-
-        container.appendChild(deliveryEl);
-        container.appendChild(noteEl);
-      }
-
-      function atualizarInputCepModal(cepFormatado) {
-        if (els.cepInputModal) els.cepInputModal.value = cepFormatado;
-      }
-
-      function definirEstadoBotaoCep(carregando) {
-        if (!els.cepBtnModal) return;
-        els.cepBtnModal.disabled = carregando;
-        els.cepBtnModal.textContent = carregando ? "Calculando..." : "Calcular";
-      }
-
-      async function consultarCep(cepBruto) {
-        const cepLimpo = String(cepBruto || "").replace(/\D/g, "");
-        if (cepLimpo.length !== 8) {
-          renderizarResultadoCep({
-            tipo: "error",
-            mensagem: "Digite um CEP válido com 8 números."
-          });
-          return;
-        }
-
-        atualizarInputCepModal(formatarCep(cepLimpo));
-        definirEstadoBotaoCep(true);
-        renderizarResultadoCep({ tipo: "loading" });
-
-        try {
-          const resposta = await fetch("https://viacep.com.br/ws/" + cepLimpo + "/json/");
-          if (!resposta.ok) {
-            throw new Error("Falha na consulta");
-          }
-          const dados = await resposta.json();
-          if (dados.erro || !dados.localidade || !dados.uf) {
-            renderizarResultadoCep({
-              tipo: "error",
-              mensagem: "CEP não encontrado. Verifique os números e tente novamente."
-            });
-            return;
-          }
-
-          const registro = {
-            cep: cepLimpo,
-            cidade: dados.localidade,
-            uf: String(dados.uf).toUpperCase()
-          };
-
-          try {
-            localStorage.setItem(CEP_STORAGE_KEY, JSON.stringify(registro));
-          } catch (storageErr) {
-            // Ignora indisponibilidade de localStorage
-          }
-
-          renderizarResultadoCep(registro);
-        } catch (err) {
-          renderizarResultadoCep({
-            tipo: "error",
-            mensagem: "Não foi possível consultar o CEP agora. Tente novamente em instantes."
-          });
-        } finally {
-          definirEstadoBotaoCep(false);
-        }
-      }
-
-      function carregarCepSalvo() {
-        try {
-          const bruto = localStorage.getItem(CEP_STORAGE_KEY);
-          if (!bruto) return;
-          const salvo = JSON.parse(bruto);
-          if (salvo && salvo.cep && salvo.cidade && salvo.uf) {
-            atualizarInputCepModal(formatarCep(salvo.cep));
-            renderizarResultadoCep(salvo);
-          }
-        } catch (err) {
-          // Ignora leitura inválida do localStorage
-        }
-      }
-
       function extrairVendasNumericas(produto) {
         if (typeof produto.vendasNumero === "number") {
           return produto.vendasNumero;
@@ -585,7 +547,7 @@
       function ordenarProdutos(lista) {
         return lista.slice().sort(function (a, b) {
           if (state.ordenacao === "preco") {
-            const diffPreco = Number(a.precoAtual) - Number(b.precoAtual);
+            const diffPreco = obterMenorPreco(a) - obterMenorPreco(b);
             return diffPreco !== 0 ? diffPreco : calcularDesconto(b) - calcularDesconto(a);
           }
           if (state.ordenacao === "vendas") {
@@ -597,7 +559,7 @@
           const diffDesconto = calcularDesconto(b) - calcularDesconto(a);
           if (diffDesconto !== 0) return diffDesconto;
           const diffVendas = extrairVendasNumericas(b) - extrairVendasNumericas(a);
-          return diffVendas !== 0 ? diffVendas : Number(a.precoAtual) - Number(b.precoAtual);
+          return diffVendas !== 0 ? diffVendas : obterMenorPreco(a) - obterMenorPreco(b);
         });
       }
 
@@ -609,14 +571,30 @@
           const bateCategoria = state.categoria === "todas" || produto.categoria === state.categoria;
 
           if (!batePet || !bateCategoria) return false;
+
+          const ofertas = obterOfertasProduto(produto);
+          if (state.loja === "comparativo" && ofertas.length < 2) return false;
+          if (state.loja !== "todas" && state.loja !== "comparativo") {
+            const temLoja = ofertas.some(function (oferta) {
+              return oferta.loja === state.loja;
+            });
+            if (!temLoja) return false;
+          }
+
+          const menorPreco = obterMenorPreco(produto);
           if (state.desconto50 && calcularDesconto(produto) < 50) return false;
-          if (state.ate25 && Number(produto.precoAtual) > 25) return false;
+          if (state.ate25 && menorPreco > 25) return false;
           if (!termo) return true;
+
+          const nomesLojas = ofertas.map(function (oferta) {
+            return obterLojaInfo(oferta.loja).nome;
+          }).join(" ");
 
           const textoBusca = normalizarTexto([
             produto.nome,
             produto.categoria,
             obterPetInfo(produto.pet).label,
+            nomesLojas,
             produto.detalhes && produto.detalhes.tamanho,
             produto.detalhes && produto.detalhes.material,
             produto.detalhes && produto.detalhes.beneficio
@@ -628,11 +606,43 @@
 
       function criarCard(produto) {
         const petInfo = obterPetInfo(produto.pet);
+        const ofertas = obterOfertasProduto(produto);
+        const melhorOferta = ofertas[0];
+        const melhorLojaInfo = obterLojaInfo(melhorOferta.loja);
+        const menorPreco = obterMenorPreco(produto);
         const desconto = calcularDesconto(produto);
         const imagens = obterImagensProduto(produto);
 
         const card = document.createElement("article");
-        card.className = "product-card";
+        card.className = ("product-card " + melhorLojaInfo.cardClass).trim();
+
+        const storeBanner = document.createElement("div");
+        storeBanner.className = ("card-store-banner " + melhorLojaInfo.bannerClass).trim();
+
+        const bannerLeft = document.createElement("span");
+        bannerLeft.className = "banner-store-left";
+        bannerLeft.appendChild(criarMarcaLoja(melhorLojaInfo));
+
+        const bannerName = document.createElement("span");
+        bannerName.className = "banner-store-name";
+        bannerName.textContent = ofertas.length > 1
+          ? melhorLojaInfo.menorTexto
+          : melhorLojaInfo.nomeCurto;
+        bannerLeft.appendChild(bannerName);
+        storeBanner.appendChild(bannerLeft);
+
+        const bannerTag = document.createElement("span");
+        bannerTag.className = "banner-discount";
+        if (desconto > 0) {
+          bannerTag.textContent = melhorOferta.loja === "mercadolivre"
+            ? desconto + "% OFF"
+            : "-" + desconto + "%";
+        } else if (ofertas.length > 1) {
+          bannerTag.textContent = ofertas.length + " lojas";
+        } else {
+          bannerTag.textContent = "Oferta";
+        }
+        storeBanner.appendChild(bannerTag);
 
         const media = document.createElement("div");
         media.className = "card-media";
@@ -654,13 +664,6 @@
           media.appendChild(img);
           return img;
         });
-
-        if (desconto > 0) {
-          const discountEl = document.createElement("span");
-          discountEl.className = "discount-badge";
-          discountEl.textContent = "-" + desconto + "% OFF";
-          media.appendChild(discountEl);
-        }
 
         const detailsTag = document.createElement("span");
         detailsTag.className = "card-details-tag";
@@ -722,9 +725,15 @@
         const meta = document.createElement("div");
         meta.className = "card-meta";
 
+        const starsEl = document.createElement("span");
+        starsEl.className = "rating-stars";
+        starsEl.setAttribute("aria-hidden", "true");
+        starsEl.textContent = "★★★★★";
+        meta.appendChild(starsEl);
+
         const ratingEl = document.createElement("span");
         ratingEl.className = "rating-pill";
-        ratingEl.textContent = "⭐ " + Number(produto.nota).toFixed(1);
+        ratingEl.textContent = Number(produto.nota).toFixed(1);
         meta.appendChild(ratingEl);
 
         if (produto.vendas) {
@@ -736,24 +745,63 @@
         const pricing = document.createElement("div");
         pricing.className = "card-pricing";
 
-        if (produto.precoAntigo && produto.precoAntigo > produto.precoAtual) {
+        if (produto.precoAntigo && menorPreco > 0 && produto.precoAntigo > menorPreco) {
           const oldPrice = document.createElement("span");
           oldPrice.className = "price-old";
           oldPrice.textContent = formatarPreco(produto.precoAntigo);
           pricing.appendChild(oldPrice);
         }
 
+        const priceMainRow = document.createElement("div");
+        priceMainRow.className = "price-main-row";
+
         const currentPrice = document.createElement("span");
         currentPrice.className = "price-current";
-        currentPrice.textContent = formatarPreco(produto.precoAtual);
-        pricing.appendChild(currentPrice);
+        currentPrice.textContent = menorPreco > 0 ? formatarPreco(menorPreco) : "Ver preço na loja";
+        priceMainRow.appendChild(currentPrice);
+
+        if (desconto > 0) {
+          const inlineOff = document.createElement("span");
+          inlineOff.className = "price-inline-off";
+          inlineOff.textContent = melhorOferta.loja === "mercadolivre"
+            ? desconto + "% OFF"
+            : "-" + desconto + "%";
+          priceMainRow.appendChild(inlineOff);
+        }
+
+        pricing.appendChild(priceMainRow);
+
+        const storeRow = document.createElement("div");
+        storeRow.className = "card-store-row";
+
+        if (ofertas.length > 1) {
+          const compareBtn = document.createElement("button");
+          compareBtn.type = "button";
+          compareBtn.className = "compare-pill";
+          compareBtn.textContent = "⚖️ Compare em " + ofertas.length + " lojas";
+          compareBtn.addEventListener("click", function (event) {
+            event.stopPropagation();
+            abrirModal(produto);
+          });
+          storeRow.appendChild(compareBtn);
+        }
+
+        if (melhorOferta.selo) {
+          const shippingPill = criarSeloEnvio(melhorOferta.selo, "shipping-pill");
+          if (shippingPill) storeRow.appendChild(shippingPill);
+        } else if (melhorOferta.loja === "shopee" && ofertas.length === 1) {
+          const indicadoEl = document.createElement("span");
+          indicadoEl.className = "shopee-indicado";
+          indicadoEl.textContent = "Indicado";
+          storeRow.appendChild(indicadoEl);
+        }
 
         const buyLink = document.createElement("a");
-        buyLink.className = "card-btn";
-        buyLink.href = produto.linkShopee || "https://shopee.com.br";
+        buyLink.className = ("card-btn " + melhorLojaInfo.btnClass).trim();
+        buyLink.href = melhorOferta.link;
         buyLink.target = "_blank";
         buyLink.rel = "noopener noreferrer";
-        buyLink.textContent = "Comprar na Shopee ↗";
+        buyLink.textContent = melhorLojaInfo.comprarCard;
         buyLink.addEventListener("click", function (event) {
           event.stopPropagation();
         });
@@ -762,8 +810,12 @@
         body.appendChild(title);
         body.appendChild(meta);
         body.appendChild(pricing);
+        if (storeRow.childElementCount > 0) {
+          body.appendChild(storeRow);
+        }
         body.appendChild(buyLink);
 
+        card.appendChild(storeBanner);
         card.appendChild(media);
         card.appendChild(body);
 
@@ -793,6 +845,7 @@
 
         const filtroAtivo = state.pet !== "todos"
           || state.categoria !== "todas"
+          || state.loja !== "todas"
           || state.busca.trim() !== ""
           || state.desconto50
           || state.ate25;
@@ -860,17 +913,113 @@
         });
       }
 
+      function renderizarOfertasModal(ofertas, menorPreco) {
+        els.modalOffersList.innerHTML = "";
+
+        if (ofertas.length <= 1) {
+          els.modalOffersSection.hidden = true;
+          return;
+        }
+
+        els.modalOffersSection.hidden = false;
+
+        ofertas.forEach(function (oferta, index) {
+          const lojaInfo = obterLojaInfo(oferta.loja);
+          const ehMelhor = index === 0 && oferta.preco !== null;
+
+          const row = document.createElement("div");
+          row.className = ("offer-row " + lojaInfo.rowClass + (ehMelhor ? " offer-row--best" : "")).trim();
+
+          const storeInfo = document.createElement("div");
+          storeInfo.className = "offer-store-info";
+
+          const storeName = document.createElement("span");
+          storeName.className = "offer-store-name";
+          storeName.appendChild(criarMarcaLoja(lojaInfo));
+
+          const nameText = document.createElement("span");
+          nameText.textContent = lojaInfo.nome;
+          storeName.appendChild(nameText);
+          storeInfo.appendChild(storeName);
+
+          if (ehMelhor || oferta.selo) {
+            const tags = document.createElement("div");
+            tags.className = "offer-tags";
+
+            if (ehMelhor) {
+              const bestTag = document.createElement("span");
+              bestTag.className = "offer-tag offer-tag--best";
+              bestTag.textContent = "Menor preço";
+              tags.appendChild(bestTag);
+            }
+
+            if (oferta.selo) {
+              const badgeTag = criarSeloEnvio(oferta.selo, "offer-tag");
+              if (badgeTag) tags.appendChild(badgeTag);
+            }
+
+            storeInfo.appendChild(tags);
+          }
+
+          const rightCol = document.createElement("div");
+          rightCol.className = "offer-right";
+
+          const priceCol = document.createElement("div");
+          priceCol.className = "offer-price-col";
+
+          const priceEl = document.createElement("span");
+          if (oferta.preco !== null) {
+            priceEl.className = "offer-price";
+            priceEl.textContent = formatarPreco(oferta.preco);
+          } else {
+            priceEl.className = "offer-price offer-price--check";
+            priceEl.textContent = "Ver na loja";
+          }
+          priceCol.appendChild(priceEl);
+
+          if (!ehMelhor && oferta.preco !== null && menorPreco > 0 && oferta.preco > menorPreco) {
+            const diffEl = document.createElement("span");
+            diffEl.className = "offer-diff";
+            diffEl.textContent = "+" + formatarPreco(oferta.preco - menorPreco);
+            priceCol.appendChild(diffEl);
+          }
+
+          const goBtn = document.createElement("a");
+          goBtn.className = "offer-go-btn " + lojaInfo.ofertaBtnClass;
+          goBtn.href = oferta.link;
+          goBtn.target = "_blank";
+          goBtn.rel = "noopener noreferrer";
+          goBtn.textContent = "Ir ↗";
+          goBtn.setAttribute("aria-label", "Ir para oferta na " + lojaInfo.nome);
+
+          rightCol.appendChild(priceCol);
+          rightCol.appendChild(goBtn);
+
+          row.appendChild(storeInfo);
+          row.appendChild(rightCol);
+          els.modalOffersList.appendChild(row);
+        });
+      }
+
       function abrirModal(produto, opcoes) {
         const opts = opcoes || { atualizarUrl: true };
         const petInfo = obterPetInfo(produto.pet);
+        const ofertas = obterOfertasProduto(produto);
+        const melhorOferta = ofertas[0];
+        const melhorLojaInfo = obterLojaInfo(melhorOferta.loja);
+        const menorPreco = obterMenorPreco(produto);
         const desconto = calcularDesconto(produto);
-        const economia = Math.max(0, (produto.precoAntigo || 0) - produto.precoAtual);
+        const economia = menorPreco > 0 ? Math.max(0, (produto.precoAntigo || 0) - menorPreco) : 0;
         const imagens = obterImagensProduto(produto);
         const temMultiplas = imagens.length > 1;
 
         state.produtoAberto = produto;
         state.modalImagens = imagens;
         state.modalImagemIndex = 0;
+
+        if (els.modalCard) {
+          els.modalCard.className = ("modal-card " + melhorLojaInfo.modalCardClass).trim();
+        }
 
         els.modalImage.onerror = function () {
           if (this.src !== FALLBACK_IMAGE) this.src = FALLBACK_IMAGE;
@@ -921,11 +1070,21 @@
         els.modalCategory.textContent = produto.categoria;
 
         els.modalTitle.textContent = produto.nome;
-        els.modalRating.textContent = "⭐ " + Number(produto.nota).toFixed(1) + " na Shopee";
+        els.modalRating.innerHTML = "";
+        const modalStars = document.createElement("span");
+        modalStars.className = "modal-rating-stars";
+        modalStars.setAttribute("aria-hidden", "true");
+        modalStars.textContent = "★★★★★";
+        const modalScore = document.createElement("span");
+        modalScore.textContent = ofertas.length > 1
+          ? Number(produto.nota).toFixed(1) + " • compare lojas"
+          : Number(produto.nota).toFixed(1) + " • " + melhorLojaInfo.nome;
+        els.modalRating.appendChild(modalStars);
+        els.modalRating.appendChild(modalScore);
         els.modalSales.textContent = produto.vendas || "Alta aprovação";
 
-        els.modalPriceCurrent.textContent = formatarPreco(produto.precoAtual);
-        if (produto.precoAntigo && produto.precoAntigo > produto.precoAtual) {
+        els.modalPriceCurrent.textContent = menorPreco > 0 ? formatarPreco(menorPreco) : "Ver preço na loja";
+        if (produto.precoAntigo && menorPreco > 0 && produto.precoAntigo > menorPreco) {
           els.modalPriceOld.textContent = formatarPreco(produto.precoAntigo);
           els.modalPriceOld.hidden = false;
         } else {
@@ -947,7 +1106,16 @@
         els.modalBenefitLabel.textContent = (detalhes.beneficioLabel || "Benefício") + ":";
         els.modalBenefit.textContent = detalhes.beneficio || "Mais praticidade e bem-estar no dia a dia";
 
-        els.modalBuyBtn.href = produto.linkShopee || "https://shopee.com.br";
+        renderizarOfertasModal(ofertas, menorPreco);
+
+        if (ofertas.length > 1) {
+          els.modalBuyBtn.hidden = true;
+        } else {
+          els.modalBuyBtn.hidden = false;
+          els.modalBuyBtn.className = ("btn-shopee " + melhorLojaInfo.modalBtnClass).trim();
+          els.modalBuyText.textContent = melhorLojaInfo.comprarModal;
+          els.modalBuyBtn.href = melhorOferta.link;
+        }
 
         // Reseta o estado do botão de copiar link
         clearTimeout(copyResetTimer);
@@ -1035,12 +1203,14 @@
       function resetarFiltros() {
         state.pet = "todos";
         state.categoria = "todas";
+        state.loja = "todas";
         state.busca = "";
         state.desconto50 = false;
         state.ate25 = false;
         state.ordenacao = "desconto";
         els.searchInput.value = "";
         els.clearSearchBtn.hidden = true;
+        els.storeSelect.value = "todas";
         els.sortSelect.value = "desconto";
 
         els.petFilters.querySelectorAll(".filter-pill").forEach(function (btn) {
@@ -1124,25 +1294,16 @@
         renderizarVitrine();
       });
 
-      // Evento do seletor de ordenação
+      // Eventos dos seletores de loja e ordenação
+      els.storeSelect.addEventListener("change", function (event) {
+        state.loja = event.target.value;
+        renderizarVitrine();
+      });
+
       els.sortSelect.addEventListener("change", function (event) {
         state.ordenacao = event.target.value;
         renderizarVitrine();
       });
-
-      // Eventos do campo e formulário de CEP dentro do modal
-      if (els.cepInputModal) {
-        els.cepInputModal.addEventListener("input", function (event) {
-          atualizarInputCepModal(formatarCep(event.target.value));
-        });
-      }
-
-      if (els.cepFormModal) {
-        els.cepFormModal.addEventListener("submit", function (event) {
-          event.preventDefault();
-          consultarCep(els.cepInputModal.value);
-        });
-      }
 
       // Resetar filtros
       els.resetFiltersBtn.addEventListener("click", resetarFiltros);
@@ -1218,8 +1379,8 @@
 
       // Inicialização
       els.totalDealsBadge.textContent = listaProdutos.length + " achadinhos selecionados";
+      els.storeSelect.value = state.loja;
       els.sortSelect.value = state.ordenacao;
-      carregarCepSalvo();
       renderizarVitrine();
       verificarParametroUrl();
     })();
