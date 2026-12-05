@@ -62,7 +62,7 @@
     <div class="container">
       <!-- Filtros rápidos por pet e categoria -->
       <section class="filters-section" aria-label="Filtros rápidos">
-        <div class="filters-toolbar">
+        <div class="filters-toolbar" id="filtersToolbar">
           <div class="filter-group" id="petFilters" role="group" aria-label="Filtrar por tipo de pet">
             <button type="button" class="filter-pill is-active" data-pet="todos">Todos</button>
             <button type="button" class="filter-pill" data-pet="caes">🐶 Cães</button>
@@ -83,7 +83,25 @@
         </div>
 
         <div class="results-bar">
-          <span id="resultsCount">Carregando achadinhos...</span>
+          <div class="results-left">
+            <button
+              type="button"
+              id="mobileFiltersToggle"
+              class="filters-menu-btn"
+              aria-expanded="false"
+              aria-controls="filtersToolbar"
+              aria-label="Abrir filtros de pet e categoria"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+              <span>Filtros</span>
+              <span id="mobileFiltersBadge" class="filters-menu-badge" hidden></span>
+            </button>
+            <span id="resultsCount">Carregando achadinhos...</span>
+          </div>
           <div class="results-controls">
             <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar</button>
             <select id="storeSelect" class="sort-select" aria-label="Filtrar por loja">
@@ -340,6 +358,10 @@
         clearSearchBtn: document.getElementById("clearSearchBtn"),
         quickShortcuts: document.getElementById("quickShortcuts"),
         shortcutClearBtn: document.getElementById("shortcutClearBtn"),
+        filtersSection: document.querySelector(".filters-section"),
+        filtersToolbar: document.getElementById("filtersToolbar"),
+        mobileFiltersToggle: document.getElementById("mobileFiltersToggle"),
+        mobileFiltersBadge: document.getElementById("mobileFiltersBadge"),
         petFilters: document.getElementById("petFilters"),
         categoryFilters: document.getElementById("categoryFilters"),
         storeSelect: document.getElementById("storeSelect"),
@@ -1216,6 +1238,24 @@
         document.body.removeChild(tempInput);
       }
 
+      function atualizarBotaoFiltrosMobile() {
+        if (!els.mobileFiltersToggle || !els.mobileFiltersBadge) return;
+        const ativos = (state.pet !== "todos" ? 1 : 0) + (state.categoria !== "todas" ? 1 : 0);
+        els.mobileFiltersBadge.hidden = ativos === 0;
+        els.mobileFiltersBadge.textContent = String(ativos);
+        els.mobileFiltersToggle.classList.toggle("has-active", ativos > 0);
+      }
+
+      function alternarMenuFiltrosMobile(forcarEstado) {
+        if (!els.filtersToolbar || !els.mobileFiltersToggle) return;
+        const abrir = typeof forcarEstado === "boolean"
+          ? forcarEstado
+          : !els.filtersToolbar.classList.contains("is-open");
+        els.filtersToolbar.classList.toggle("is-open", abrir);
+        els.mobileFiltersToggle.classList.toggle("is-open", abrir);
+        els.mobileFiltersToggle.setAttribute("aria-expanded", abrir ? "true" : "false");
+      }
+
       function atualizarAtalhosUI() {
         els.quickShortcuts.querySelectorAll("[data-shortcut]").forEach(function (btn) {
           const chave = btn.dataset.shortcut;
@@ -1243,6 +1283,7 @@
           btn.classList.toggle("is-active", btn.dataset.category === "todas");
         });
         atualizarAtalhosUI();
+        atualizarBotaoFiltrosMobile();
 
         renderizarVitrine();
       }
@@ -1285,6 +1326,7 @@
         els.petFilters.querySelectorAll(".filter-pill").forEach(function (el) {
           el.classList.toggle("is-active", el === btn);
         });
+        atualizarBotaoFiltrosMobile();
         renderizarVitrine();
       });
 
@@ -1297,7 +1339,22 @@
         els.categoryFilters.querySelectorAll(".category-chip").forEach(function (el) {
           el.classList.toggle("is-active", el === btn);
         });
+        atualizarBotaoFiltrosMobile();
         renderizarVitrine();
+      });
+
+      // Botão sanduíche de filtros no mobile
+      if (els.mobileFiltersToggle) {
+        els.mobileFiltersToggle.addEventListener("click", function () {
+          alternarMenuFiltrosMobile();
+        });
+      }
+
+      document.addEventListener("click", function (event) {
+        if (!els.filtersToolbar || !els.filtersToolbar.classList.contains("is-open")) return;
+        if (els.filtersSection && !els.filtersSection.contains(event.target)) {
+          alternarMenuFiltrosMobile(false);
+        }
       });
 
       // Eventos dos atalhos rápidos abaixo da busca
@@ -1373,6 +1430,10 @@
       }, { passive: true });
 
       document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !state.produtoAberto && els.filtersToolbar && els.filtersToolbar.classList.contains("is-open")) {
+          alternarMenuFiltrosMobile(false);
+          return;
+        }
         if (!state.produtoAberto) return;
         if (event.key === "Escape") {
           fecharModal();
@@ -1404,6 +1465,7 @@
       els.totalDealsBadge.textContent = listaProdutos.length + " achadinhos selecionados";
       els.storeSelect.value = state.loja;
       els.sortSelect.value = state.ordenacao;
+      atualizarBotaoFiltrosMobile();
       renderizarVitrine();
       verificarParametroUrl();
     })();
