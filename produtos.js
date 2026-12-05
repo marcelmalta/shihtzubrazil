@@ -1936,5 +1936,135 @@ const PRODUTOS = [
       material: "Pinos flexíveis combinados com fluxo de ar quente controlado e baixo ruído",
       beneficio: "Seca e desembaraça os pelos ao mesmo tempo após o banho com mais agilidade."
     }
+  },
+  {
+    id: "tapete-higienico-biosec-60x55-50un",
+    nome: "Tapete Higiênico Biosec para Cachorro 50 Unidades 60×55 cm com Gel Absorvente",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_971200-MLA114202177794_082026-F.webp"
+    ],
+    precoAntigo: 78.90,
+    precoAtual: 44.69,
+    nota: 4.5,
+    vendas: "+100mil vendidos",
+    ofertas: [
+      { loja: "mercadolivre", preco: 44.69, link: "https://meli.la/2pGmG6n", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Pacote com 50 unidades — 60 × 55 cm",
+      material: "Gel absorvente com fitas adesivas, atrativo canino e borda absorvente (Biosec)",
+      beneficio: "Retém xixi com controle antiodor e evita vazamentos com ótima relação custo-benefício."
+    }
+  },
+  {
+    id: "bravecto-antipulgas-4-5-10kg",
+    nome: "Bravecto Antipulgas e Carrapatos MSD para Cães de 4,5 a 10 kg",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "img/bravecto-antipulgas-4-5-10kg.png"
+    ],
+    precoAntigo: 238.40,
+    precoAtual: 136.42,
+    nota: 4.9,
+    vendas: "+100mil vendidos",
+    ofertas: [
+      { loja: "mercadolivre", preco: 136.42, link: "https://meli.la/2fpdCMQ", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanhoLabel: "Indicação",
+      tamanho: "Para cães de 4,5 a 10 kg (1 comprimido mastigável de 250 mg — dose única)",
+      materialLabel: "Proteção",
+      material: "Fluralaner 250 mg (MSD Saúde Animal) — até 12 semanas de proteção",
+      beneficio: "Elimina e previne pulgas e carrapatos por até 3 meses com administração oral prática."
+    }
+  },
+  {
+    id: "kit-20-whiskas-carne-molho-gatos",
+    nome: "Kit 20 Sachês Whiskas Premium Carne ao Molho para Gato Adulto (85g)",
+    pet: "gatos",
+    categoria: "Alimentação",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_684780-MLA118487055202_102026-F.webp"
+    ],
+    precoAntigo: 78.90,
+    precoAtual: 55.90,
+    nota: 4.9,
+    vendas: "+50mil vendidos",
+    ofertas: [
+      { loja: "mercadolivre", preco: 55.90, link: "https://meli.la/1zxYYUN", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Caixa com 20 sachês de 85g cada (Leve 20, Pague 16)",
+      materialLabel: "Sabor",
+      material: "Ração úmida Premium Carne ao Molho para gatos adultos (1+ anos)",
+      beneficio: "Refeição completa e suculenta que ajuda na hidratação diária dos gatos."
+    }
+  },
+  {
+    id: "kit-10-cobertor-manta-pet-microfibra-90x110",
+    nome: "Cobertor Manta Pet de Microfibra 90 × 110 cm (Kit 10 Unidades)",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_889217-MLB82994081898_032025-F-cobertor-manta-pet-de-microfibra-90-x-110cm--kit-10un.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 219.00,
+    nota: 4.6,
+    vendas: "+1000 vendidos",
+    ofertas: [
+      { loja: "mercadolivre", preco: 219.00, link: "https://meli.la/197Pwcc", selo: "Frete Grátis" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 10 mantas de 90 × 110 cm cada",
+      material: "Microfibra macia e quentinha para cães e gatos",
+      beneficio: "Kit econômico com 10 unidades ideais para forrar camas, sofás, casinhas ou uso em pet shop."
+    }
+  },
+  {
+    id: "suplemento-colageno-procart-flex-40caps",
+    nome: "Suplemento Colágeno Cães e Gatos Procart Flex UC-II (40 Cápsulas)",
+    pet: "geral",
+    categoria: "Alimentação",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_644955-MLA99926994421_112025-F.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 195.50,
+    nota: 4.9,
+    vendas: "+10mil vendidos",
+    ofertas: [
+      { loja: "mercadolivre", preco: 195.50, link: "https://meli.la/2fhjbsR", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Caixa com 40 cápsulas moles saborosas",
+      materialLabel: "Fórmula",
+      material: "Suplemento alimentar com colágeno UC-II (Agener União Saúde Animal)",
+      beneficio: "Auxilia na saúde das articulações e mobilidade de cães e gatos."
+    }
+  },
+  {
+    id: "cama-pet-grande-ortopedica-91x68",
+    nome: "Cama Pet Grande Ortopédica Impermeável Lavável para Cães (91 × 68 cm)",
+    pet: "caes",
+    categoria: "Conforto",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_791446-MLB119416365508_112026-F-cama-pet-grande-ortopedica-impermeavel-lavavel-p-cao-91x68.webp"
+    ],
+    precoAntigo: 409.00,
+    precoAtual: 249.00,
+    nota: null,
+    vendas: "+100 vendidos",
+    ofertas: [
+      { loja: "mercadolivre", preco: 249.00, link: "https://meli.la/2W4vrw6", selo: "Frete Grátis" }
+    ],
+    detalhes: {
+      tamanho: "Tamanho grande — 91 × 68 cm com bordas laterais de apoio",
+      material: "Espuma ortopédica com revestimento impermeável e capa lavável",
+      beneficio: "Oferece apoio confortável para as articulações de cães médios e grandes com fácil limpeza."
+    }
   }
 ];
