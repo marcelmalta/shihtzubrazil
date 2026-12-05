@@ -60,50 +60,28 @@
 
   <main class="main-content">
     <div class="container">
-      <!-- Filtros rápidos por pet e categoria -->
-      <section class="filters-section" aria-label="Filtros rápidos">
-        <div class="filters-toolbar" id="filtersToolbar">
-          <div class="filter-group" id="petFilters" role="group" aria-label="Filtrar por tipo de pet">
-            <button type="button" class="filter-pill is-active" data-pet="todos">Todos</button>
-            <button type="button" class="filter-pill" data-pet="caes">🐶 Cães</button>
-            <button type="button" class="filter-pill" data-pet="gatos">🐱 Gatos</button>
-            <button type="button" class="filter-pill" data-pet="geral">🐶🐱 Uso Geral</button>
-          </div>
-
-          <span class="filters-divider" aria-hidden="true"></span>
-
-          <div class="filter-group category-group" id="categoryFilters" role="group" aria-label="Filtrar por categoria">
-            <button type="button" class="category-chip is-active" data-category="todas">Todas categorias</button>
-            <button type="button" class="category-chip" data-category="Brinquedos">Brinquedos</button>
-            <button type="button" class="category-chip" data-category="Higiene & Pelos">Higiene &amp; Pelos</button>
-            <button type="button" class="category-chip" data-category="Alimentação">Alimentação</button>
-            <button type="button" class="category-chip" data-category="Conforto">Conforto</button>
-            <button type="button" class="category-chip" data-category="Acessórios">Acessórios</button>
-          </div>
-        </div>
-
+      <!-- Filtros e ordenação em pílulas -->
+      <section class="filters-section" aria-label="Filtros e ordenação">
         <div class="results-bar">
-          <div class="results-left">
-            <button
-              type="button"
-              id="mobileFiltersToggle"
-              class="filters-menu-btn"
-              aria-expanded="false"
-              aria-controls="filtersToolbar"
-              aria-label="Abrir filtros de pet e categoria"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-              </svg>
-              <span>Filtros</span>
-              <span id="mobileFiltersBadge" class="filters-menu-badge" hidden></span>
-            </button>
+          <div class="results-top-row">
             <span id="resultsCount">Carregando achadinhos...</span>
+            <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar</button>
           </div>
           <div class="results-controls">
-            <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar</button>
+            <select id="petSelect" class="sort-select" aria-label="Filtrar por tipo de pet">
+              <option value="todos">🐾 Todos pets</option>
+              <option value="caes">🐶 Cães</option>
+              <option value="gatos">🐱 Gatos</option>
+              <option value="geral">🐶🐱 Uso Geral</option>
+            </select>
+            <select id="categorySelect" class="sort-select" aria-label="Filtrar por categoria">
+              <option value="todas">🏷️ Todas categorias</option>
+              <option value="Brinquedos">🧸 Brinquedos</option>
+              <option value="Higiene & Pelos">🛁 Higiene &amp; Pelos</option>
+              <option value="Alimentação">🥣 Alimentação</option>
+              <option value="Conforto">🛏️ Conforto</option>
+              <option value="Acessórios">🦴 Acessórios</option>
+            </select>
             <select id="storeSelect" class="sort-select" aria-label="Filtrar por loja">
               <option value="todas">🏪 Todas lojas</option>
               <option value="shopee">🟠 Shopee</option>
@@ -358,12 +336,8 @@
         clearSearchBtn: document.getElementById("clearSearchBtn"),
         quickShortcuts: document.getElementById("quickShortcuts"),
         shortcutClearBtn: document.getElementById("shortcutClearBtn"),
-        filtersSection: document.querySelector(".filters-section"),
-        filtersToolbar: document.getElementById("filtersToolbar"),
-        mobileFiltersToggle: document.getElementById("mobileFiltersToggle"),
-        mobileFiltersBadge: document.getElementById("mobileFiltersBadge"),
-        petFilters: document.getElementById("petFilters"),
-        categoryFilters: document.getElementById("categoryFilters"),
+        petSelect: document.getElementById("petSelect"),
+        categorySelect: document.getElementById("categorySelect"),
         storeSelect: document.getElementById("storeSelect"),
         sortSelect: document.getElementById("sortSelect"),
         resetFiltersBtn: document.getElementById("resetFiltersBtn"),
@@ -1238,24 +1212,6 @@
         document.body.removeChild(tempInput);
       }
 
-      function atualizarBotaoFiltrosMobile() {
-        if (!els.mobileFiltersToggle || !els.mobileFiltersBadge) return;
-        const ativos = (state.pet !== "todos" ? 1 : 0) + (state.categoria !== "todas" ? 1 : 0);
-        els.mobileFiltersBadge.hidden = ativos === 0;
-        els.mobileFiltersBadge.textContent = String(ativos);
-        els.mobileFiltersToggle.classList.toggle("has-active", ativos > 0);
-      }
-
-      function alternarMenuFiltrosMobile(forcarEstado) {
-        if (!els.filtersToolbar || !els.mobileFiltersToggle) return;
-        const abrir = typeof forcarEstado === "boolean"
-          ? forcarEstado
-          : !els.filtersToolbar.classList.contains("is-open");
-        els.filtersToolbar.classList.toggle("is-open", abrir);
-        els.mobileFiltersToggle.classList.toggle("is-open", abrir);
-        els.mobileFiltersToggle.setAttribute("aria-expanded", abrir ? "true" : "false");
-      }
-
       function atualizarAtalhosUI() {
         els.quickShortcuts.querySelectorAll("[data-shortcut]").forEach(function (btn) {
           const chave = btn.dataset.shortcut;
@@ -1273,17 +1229,11 @@
         state.ordenacao = "desconto";
         els.searchInput.value = "";
         els.clearSearchBtn.hidden = true;
+        els.petSelect.value = "todos";
+        els.categorySelect.value = "todas";
         els.storeSelect.value = "todas";
         els.sortSelect.value = "desconto";
-
-        els.petFilters.querySelectorAll(".filter-pill").forEach(function (btn) {
-          btn.classList.toggle("is-active", btn.dataset.pet === "todos");
-        });
-        els.categoryFilters.querySelectorAll(".category-chip").forEach(function (btn) {
-          btn.classList.toggle("is-active", btn.dataset.category === "todas");
-        });
         atualizarAtalhosUI();
-        atualizarBotaoFiltrosMobile();
 
         renderizarVitrine();
       }
@@ -1317,44 +1267,15 @@
         renderizarVitrine();
       });
 
-      // Eventos de filtro por pet
-      els.petFilters.addEventListener("click", function (event) {
-        const btn = event.target.closest(".filter-pill");
-        if (!btn) return;
-        state.pet = btn.dataset.pet;
-
-        els.petFilters.querySelectorAll(".filter-pill").forEach(function (el) {
-          el.classList.toggle("is-active", el === btn);
-        });
-        atualizarBotaoFiltrosMobile();
+      // Eventos dos seletores de pet e categoria
+      els.petSelect.addEventListener("change", function (event) {
+        state.pet = event.target.value;
         renderizarVitrine();
       });
 
-      // Eventos de filtro por categoria
-      els.categoryFilters.addEventListener("click", function (event) {
-        const btn = event.target.closest(".category-chip");
-        if (!btn) return;
-        state.categoria = btn.dataset.category;
-
-        els.categoryFilters.querySelectorAll(".category-chip").forEach(function (el) {
-          el.classList.toggle("is-active", el === btn);
-        });
-        atualizarBotaoFiltrosMobile();
+      els.categorySelect.addEventListener("change", function (event) {
+        state.categoria = event.target.value;
         renderizarVitrine();
-      });
-
-      // Botão sanduíche de filtros no mobile
-      if (els.mobileFiltersToggle) {
-        els.mobileFiltersToggle.addEventListener("click", function () {
-          alternarMenuFiltrosMobile();
-        });
-      }
-
-      document.addEventListener("click", function (event) {
-        if (!els.filtersToolbar || !els.filtersToolbar.classList.contains("is-open")) return;
-        if (els.filtersSection && !els.filtersSection.contains(event.target)) {
-          alternarMenuFiltrosMobile(false);
-        }
       });
 
       // Eventos dos atalhos rápidos abaixo da busca
@@ -1430,10 +1351,6 @@
       }, { passive: true });
 
       document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && !state.produtoAberto && els.filtersToolbar && els.filtersToolbar.classList.contains("is-open")) {
-          alternarMenuFiltrosMobile(false);
-          return;
-        }
         if (!state.produtoAberto) return;
         if (event.key === "Escape") {
           fecharModal();
@@ -1463,9 +1380,10 @@
 
       // Inicialização
       els.totalDealsBadge.textContent = listaProdutos.length + " achadinhos selecionados";
+      els.petSelect.value = state.pet;
+      els.categorySelect.value = state.categoria;
       els.storeSelect.value = state.loja;
       els.sortSelect.value = state.ordenacao;
-      atualizarBotaoFiltrosMobile();
       renderizarVitrine();
       verificarParametroUrl();
     })();
