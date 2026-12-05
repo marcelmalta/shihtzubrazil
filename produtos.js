@@ -1007,5 +1007,934 @@ const PRODUTOS = [
       material: "Tecido impermeável lavável com passagem para cinto de segurança",
       beneficio: "Protege o estofado do carro contra pelos, arranhões, barro e líquidos em viagens."
     }
+  },
+  {
+    id: "pente-metalico-tira-nos-pet",
+    nome: "Escova Pente Metálico Desembolador Tira Nós para Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820l4-mtxph6j8qy9v8f.webp"
+    ],
+    precoAntigo: 56.10,
+    precoAtual: 17.39,
+    nota: 4.9,
+    vendas: "799 vendas",
+    linkShopee: "https://s.shopee.com.br/4Vet9dyMNa",
+    ofertas: [
+      { loja: "shopee", preco: 17.39, link: "https://s.shopee.com.br/4Vet9dyMNa" },
+      { loja: "mercadolivre", preco: 21.84, link: "https://meli.la/23k8bBt", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Pente manual prático para pelos médios e longos",
+      material: "Dentes metálicos resistentes para desembaraço",
+      beneficio: "Remove nós e subpelos com suavidade sem machucar a pele do pet."
+    }
+  },
+  {
+    id: "limpa-lagrimas-pet-olhos",
+    nome: "Loção Limpa Lágrimas 100 ml para Cães e Gatos Pet Clean",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820lf-mt6tfbd9yio6ec.webp"
+    ],
+    precoAntigo: 19.83,
+    precoAtual: 13.88,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/80ElK529b0",
+    ofertas: [
+      { loja: "shopee", preco: 13.88, link: "https://s.shopee.com.br/80ElK529b0" },
+      { loja: "mercadolivre", preco: 20.05, link: "https://meli.la/1QCqiKe", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Frasco 100 ml",
+      materialLabel: "Indicação",
+      material: "Higienização suave ao redor dos olhos para cães e gatos",
+      beneficio: "Auxilia na limpeza diária da região ocular e ajuda a suavizar manchas de lágrima."
+    }
+  },
+  {
+    id: "perfume-colonia-pet-cheirinho",
+    nome: "Perfume Colônia Pet 120 ml Cheirinho de Banho",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-7reon-m90jetxns97568.webp"
+    ],
+    precoAntigo: 21.65,
+    precoAtual: 12.99,
+    nota: 4.9,
+    vendas: "4mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/5fqqXnXRnz",
+    ofertas: [
+      { loja: "shopee", preco: 12.99, link: "https://s.shopee.com.br/5fqqXnXRnz" },
+      { loja: "mercadolivre", preco: 44.60, link: "https://meli.la/1z7QxLP", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Frasco spray 120 ml",
+      materialLabel: "Indicação",
+      material: "Colônia formulada para uso em cães e gatos",
+      beneficio: "Prolonga a sensação de banho tomado com fragrância agradável e delicada."
+    }
+  },
+  {
+    id: "eliminador-odores-pet-xixi",
+    nome: "Eliminador de Odores Pet Concentrado Tira Cheiro de Xixi",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820lm-mo9w59wup1xj7a.webp"
+    ],
+    precoAntigo: 40.16,
+    precoAtual: 28.11,
+    nota: 4.9,
+    vendas: "40mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/9fMzJ9ZPEU",
+    ofertas: [
+      { loja: "shopee", preco: 28.11, link: "https://s.shopee.com.br/9fMzJ9ZPEU" },
+      { loja: "mercadolivre", preco: 45.26, link: "https://meli.la/1sXCTzY", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "500 ml a 1 L (conforme opção escolhida no anúncio)",
+      materialLabel: "Ação",
+      material: "Neutralizador de odores orgânicos e higienizador de ambientes pet",
+      beneficio: "Elimina o odor forte de urina e ajuda a evitar que o pet volte a demarcar o local."
+    }
+  },
+  {
+    id: "toalha-magica-superabsorvente-pet",
+    nome: "Toalha Mágica PVA Superabsorvente Secagem Rápida para Pets",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820lw-mooo08d0iiv71f.webp"
+    ],
+    precoAntigo: 49.98,
+    precoAtual: 26.99,
+    nota: 4.9,
+    vendas: "469 vendas",
+    linkShopee: "https://s.shopee.com.br/5VXQLX63ip",
+    ofertas: [
+      { loja: "shopee", preco: 26.99, link: "https://s.shopee.com.br/5VXQLX63ip" },
+      { loja: "mercadolivre", preco: 41.33, link: "https://meli.la/2nhiP6o" }
+    ],
+    detalhes: {
+      tamanho: "Formato amplo dobrável reutilizável",
+      material: "Material sintético PVA de altíssima absorção",
+      beneficio: "Retira o excesso de água dos pelos rapidamente após o banho ou passeio na chuva."
+    }
+  },
+  {
+    id: "limpador-patas-copo-silicone-caes",
+    nome: "Copo Limpador Lava Patas Portátil de Silicone para Cães",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_709073-MLB119058903291_102026-E.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 19.69,
+    nota: 4.8,
+    vendas: "+1000 vendidos",
+    linkShopee: "https://s.shopee.com.br/4fyJM0ZyQS",
+    ofertas: [
+      { loja: "mercadolivre", preco: 19.69, link: "https://meli.la/1bZCyFD", selo: "Envio Full" },
+      { loja: "shopee", preco: 23.88, link: "https://s.shopee.com.br/4fyJM0ZyQS" }
+    ],
+    detalhes: {
+      tamanho: "Copo portátil fácil de levar na bolsa ou deixar na porta",
+      material: "Corpo rígido com escova interna removível de cerdas de silicone macias",
+      beneficio: "Lava rapidamente lama e sujeira das patinhas após o passeio antes de entrar em casa."
+    }
+  },
+  {
+    id: "educador-sanitario-xixi-pode-nao-pode",
+    nome: "Kit Educador Sanitário Pet Xixi Pode e Não Pode",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_922306-MLB110351299138_052026-E.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 19.90,
+    nota: 4.0,
+    vendas: "+1000 vendidos",
+    linkShopee: "https://s.shopee.com.br/2BGyNQ1E8e",
+    ofertas: [
+      { loja: "mercadolivre", preco: 19.90, link: "https://meli.la/1ujvuG1", selo: "Envio Full" },
+      { loja: "shopee", preco: 21.90, link: "https://s.shopee.com.br/2BGyNQ1E8e" }
+    ],
+    detalhes: {
+      tamanho: "Kit com frasco atrativo + frasco repelente olfativo",
+      materialLabel: "Uso",
+      material: "Auxiliar de adestramento sanitário para cães",
+      beneficio: "Ajuda a orientar onde o cachorro deve e onde não deve fazer xixi no dia a dia."
+    }
+  },
+  {
+    id: "fralda-higienica-descartavel-caes",
+    nome: "Fralda Higiênica Descartável para Cães (Pacote 12 Unidades)",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820mb-mszspy8cgt8n88.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 36.90,
+    nota: 4.9,
+    vendas: "5mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/8pnsJfouSj",
+    ofertas: [
+      { loja: "shopee", preco: 36.90, link: "https://s.shopee.com.br/8pnsJfouSj" },
+      { loja: "mercadolivre", preco: 51.20, link: "https://meli.la/1qNUjbd", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Opções para macho/fêmea e portes P, M, G e GG (consulte o anúncio)",
+      material: "Camada absorvente com fita ajustável",
+      beneficio: "Proteção prática para cães idosos, em recuperação, cio ou viagens."
+    }
+  },
+  {
+    id: "coleira-antipulgas-caes-gatos",
+    nome: "Coleira Antipulgas e Anticarrapatos para Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-7rbkx-lq22tpnq1js601.webp"
+    ],
+    precoAntigo: 45.10,
+    precoAtual: 22.10,
+    nota: 4.9,
+    vendas: "20mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/1BORBchp8G",
+    ofertas: [
+      { loja: "shopee", preco: 22.10, link: "https://s.shopee.com.br/1BORBchp8G" },
+      { loja: "mercadolivre", preco: 27.99, link: "https://meli.la/1PA3smT", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Ajustável (recorte o excesso conforme o pescoço do pet)",
+      materialLabel: "Indicação",
+      material: "Uso tópico veterinário antiparasitário",
+      beneficio: "Ajuda na proteção contínua contra pulgas e carrapatos no dia a dia."
+    }
+  },
+  {
+    id: "areia-higienica-gatos",
+    nome: "Areia Higiênica Biodegradável para Gatos 4 kg Controle de Odor",
+    pet: "gatos",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-7r98o-may91d9hzth519.webp"
+    ],
+    precoAntigo: 59.55,
+    precoAtual: 39.90,
+    nota: 4.9,
+    vendas: "80mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/5VXQLaivSM",
+    ofertas: [
+      { loja: "shopee", preco: 39.90, link: "https://s.shopee.com.br/5VXQLaivSM" },
+      { loja: "mercadolivre", preco: 49.89, link: "https://meli.la/2i221Y7", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Pacote de 4 kg",
+      material: "Fórmula biodegradável formadora de torrão firme",
+      beneficio: "Facilita a remoção diária da caixa e reduz odores sem levantar poeira."
+    }
+  },
+  {
+    id: "comedouro-automatico-dispenser-pet",
+    nome: "Comedouro e Bebedouro Automático Dispenser por Gravidade Pet",
+    pet: "geral",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820m9-mplnmfxw4ni979.webp"
+    ],
+    precoAntigo: 199.97,
+    precoAtual: 59.99,
+    nota: 4.8,
+    vendas: "4mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/4B22l913zD",
+    ofertas: [
+      { loja: "shopee", preco: 59.99, link: "https://s.shopee.com.br/4B22l913zD" },
+      { loja: "mercadolivre", preco: 71.90, link: "https://meli.la/1FzjDh4", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Reservatório de grande capacidade (consulte litros no anúncio)",
+      material: "Plástico resistente lavável com reposição por gravidade",
+      beneficio: "Mantém água e ração disponíveis automaticamente ao longo do dia sem energia elétrica."
+    }
+  },
+  {
+    id: "tigela-dobravel-silicone-passeio-pet",
+    nome: "Tigela Pote Comedouro Dobrável de Silicone para Passeio",
+    pet: "caes",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820m0-mtad5pymvq4g7f.webp"
+    ],
+    precoAntigo: 21.50,
+    precoAtual: 12.90,
+    nota: 5.0,
+    vendas: "236 vendas",
+    linkShopee: "https://s.shopee.com.br/7fbuvc4fRu",
+    ofertas: [
+      { loja: "shopee", preco: 12.90, link: "https://s.shopee.com.br/7fbuvc4fRu" },
+      { loja: "mercadolivre", preco: 19.00, link: "https://meli.la/1nGL3bE", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Compacta retrátil quando fechada para levar no bolso ou mochila",
+      material: "Silicone flexível lavável",
+      beneficio: "Prática para oferecer água e ração durante caminhadas, parques e viagens."
+    }
+  },
+  {
+    id: "petisco-bifinho-biscoito-caes",
+    nome: "Petisco Bifinho Sabor Carne para Cães (Pote 1 kg)",
+    pet: "caes",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820m0-mmrxikf2ae4n22.webp"
+    ],
+    precoAntigo: 39.99,
+    precoAtual: 27.99,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/AKcg6WC2uA",
+    ofertas: [
+      { loja: "shopee", preco: 27.99, link: "https://s.shopee.com.br/AKcg6WC2uA" },
+      { loja: "mercadolivre", preco: 49.90, link: "https://meli.la/1rLndVv", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Embalagem econômica 1 kg",
+      materialLabel: "Sabor",
+      material: "Bifinho macio sabor carne para cães",
+      beneficio: "Ideal como recompensa em treinos de adestramento e agrado diário."
+    }
+  },
+  {
+    id: "petisco-cremoso-gatos",
+    nome: "Petisco Snack Cremoso Tipo Sachê para Gatos",
+    pet: "gatos",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820mb-mmaqdsi36ghwa5.webp"
+    ],
+    precoAntigo: 35.40,
+    precoAtual: 12.39,
+    nota: 5.0,
+    vendas: "10mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/8KrbiqWvah",
+    ofertas: [
+      { loja: "shopee", preco: 12.39, link: "https://s.shopee.com.br/8KrbiqWvah" },
+      { loja: "mercadolivre", preco: 127.00, link: "https://meli.la/2Qbmfwq", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Consulte quantidade de sachês e sabores disponíveis em cada anúncio",
+      materialLabel: "Textura",
+      material: "Creme úmido altamente palatável para gatos",
+      beneficio: "Ajuda na hidratação extra, interação direta e administração de medicamentos."
+    }
+  },
+  {
+    id: "tapete-silicone-comedouro-pet",
+    nome: "Tapete de Silicone Impermeável para Comedouro Pet",
+    pet: "geral",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-7rav2-mayhlzyivlur61.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 24.99,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/2gDEyR5dA4",
+    ofertas: [
+      { loja: "shopee", preco: 24.99, link: "https://s.shopee.com.br/2gDEyR5dA4" },
+      { loja: "mercadolivre", preco: 39.90, link: "https://meli.la/15uE5Yo", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Espaço para duas tigelas (consulte medidas no anúncio)",
+      material: "Silicone flexível antiderrapante e impermeável",
+      beneficio: "Protege o piso contra respingos de água e grãos de ração espalhados."
+    }
+  },
+  {
+    id: "cama-toca-iglu-pet",
+    nome: "Cama Toca Iglu 2 em 1 Quentinha para Cães Pequenos e Gatos",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820ll-mw3o7upgy5fm3e.webp"
+    ],
+    precoAntigo: 59.52,
+    precoAtual: 36.90,
+    nota: 4.9,
+    vendas: "20mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/5AuZx4Q6TN",
+    ofertas: [
+      { loja: "shopee", preco: 36.90, link: "https://s.shopee.com.br/5AuZx4Q6TN" },
+      { loja: "mercadolivre", preco: 71.99, link: "https://meli.la/2TidiHG", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Disponível nos tamanhos P, M e G (conforme anúncio)",
+      material: "Tecido macio acolchoado estilo toca fechada",
+      beneficio: "Oferece sensação de abrigo, privacidade e aquecimento para cães pequenos e gatos."
+    }
+  },
+  {
+    id: "colchonete-impermeavel-caes",
+    nome: "Colchonete Cama Pet Impermeável Lavável para Cães",
+    pet: "caes",
+    categoria: "Conforto",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_676813-MLA115729986199_082026-E.webp"
+    ],
+    precoAntigo: 59.90,
+    precoAtual: 37.90,
+    nota: 4.7,
+    vendas: "+100 vendidos",
+    linkShopee: "https://s.shopee.com.br/3VmLy0o7GG",
+    ofertas: [
+      { loja: "mercadolivre", preco: 37.90, link: "https://meli.la/1ZXeLnf", selo: "Envio Full" },
+      { loja: "shopee", preco: 49.99, link: "https://s.shopee.com.br/3VmLy0o7GG" }
+    ],
+    detalhes: {
+      tamanho: "Colchonete plano para cães (consulte medidas no anúncio)",
+      material: "Revestimento impermeável de fácil limpeza",
+      beneficio: "Mais resistência contra umidade e praticidade na higienização diária."
+    }
+  },
+  {
+    id: "casinha-plastica-caes",
+    nome: "Casinha Plástica Desmontável Resistente para Cães",
+    pet: "caes",
+    categoria: "Conforto",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_784205-MLA111119146607_052026-E.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 78.00,
+    nota: 4.7,
+    vendas: "+1000 vendidos",
+    linkShopee: "https://s.shopee.com.br/5fqqXzszwR",
+    ofertas: [
+      { loja: "mercadolivre", preco: 78.00, link: "https://meli.la/1KNrsur", selo: "Envio Full" },
+      { loja: "shopee", preco: 94.10, link: "https://s.shopee.com.br/5fqqXzszwR" }
+    ],
+    detalhes: {
+      tamanho: "Consulte numeração/porte (N2 a N6 conforme loja)",
+      material: "Polipropileno rígido desmontável e lavável",
+      beneficio: "Protege contra sol, vento e chuva leve em áreas internas ou externas cobertas."
+    }
+  },
+  {
+    id: "caixa-transporte-pet-rigida",
+    nome: "Caixa de Transporte Rígida Ventilada para Cães Pequenos e Gatos",
+    pet: "geral",
+    categoria: "Acessórios",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_605359-MLA111881312828_062026-E.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 36.90,
+    nota: 4.8,
+    vendas: "+1000 vendidos",
+    linkShopee: "https://s.shopee.com.br/5qAGkLhwK8",
+    ofertas: [
+      { loja: "mercadolivre", preco: 36.90, link: "https://meli.la/1MTYY1o", selo: "Envio Full" },
+      { loja: "shopee", preco: 39.98, link: "https://s.shopee.com.br/5qAGkLhwK8" }
+    ],
+    detalhes: {
+      tamanho: "Para cães pequenos e gatos (consulte numeração no anúncio)",
+      material: "Estrutura rígida com grade de ventilação e trava frontal",
+      beneficio: "Transporte seguro e estável em idas ao veterinário, banho e tosa ou viagens."
+    }
+  },
+  {
+    id: "bolsa-transporte-pet-ombro",
+    nome: "Bolsa de Ombro Transversal para Transporte de Cães Pequenos e Gatos",
+    pet: "geral",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-7rd42-m6tw8w4qtmzea1.webp"
+    ],
+    precoAntigo: 99.38,
+    precoAtual: 33.79,
+    nota: 4.9,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/9Kk9MzsoAt",
+    ofertas: [
+      { loja: "shopee", preco: 33.79, link: "https://s.shopee.com.br/9Kk9MzsoAt" },
+      { loja: "mercadolivre", preco: 99.00, link: "https://meli.la/22aXHWj", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Modelo transversal ajustável para cães pequenos e gatos",
+      material: "Tecido leve respirável com alça de ombro confortável",
+      beneficio: "Permite carregar o pet junto ao corpo em passeios e deslocamentos com as mãos livres."
+    }
+  },
+  {
+    id: "cinto-seguranca-carro-caes",
+    nome: "Cinto de Segurança Veicular Ajustável para Cães",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820mf-mtc5btnqr7cza6.webp"
+    ],
+    precoAntigo: 19.96,
+    precoAtual: 9.98,
+    nota: 4.8,
+    vendas: "309 vendas",
+    linkShopee: "https://s.shopee.com.br/1gKiEuYqlV",
+    ofertas: [
+      { loja: "shopee", preco: 9.98, link: "https://s.shopee.com.br/1gKiEuYqlV" },
+      { loja: "mercadolivre", preco: 19.99, link: "https://meli.la/23FYuwy", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Comprimento ajustável compatível com encaixe padrão de cinto automotivo",
+      material: "Fita de nylon resistente com mosquetão metálico para peitoral",
+      beneficio: "Mantém o cachorro preso ao peitoral com segurança durante viagens de carro."
+    }
+  },
+  {
+    id: "coleira-identificacao-plaquinha-pet",
+    nome: "Coleira Ajustável com Plaquinha de Identificação Pet",
+    pet: "geral",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-m1jeillccxqp82.webp"
+    ],
+    precoAntigo: 25.07,
+    precoAtual: 15.29,
+    nota: 5.0,
+    vendas: "70mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/1151RgkBgj",
+    ofertas: [
+      { loja: "shopee", preco: 15.29, link: "https://s.shopee.com.br/1151RgkBgj" },
+      { loja: "mercadolivre", preco: 35.21, link: "https://meli.la/1YmGCPg" }
+    ],
+    detalhes: {
+      tamanho: "Regulável para pescoço de cães pequenos e gatos",
+      material: "Cordão/fita leve com plaquinha de identificação",
+      beneficio: "Facilita a identificação rápida do pet em caso de fuga ou passeio."
+    }
+  },
+  {
+    id: "peitoral-h-antifuga-gatos",
+    nome: "Peitoral H Antifuga Ajustável com Guia para Passeio de Gatos",
+    pet: "gatos",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820le-mth696663w8x9a.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 14.90,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/70MEaifME2",
+    ofertas: [
+      { loja: "shopee", preco: 14.90, link: "https://s.shopee.com.br/70MEaifME2" },
+      { loja: "mercadolivre", preco: 25.90, link: "https://meli.la/1qHF8M8", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Regulagem dupla no pescoço e tórax com guia inclusa",
+      material: "Fita leve ajustável própria para anatomia felina",
+      beneficio: "Dá firmeza sem apertar o pescoço para passeios seguros com gatos."
+    }
+  },
+  {
+    id: "meia-antiderrapante-caes",
+    nome: "Kit 4 Meias Pet Antiderrapantes para Cães e Gatos",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820m6-mv95c6mnz7k388.webp"
+    ],
+    precoAntigo: 59.60,
+    precoAtual: 14.90,
+    nota: 4.8,
+    vendas: "379 vendas",
+    linkShopee: "https://s.shopee.com.br/2LaP2AaJh1",
+    ofertas: [
+      { loja: "shopee", preco: 14.90, link: "https://s.shopee.com.br/2LaP2AaJh1" },
+      { loja: "mercadolivre", preco: 19.99, link: "https://meli.la/2skRGTW", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 4 unidades (2 pares) em portes variados (consulte medidas no anúncio)",
+      material: "Malha confortável com solado emborrachado antiderrapante",
+      beneficio: "Evita escorregões em pisos lisos e protege patinhas e móveis."
+    }
+  },
+  {
+    id: "capa-chuva-impermeavel-caes",
+    nome: "Capa de Chuva Pet Impermeável com Capuz para Cães",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/cn-11134207-7ras8-mdebdtw6ngrg4f.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 15.90,
+    nota: 4.9,
+    vendas: "4mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/1151RisakF",
+    ofertas: [
+      { loja: "shopee", preco: 15.90, link: "https://s.shopee.com.br/1151RisakF" },
+      { loja: "mercadolivre", preco: 78.00, link: "https://meli.la/24QB487", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Tamanhos para portes pequeno, médio e grande (consulte tabela no anúncio)",
+      material: "Tecido impermeável leve com capuz protetor",
+      beneficio: "Mantém o pelo do cachorro seco nos passeios em dias chuvosos."
+    }
+  },
+  {
+    id: "roupinha-moletom-inverno-pet",
+    nome: "Roupinha Moletom Pet Quentinha de Inverno para Cães e Gatos",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-mdn8vnsy95tlad.webp"
+    ],
+    precoAntigo: 29.90,
+    precoAtual: 26.91,
+    nota: 4.9,
+    vendas: "6mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/2gDFQmz27t",
+    ofertas: [
+      { loja: "shopee", preco: 26.91, link: "https://s.shopee.com.br/2gDFQmz27t" },
+      { loja: "mercadolivre", preco: 49.90, link: "https://meli.la/1W2wF6A" }
+    ],
+    detalhes: {
+      tamanho: "Numerações variadas para porte pequeno e médio (consulte medidas no anúncio)",
+      material: "Tecido moletom macio e térmico",
+      beneficio: "Protege do frio com caimento confortável para passeios e sonecas em casa."
+    }
+  },
+  {
+    id: "portao-grade-protecao-caes",
+    nome: "Portão Grade de Proteção Ajustável para Cães",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-81zu5-mkm9xwuasge941.webp"
+    ],
+    precoAntigo: 85.32,
+    precoAtual: 52.90,
+    nota: 4.7,
+    vendas: "30mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/3VmMQK9TMB",
+    ofertas: [
+      { loja: "shopee", preco: 52.90, link: "https://s.shopee.com.br/3VmMQK9TMB" },
+      { loja: "mercadolivre", preco: 68.89, link: "https://meli.la/23VvAnL" }
+    ],
+    detalhes: {
+      tamanho: "Largura ajustável para portas e passagens (consulte vão compatível no anúncio)",
+      material: "Estrutura resistente de fácil instalação",
+      beneficio: "Delimita cômodos e escadas com segurança para evitar acessos indesejados."
+    }
+  },
+  {
+    id: "kit-lacinhos-gravatas-pet",
+    nome: "Kit Lacinhos Pet Shop Banho e Tosa Sortidos",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_706936-MLA107603982733_022026-E.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 27.90,
+    nota: 4.9,
+    vendas: "+500 vendidos",
+    linkShopee: "https://s.shopee.com.br/4B23DZoWn8",
+    ofertas: [
+      { loja: "mercadolivre", preco: 27.90, link: "https://meli.la/2JGvsjY", selo: "Envio Full" },
+      { loja: "shopee", preco: 34.90, link: "https://s.shopee.com.br/4B23DZoWn8" }
+    ],
+    detalhes: {
+      tamanho: "Kit econômico com múltiplas unidades sortidas (50 ou mais)",
+      material: "Fita de cetim com elástico macio próprio para pelos",
+      beneficio: "Deixa o pet arrumado após o banho em casa ou no atendimento de pet shop."
+    }
+  },
+  {
+    id: "tapete-olfativo-caes",
+    nome: "Tapete Olfativo Interativo de Enriquecimento Ambiental para Pets",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820l4-msbx30ggs0zrbf.webp"
+    ],
+    precoAntigo: 60.00,
+    precoAtual: 54.00,
+    nota: 5.0,
+    vendas: "957 vendas",
+    linkShopee: "https://s.shopee.com.br/6fjOCAsD4c",
+    ofertas: [
+      { loja: "shopee", preco: 54.00, link: "https://s.shopee.com.br/6fjOCAsD4c" },
+      { loja: "mercadolivre", preco: 68.37, link: "https://meli.la/1jdirEu", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Tapete flexível com bolsos e tiras para esconder grãos de ração ou petiscos",
+      material: "Tecido macio lavável",
+      beneficio: "Estimula o faro natural, desacelera a alimentação e reduz o estresse e ansiedade."
+    }
+  },
+  {
+    id: "mordedor-osso-resistente-caes",
+    nome: "Brinquedo Mordedor Osso Resistente Saúde Dental para Cães",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-m6tfqzgswz7462.webp"
+    ],
+    precoAntigo: 49.95,
+    precoAtual: 19.98,
+    nota: 4.8,
+    vendas: "20mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/3qPCoyFmbB",
+    ofertas: [
+      { loja: "shopee", preco: 19.98, link: "https://s.shopee.com.br/3qPCoyFmbB" },
+      { loja: "mercadolivre", preco: 73.29, link: "https://meli.la/1j9qab9", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Formato anatômico para mastigação segura (consulte porte no anúncio)",
+      material: "Material resistente atóxico de alta durabilidade",
+      beneficio: "Satisfaz a necessidade natural de roer e ajuda a poupar móveis e sapatos."
+    }
+  },
+  {
+    id: "frisbee-disco-silicone-caes",
+    nome: "Disco Frisbee Flexível de Silicone/Borracha para Cães",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-lzcd06b4idd126.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 13.59,
+    nota: 4.7,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/9AQjAm95h5",
+    ofertas: [
+      { loja: "shopee", preco: 13.59, link: "https://s.shopee.com.br/9AQjAm95h5" },
+      { loja: "mercadolivre", preco: 50.89, link: "https://meli.la/2Qve958", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Disco leve para arremesso ao ar livre",
+      material: "Material flexível que não machuca a boca ao apanhar no ar",
+      beneficio: "Promove exercício físico intenso e diversão em parques, quintais e praias."
+    }
+  },
+  {
+    id: "galinha-gritona-latex-caes",
+    nome: "Brinquedo Galinha Frango Gritão com Som para Cães",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820m2-mtvltl6w4w75a3.webp"
+    ],
+    precoAntigo: 13.92,
+    precoAtual: 10.58,
+    nota: 4.9,
+    vendas: "3mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/4qHk0qG35g",
+    ofertas: [
+      { loja: "shopee", preco: 10.58, link: "https://s.shopee.com.br/4qHk0qG35g" },
+      { loja: "mercadolivre", preco: 19.00, link: "https://meli.la/17yP6dq", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Clássico brinquedo sonoro para filhotes e adultos",
+      material: "Borracha/látex flexível com berrador interno",
+      beneficio: "Emite som divertido ao apertar, estimulando a brincadeira e interação."
+    }
+  },
+  {
+    id: "torre-trilho-bolinhas-gatos",
+    nome: "Torre Circuito Trilho Interativo com Bolinhas Giratórias para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/cn-11134207-7ras8-mcixd4gt00lcca.webp"
+    ],
+    precoAntigo: 59.29,
+    precoAtual: 24.90,
+    nota: 4.9,
+    vendas: "9mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/7VIVBkJ1m9",
+    ofertas: [
+      { loja: "shopee", preco: 24.90, link: "https://s.shopee.com.br/7VIVBkJ1m9" },
+      { loja: "mercadolivre", preco: 32.99, link: "https://meli.la/2B99LRy", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Torre em andares empilháveis com bolinhas presas no trilho",
+      material: "Plástico resistente leve",
+      beneficio: "Desperta a curiosidade dos gatos mesmo quando brincam sozinhos em casa."
+    }
+  },
+  {
+    id: "ponteiro-laser-usb-gatos",
+    nome: "Ponteiro Laser USB Recarregável Interativo para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_997648-MLM116462133700_092026-E.webp"
+    ],
+    precoAntigo: 43.55,
+    precoAtual: 20.86,
+    nota: 4.7,
+    vendas: "+25 vendidos",
+    linkShopee: "https://s.shopee.com.br/1BORe6uKxF",
+    ofertas: [
+      { loja: "mercadolivre", preco: 20.86, link: "https://meli.la/28gGJdf" },
+      { loja: "shopee", preco: 32.99, link: "https://s.shopee.com.br/1BORe6uKxF" }
+    ],
+    detalhes: {
+      tamanho: "Caneta compacta portátil recarregável via USB",
+      material: "Corpo metálico leve com bateria interna recarregável",
+      beneficio: "Estimula corridas rápidas e gasto de energia diário dos gatos sem gastar pilhas."
+    }
+  },
+  {
+    id: "peixe-eletrico-catnip-gatos",
+    nome: "Brinquedo Peixe Elétrico Recarregável Interativo para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-825ba-mgbemqnmaayz3e.webp"
+    ],
+    precoAntigo: 79.92,
+    precoAtual: 19.98,
+    nota: 4.8,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/2VtpEqdWOh",
+    ofertas: [
+      { loja: "shopee", preco: 19.98, link: "https://s.shopee.com.br/2VtpEqdWOh" },
+      { loja: "mercadolivre", preco: 23.45, link: "https://meli.la/1PHHK8u", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Formato realista de peixe para abraçar e morder",
+      material: "Tecido macio com mecanismo elétrico recarregável via USB",
+      beneficio: "Simula movimento natural ao toque para divertir gatos e estimular o gasto de energia."
+    }
+  },
+  {
+    id: "kit-ratinhos-pelucia-gatos",
+    nome: "Kit Ratinhos de Pelúcia Interativos para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rd57-lvm93pza9t6x76.webp"
+    ],
+    precoAntigo: 28.10,
+    precoAtual: 16.30,
+    nota: 5.0,
+    vendas: "49 vendas",
+    linkShopee: "https://s.shopee.com.br/9Kk9NPe2kh",
+    ofertas: [
+      { loja: "shopee", preco: 16.30, link: "https://s.shopee.com.br/9Kk9NPe2kh" },
+      { loja: "mercadolivre", preco: 35.99, link: "https://meli.la/1JA7AqV" }
+    ],
+    detalhes: {
+      tamanho: "Kit com múltiplos ratinhos leves para arremesso",
+      material: "Pelúcia leve com textura atrativa para mordidas e caçadas",
+      beneficio: "Desperta o instinto natural de perseguição e mantém o gato entretido dentro de casa."
+    }
+  },
+  {
+    id: "tesoura-tosa-ponta-arredondada-pet",
+    nome: "Tesoura de Tosa Pet Ponta Arredondada em Aço Inox para Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/cn-11134207-820l4-mv8s1a0d2qkhd8.webp"
+    ],
+    precoAntigo: 70.37,
+    precoAtual: 38.00,
+    nota: 5.0,
+    vendas: "90 vendas",
+    linkShopee: "https://s.shopee.com.br/W8krBOjWT",
+    ofertas: [
+      { loja: "shopee", preco: 38.00, link: "https://s.shopee.com.br/W8krBOjWT" },
+      { loja: "mercadolivre", preco: 80.01, link: "https://meli.la/2gkmDSJ" }
+    ],
+    detalhes: {
+      tamanho: "Ponta arredondada segura para áreas sensíveis (rosto, orelhas e patinhas)",
+      material: "Lâminas em aço inoxidável",
+      beneficio: "Permite aparar pelos ao redor dos olhos e patas em casa com muito mais segurança."
+    }
+  },
+  {
+    id: "desembaracador-pelos-pet",
+    nome: "Fluido Desembaraçador de Pelos Hydra Pet Society para Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://http2.mlstatic.com/D_Q_NP_2X_764329-MLA79452056010_102024-E.webp"
+    ],
+    precoAntigo: 69.95,
+    precoAtual: 54.31,
+    nota: 4.8,
+    vendas: "+10mil vendidos",
+    linkShopee: "https://s.shopee.com.br/5VXQoPvpBk",
+    ofertas: [
+      { loja: "mercadolivre", preco: 54.31, link: "https://meli.la/1gPPK7d", selo: "Envio Full" },
+      { loja: "shopee", preco: 55.77, link: "https://s.shopee.com.br/5VXQoPvpBk" }
+    ],
+    detalhes: {
+      tamanho: "Frasco spray 240 ml",
+      materialLabel: "Linha",
+      material: "Hydra Pet Society com fragrância suave profissional",
+      beneficio: "Facilita a escovação diária, ajuda a desfazer nós sem quebrar os fios e dá brilho à pelagem."
+    }
+  },
+  {
+    id: "hidratante-patinhas-focinho-pet",
+    nome: "Hidratante Protetor para Patinhas e Focinho de Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134201-820lq-mqxhxdrftsed09.webp"
+    ],
+    precoAntigo: 23.87,
+    precoAtual: 15.99,
+    nota: 4.9,
+    vendas: "10mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/9zzqAgwIAy",
+    ofertas: [
+      { loja: "shopee", preco: 15.99, link: "https://s.shopee.com.br/9zzqAgwIAy" },
+      { loja: "mercadolivre", preco: 17.95, link: "https://meli.la/1a5XZz8", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Embalagem prática portátil para uso diário",
+      materialLabel: "Indicação",
+      material: "Creme/bálsamo hidratante de rápida absorção para uso veterinário",
+      beneficio: "Hidrata coxins ressecados e protege contra rachaduras causadas por piso quente ou frio."
+    }
+  },
+  {
+    id: "escova-secadora-pet-2em1",
+    nome: "Escova Secadora Pet 2 em 1 Silenciosa para Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-824h7-mprsov15ob9nb3.webp"
+    ],
+    precoAntigo: 109.78,
+    precoAtual: 55.99,
+    nota: 4.8,
+    vendas: "10mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/60ThPLT7QO",
+    ofertas: [
+      { loja: "shopee", preco: 55.99, link: "https://s.shopee.com.br/60ThPLT7QO" },
+      { loja: "mercadolivre", preco: 65.20, link: "https://meli.la/2K3sJBe", selo: "Envio Full" }
+    ],
+    detalhes: {
+      tamanho: "Escova elétrica portátil (consulte voltagem 110V/220V no anúncio)",
+      material: "Pinos flexíveis combinados com fluxo de ar quente controlado e baixo ruído",
+      beneficio: "Seca e desembaraça os pelos ao mesmo tempo após o banho com mais agilidade."
+    }
   }
 ];
