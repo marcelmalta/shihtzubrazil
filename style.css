@@ -506,16 +506,86 @@ button {
   padding-bottom: 32px;
 }
 
+.hot-deals-showcase {
+  background: linear-gradient(180deg, #17130e 0%, #0f0c09 100%);
+  border: 1.5px solid rgba(240, 193, 75, 0.58);
+  border-radius: 12px;
+  padding: 8px 6px 7px;
+  margin-bottom: 10px;
+  box-shadow: 0 10px 26px rgba(15, 12, 9, 0.24);
+}
+
+.hot-deals-showcase[hidden] {
+  display: none;
+}
+
+.hot-deals-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+.hot-deals-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hot-deals-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--brand-gold-bright);
+}
+
+.hot-deals-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #ffe27a 0%, #d9a122 100%);
+  color: var(--brand-dark);
+  font-size: 0.6rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hot-deals-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hot-deals-showcase .carousel-toggle-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(240, 193, 75, 0.5);
+  color: var(--brand-gold-bright);
+}
+
+.hot-deals-showcase .product-card {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.catalog-grid-heading {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin: 2px 2px 7px;
+}
+
+.catalog-grid-heading[hidden] {
+  display: none;
+}
+
 .products-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-}
-
-.products-grid--carousels {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
 }
 
 .carousel-row {
@@ -2196,13 +2266,37 @@ button {
     padding: 4px 8px;
   }
 
-  .products-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+  .hot-deals-showcase {
+    border-radius: 16px;
+    padding: 12px 12px 12px;
+    margin-bottom: 16px;
   }
 
-  .products-grid--carousels {
-    gap: 14px;
+  .hot-deals-header {
+    margin-bottom: 10px;
+  }
+
+  .hot-deals-title {
+    font-size: 0.94rem;
+  }
+
+  .hot-deals-pill {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+  }
+
+  .hot-deals-tracks {
+    gap: 12px;
+  }
+
+  .catalog-grid-heading {
+    font-size: 0.88rem;
+    margin: 4px 2px 10px;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .carousel-track {
@@ -2441,8 +2535,8 @@ button {
 
 @media (min-width: 900px) {
   .products-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .carousel-track {
@@ -2456,8 +2550,8 @@ button {
 
 @media (min-width: 1200px) {
   .products-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .carousel-track .product-card {
