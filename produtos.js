@@ -56,6 +56,10 @@ const PRODUTOS = [
     nota: 4.7,
     vendas: "+80 mil vendidos",
     linkShopee: "https://s.shopee.com.br/3qP8qnvAcd",
+    ofertas: [
+      { loja: "shopee", preco: 16.99, link: "https://s.shopee.com.br/3qP8qnvAcd" },
+      { loja: "mercadolivre", preco: 32.00, link: "https://meli.la/1rb3auR", selo: "Envio Full" }
+    ],
     detalhes: {
       tamanhoLabel: "Tamanho e peso",
       tamanho: "Ultra compacto e leve (3,7 cm x 3,7 cm e apenas 15g), não incomoda na coleira de cães ou gatos.",
@@ -149,6 +153,10 @@ const PRODUTOS = [
     nota: 4.8,
     vendas: "+1 mil vendidos",
     linkShopee: "https://s.shopee.com.br/40icHVmlaP",
+    ofertas: [
+      { loja: "shopee", preco: 9.29, link: "https://s.shopee.com.br/40icHVmlaP" },
+      { loja: "mercadolivre", preco: 19.00, link: "https://meli.la/1LMvURi", selo: "Envio Full" }
+    ],
     detalhes: {
       tamanho: "Opções Pequeno (20 cm) e Grande (30 cm) para diferentes portes",
       material: "Plástico rígido lavável com relevo estilo labirinto",
@@ -168,6 +176,10 @@ const PRODUTOS = [
     nota: 4.9,
     vendas: "+30 mil vendidos",
     linkShopee: "https://s.shopee.com.br/LpJujsODd",
+    ofertas: [
+      { loja: "shopee", preco: 16.18, link: "https://s.shopee.com.br/LpJujsODd" },
+      { loja: "mercadolivre", preco: 39.99, link: "https://meli.la/1ctSzxB", selo: "Envio Full" }
+    ],
     detalhes: {
       tamanho: "Bastão natural rústico (consulte tamanhos disponíveis no anúncio)",
       material: "Madeira natural de café com sabor coco (Helpwood)",
@@ -302,6 +314,10 @@ const PRODUTOS = [
     nota: 4.9,
     vendas: "+10 mil vendidos",
     linkShopee: "https://s.shopee.com.br/70MDsDpS0Y",
+    ofertas: [
+      { loja: "shopee", preco: 13.86, link: "https://s.shopee.com.br/70MDsDpS0Y" },
+      { loja: "mercadolivre", preco: 39.90, link: "https://meli.la/2JWfwHK", selo: "Envio Full" }
+    ],
     detalhes: {
       tamanho: "Placa adesiva para aplicação em sofás, camas e laterais de móveis",
       material: "Carpete resistente com verso autoadesivo de fixação firme",
@@ -321,6 +337,10 @@ const PRODUTOS = [
     nota: 4.9,
     vendas: "+10 mil vendidos",
     linkShopee: "https://s.shopee.com.br/4qHjIJDL1g",
+    ofertas: [
+      { loja: "shopee", preco: 7.99, link: "https://s.shopee.com.br/4qHjIJDL1g" },
+      { loja: "mercadolivre", preco: 19.00, link: "https://meli.la/1MK8Hvo", selo: "Envio Full" }
+    ],
     detalhes: {
       tamanho: "Formato compacto de abacate com base adesiva para fixar",
       material: "Suporte plástico leve com esfera de erva-de-gato (catnip) natural",
@@ -359,10 +379,14 @@ const PRODUTOS = [
       "https://down-bs-br.img.susercontent.com/sg-11134201-81zvh-mmqekf0tyww0de.webp"
     ],
     precoAntigo: 24.98,
-    precoAtual: 13.99,
+    precoAtual: 13.91,
     nota: 4.9,
     vendas: "+9 mil vendidos",
     linkShopee: "https://s.shopee.com.br/gSAKrftLK",
+    ofertas: [
+      { loja: "shopee", preco: 13.99, link: "https://s.shopee.com.br/gSAKrftLK" },
+      { loja: "mercadolivre", preco: 13.91, link: "https://meli.la/2NqxkNK", selo: "Envio Full" }
+    ],
     detalhes: {
       tamanho: "1 pacote com 50 unidades e tampa flip-top",
       material: "Toalhas macias umedecidas para higiene pet",
@@ -382,6 +406,10 @@ const PRODUTOS = [
     nota: 5.0,
     vendas: "+7 mil vendidos",
     linkShopee: "https://s.shopee.com.br/6An6spkj1E",
+    ofertas: [
+      { loja: "shopee", preco: 9.89, link: "https://s.shopee.com.br/6An6spkj1E" },
+      { loja: "mercadolivre", preco: 15.94, link: "https://meli.la/16JHieR", selo: "Envio Full" }
+    ],
     detalhes: {
       tamanho: "Porta saquinho portátil com gancho + 2 rolos refil",
       material: "Dispenser plástico leve com gancho e sacos descartáveis",
