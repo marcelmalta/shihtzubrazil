@@ -2066,5 +2066,665 @@ const PRODUTOS = [
       material: "Espuma ortopédica com revestimento impermeável e capa lavável",
       beneficio: "Oferece apoio confortável para as articulações de cães médios e grandes com fácil limpeza."
     }
+  },
+  {
+    id: "escova-banho-silicone-dispenser-pet",
+    nome: "Escova de Banho Pet Silicone com Dispenser de Shampoo",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820m7-mt9wzjus0cn75f.webp"
+    ],
+    precoAntigo: 30.22,
+    precoAtual: 13.90,
+    nota: 4.9,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/4LLUGQ5Q7F",
+    ofertas: [
+      { loja: "shopee", preco: 13.90, link: "https://s.shopee.com.br/4LLUGQ5Q7F" }
+    ],
+    detalhes: {
+      tamanho: "Compacta ergonômica",
+      material: "Silicone macio",
+      beneficio: "Dispenser integrado de shampoo com cerdas que massageiam durante o banho."
+    }
+  },
+  {
+    id: "kit-2-tapetes-higienicos-lavaveis-pet",
+    nome: "Kit 2 Tapetes Higiênicos Laváveis Super Absorção (200 Lavagens)",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820lr-mofdi8nk2e4g1d.webp"
+    ],
+    precoAntigo: 79.95,
+    precoAtual: 15.99,
+    nota: 4.8,
+    vendas: "20mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/3VmNHC0qiA",
+    ofertas: [
+      { loja: "shopee", preco: 15.99, link: "https://s.shopee.com.br/3VmNHC0qiA" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 2 unidades",
+      material: "Tecido absorvente lavável",
+      beneficio: "Reutilizável por até 200 lavagens com alta absorção e economia."
+    }
+  },
+  {
+    id: "pente-fino-antipulgas-aco-inox-pet",
+    nome: "Pente Fino Antipulgas, Carrapatos e Remoção de Pelos Mortos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-81z1k-mg70rmwhatc703.webp"
+    ],
+    precoAntigo: 20.00,
+    precoAtual: 10.00,
+    nota: 4.9,
+    vendas: "6mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/50bB3w00hv",
+    ofertas: [
+      { loja: "shopee", preco: 10.00, link: "https://s.shopee.com.br/50bB3w00hv" }
+    ],
+    detalhes: {
+      tamanho: "Compacto (modelo GA-298)",
+      material: "Aço inox e plástico",
+      beneficio: "Dentes finos que removem pulgas, carrapatos, remelas e pelos mortos."
+    }
+  },
+  {
+    id: "solucao-limpa-ouvidos-oto-farmos-100ml",
+    nome: "Solução Otológica Limpa Orelhas e Ouvidos Oto Farmos 100 ml",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-820m1-mng3no7ai9s23a.webp"
+    ],
+    precoAntigo: 29.90,
+    precoAtual: 26.91,
+    nota: 4.9,
+    vendas: "201 vendas",
+    linkShopee: "https://s.shopee.com.br/2LaPt73k8n",
+    ofertas: [
+      { loja: "shopee", preco: 26.91, link: "https://s.shopee.com.br/2LaPt73k8n" }
+    ],
+    detalhes: {
+      tamanho: "Frasco 100 ml",
+      material: "Solução otológica veterinária",
+      beneficio: "Higieniza o canal auditivo removendo cera, sujeira e mau odor."
+    }
+  },
+  {
+    id: "kit-2-sabonetes-matacura-antipulgas-80g",
+    nome: "Kit 2 Sabonetes Matacura Sarnicida e Antipulgas 80 g",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820mf-mujw0d7pnvgi67.webp"
+    ],
+    precoAntigo: 22.90,
+    precoAtual: 18.09,
+    nota: 4.9,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/8VB3EWIFSw",
+    ofertas: [
+      { loja: "shopee", preco: 18.09, link: "https://s.shopee.com.br/8VB3EWIFSw" }
+    ],
+    detalhes: {
+      tamanho: "2 unidades de 80 g",
+      material: "Sabonete sarnicida e antipulgas",
+      beneficio: "Auxilia no combate a pulgas, carrapatos e sarna em cães adultos."
+    }
+  },
+  {
+    id: "pa-cata-caca-dobravel-dispenser-pet",
+    nome: "Pá Cata Caca Dobrável Coletor de Fezes com Dispenser",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820lw-ms9b24n6cava94.webp"
+    ],
+    precoAntigo: 60.33,
+    precoAtual: 34.99,
+    nota: 4.9,
+    vendas: "354 vendas",
+    linkShopee: "https://s.shopee.com.br/9pgQp2tPsT",
+    ofertas: [
+      { loja: "shopee", preco: 34.99, link: "https://s.shopee.com.br/9pgQp2tPsT" }
+    ],
+    detalhes: {
+      tamanho: "Cabo longo dobrável",
+      material: "Plástico resistente",
+      beneficio: "Coleta higiênica sem contato manual com dispenser de saquinho acoplado."
+    }
+  },
+  {
+    id: "kit-filtros-carvao-fonte-bebedouro-gatos",
+    nome: "Kit Filtros Refil Carvão Ativado para Fonte Bebedouro Newpet",
+    pet: "gatos",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-7rdw5-lxjkf13xkehy02.webp"
+    ],
+    precoAntigo: 58.45,
+    precoAtual: 30.98,
+    nota: 5.0,
+    vendas: "7mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/BVvJLB8iS",
+    ofertas: [
+      { loja: "shopee", preco: 30.98, link: "https://s.shopee.com.br/BVvJLB8iS" }
+    ],
+    detalhes: {
+      tamanho: "Opções de kit com 6, 12 ou 18 unidades",
+      material: "Carvão ativado e resina filtrante",
+      beneficio: "Mantém a água da fonte limpa, livre de pelos e impurezas."
+    }
+  },
+  {
+    id: "comedouro-elevado-aluminio-antiformiga-pet",
+    nome: "Comedouro Elevado Alumínio Antiformiga Tigela Suspensa",
+    pet: "geral",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820l6-mqw1v9hrru2t39.webp"
+    ],
+    precoAntigo: 57.90,
+    precoAtual: 23.16,
+    nota: 4.8,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/5LE1SxJRNo",
+    ofertas: [
+      { loja: "shopee", preco: 23.16, link: "https://s.shopee.com.br/5LE1SxJRNo" }
+    ],
+    detalhes: {
+      tamanho: "Tamanhos Pequeno, Médio e Grande",
+      material: "Alumínio e plástico resistente",
+      beneficio: "Borda antiformiga e altura elevada para melhor postura ao comer."
+    }
+  },
+  {
+    id: "balanca-colher-digital-dosadora-racao-pet",
+    nome: "Balança Colher Digital Dosadora de Ração com Visor LCD",
+    pet: "geral",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820lq-mvn098mnovepa2.webp"
+    ],
+    precoAntigo: 91.09,
+    precoAtual: 40.99,
+    nota: 4.8,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/2BGzhAmHr9",
+    ofertas: [
+      { loja: "shopee", preco: 40.99, link: "https://s.shopee.com.br/2BGzhAmHr9" }
+    ],
+    detalhes: {
+      tamanho: "Colher dosadora portátil",
+      material: "Plástico ABS com visor LCD",
+      beneficio: "Mede porções exatas de ração em gramas para controle alimentar."
+    }
+  },
+  {
+    id: "petisco-palito-dental-snacks-caes-50g",
+    nome: "Petisco Palito Flexível Dental Snacks para Cães 50 g",
+    pet: "caes",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-7r98o-m83f1rmotd6951.webp"
+    ],
+    precoAntigo: 11.87,
+    precoAtual: 8.90,
+    nota: 4.8,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/9V3aQh14tc",
+    ofertas: [
+      { loja: "shopee", preco: 8.90, link: "https://s.shopee.com.br/9V3aQh14tc" }
+    ],
+    detalhes: {
+      tamanho: "Pacote 50 g",
+      material: "Petisco mastigável dental",
+      beneficio: "Auxilia na higiene bucal e redução do tártaro enquanto recompensa o cão."
+    }
+  },
+  {
+    id: "graminha-natural-gatos-kit-3",
+    nome: "Graminha para Gatos Mister Grama Natural (Kit c/ 3)",
+    pet: "gatos",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820l9-mrivyywgrtvqef.webp"
+    ],
+    precoAntigo: 75.60,
+    precoAtual: 30.24,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/8Krd2bQmt5",
+    ofertas: [
+      { loja: "shopee", preco: 30.24, link: "https://s.shopee.com.br/8Krd2bQmt5" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 3 potes",
+      material: "Sementes e substrato 100% natural",
+      beneficio: "Auxilia na digestão e ajuda a eliminar bolas de pelo naturalmente."
+    }
+  },
+  {
+    id: "racao-kin-premium-gatos-castrados-10kg",
+    nome: "Ração Kin Premium Gatos Castrados 10,1 kg Ômega 3 e 6",
+    pet: "gatos",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/br-11134207-820lq-msfwupz1jj0k3e.webp"
+    ],
+    precoAntigo: 138.76,
+    precoAtual: 67.99,
+    nota: 4.9,
+    vendas: "992 vendas",
+    linkShopee: "https://s.shopee.com.br/3qPDgNghqv",
+    ofertas: [
+      { loja: "shopee", preco: 67.99, link: "https://s.shopee.com.br/3qPDgNghqv" }
+    ],
+    detalhes: {
+      tamanho: "Saco 10,1 kg",
+      material: "Ração seca Premium (28% proteína)",
+      beneficio: "Nutrição balanceada para gatos castrados com ômega 3 e 6."
+    }
+  },
+  {
+    id: "tabuleiro-quebra-cabeca-interativo-caes",
+    nome: "Tabuleiro Quebra-Cabeça Interativo Porta Petisco para Cães",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-7rd5w-lva9cd6dqxf6b1.webp"
+    ],
+    precoAntigo: 49.85,
+    precoAtual: 47.36,
+    nota: 4.9,
+    vendas: "282 vendas",
+    linkShopee: "https://s.shopee.com.br/7AffeYSK74",
+    ofertas: [
+      { loja: "shopee", preco: 47.36, link: "https://s.shopee.com.br/7AffeYSK74" }
+    ],
+    detalhes: {
+      tamanho: "Tabuleiro com compartimentos",
+      material: "Plástico resistente atóxico",
+      beneficio: "Estimula o raciocínio, reduz ansiedade e desacelera a alimentação."
+    }
+  },
+  {
+    id: "mordedor-recheavel-corujinha-pet-games",
+    nome: "Mordedor Recheável Corujinha Pet Games Ultra Resistente",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-zl-br.img.susercontent.com/sg-11134201-8261m-mkcoe6rqx0qoe5.webp"
+    ],
+    precoAntigo: 31.10,
+    precoAtual: 27.99,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/5VXRfXcCSA",
+    ofertas: [
+      { loja: "shopee", preco: 27.99, link: "https://s.shopee.com.br/5VXRfXcCSA" }
+    ],
+    detalhes: {
+      tamanho: "Mordedor recheável",
+      material: "Borracha termoplástica ultra resistente",
+      beneficio: "Permite rechear com petiscos ou pastas para enriquecimento ambiental."
+    }
+  },
+  {
+    id: "bola-interativa-luz-led-apito-pet",
+    nome: "Bola Interativa com Luz LED e Apito 7,5 cm para Cães e Gatos",
+    pet: "geral",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/97175afd358cda788074326f7b5d9b42.webp"
+    ],
+    precoAntigo: 13.33,
+    precoAtual: 12.00,
+    nota: 4.9,
+    vendas: "7mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/8Krd2nZ09V",
+    ofertas: [
+      { loja: "shopee", preco: 12.00, link: "https://s.shopee.com.br/8Krd2nZ09V" }
+    ],
+    detalhes: {
+      tamanho: "7,5 cm de diâmetro",
+      material: "TPR flexível com módulo LED",
+      beneficio: "Acende luzes ao quicar e emite apito para brincadeiras diurnas e noturnas."
+    }
+  },
+  {
+    id: "catnip-liquido-spray-mypetone-120ml",
+    nome: "Catnip Líquido Spray Erva-do-Gato Mypetone 120 ml",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7ra2z-mbibpnzes9i41e.webp"
+    ],
+    precoAntigo: 19.74,
+    precoAtual: 15.99,
+    nota: 4.6,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/30q6h39lDf",
+    ofertas: [
+      { loja: "shopee", preco: 15.99, link: "https://s.shopee.com.br/30q6h39lDf" }
+    ],
+    detalhes: {
+      tamanho: "Frasco spray 120 ml",
+      material: "Extrato natural líquido de erva-do-gato",
+      beneficio: "Atrai o gato para arranhadores, caminhas e brinquedos sem fazer sujeira."
+    }
+  },
+  {
+    id: "arranhador-sisal-bolinha-interativo-gatos",
+    nome: "Arranhador Brinquedo Interativo com Bolinha e Sisal Reforçado",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820lv-mriqkuh0r1fq30.webp"
+    ],
+    precoAntigo: 40.00,
+    precoAtual: 19.60,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/7AffelNU7m",
+    ofertas: [
+      { loja: "shopee", preco: 19.60, link: "https://s.shopee.com.br/7AffelNU7m" }
+    ],
+    detalhes: {
+      tamanho: "Base compacta com esfera",
+      material: "Corda de sisal natural e base firme",
+      beneficio: "Combina superfície de arranhar com bolinha giratória interativa."
+    }
+  },
+  {
+    id: "lancador-bolinhas-pompons-gatos",
+    nome: "Lançador de Bolinhas Pistola com Pompons para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-82266-mhgs18bqdvr46e.webp"
+    ],
+    precoAntigo: 30.00,
+    precoAtual: 15.90,
+    nota: 4.8,
+    vendas: "5mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/1gKj6iKjuf",
+    ofertas: [
+      { loja: "shopee", preco: 15.90, link: "https://s.shopee.com.br/1gKj6iKjuf" }
+    ],
+    detalhes: {
+      tamanho: "Lançador portátil com pompons macios",
+      material: "Plástico ABS e pompons de pelúcia",
+      beneficio: "Estimula o instinto de caça e exercício físico com disparos seguros."
+    }
+  },
+  {
+    id: "rede-suspensa-cadeira-almofada-gatos",
+    nome: "Rede Suspensa de Cadeira para Gatos com Almofada",
+    pet: "gatos",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820lw-mrhljlxy0lqf69.webp"
+    ],
+    precoAntigo: 27.68,
+    precoAtual: 17.99,
+    nota: 4.9,
+    vendas: "273 vendas",
+    linkShopee: "https://s.shopee.com.br/3VmNI8qDNe",
+    ofertas: [
+      { loja: "shopee", preco: 17.99, link: "https://s.shopee.com.br/3VmNI8qDNe" }
+    ],
+    detalhes: {
+      tamanho: "Encaixe ajustável em cadeiras",
+      material: "Tecido macio com tiras de fixação",
+      beneficio: "Cria um refúgio suspenso aconchegante aproveitando cadeiras da casa."
+    }
+  },
+  {
+    id: "protetor-impermeavel-sofa-cama-pet",
+    nome: "Protetor Impermeável de Assento Sofá e Cama Pet Matelado",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820lz-mndbs2yuk075f4.webp"
+    ],
+    precoAntigo: 69.86,
+    precoAtual: 48.90,
+    nota: 4.7,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/7Afff85KGY",
+    ofertas: [
+      { loja: "shopee", preco: 48.90, link: "https://s.shopee.com.br/7Afff85KGY" }
+    ],
+    detalhes: {
+      tamanho: "Peseira protetora para sofá ou cama",
+      material: "Tecido matelado impermeável",
+      beneficio: "Protege sofás e camas contra pelos, arranhões e líquidos."
+    }
+  },
+  {
+    id: "cercado-dobravel-portatil-pet",
+    nome: "Cercado Pet Dobrável Portátil para Cães e Gatos",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820l5-mud5smeqobur9f.webp"
+    ],
+    precoAntigo: 192.29,
+    precoAtual: 99.99,
+    nota: 5.0,
+    vendas: "736 vendas",
+    linkShopee: "https://s.shopee.com.br/6fjP4B3IGA",
+    ofertas: [
+      { loja: "shopee", preco: 99.99, link: "https://s.shopee.com.br/6fjP4B3IGA" }
+    ],
+    detalhes: {
+      tamanho: "Vários tamanhos (dobrável)",
+      material: "Tecido Oxford e tela respirável",
+      beneficio: "Espaço seguro portátil para descanso, filhotes, pós-operatório e viagens."
+    }
+  },
+  {
+    id: "cama-suspensa-elevada-aco-tela-pet",
+    nome: "Cama Pet Suspensa Elevada Antiumidade Aço e Tela Respirável",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-8257y-mr0duo4q8jrg62.webp"
+    ],
+    precoAntigo: 258.48,
+    precoAtual: 69.79,
+    nota: 4.9,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/7VIW3n6tvv",
+    ofertas: [
+      { loja: "shopee", preco: 69.79, link: "https://s.shopee.com.br/7VIW3n6tvv" }
+    ],
+    detalhes: {
+      tamanho: "Tamanho Grande",
+      material: "Estrutura em aço e tela respirável lavável",
+      beneficio: "Isola o pet da umidade e do piso frio ou quente com ventilação contínua."
+    }
+  },
+  {
+    id: "cadeirinha-assento-carro-pet",
+    nome: "Cadeirinha Assento de Carro Transporte Seguro Pet",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-lucm7jpmsf4kc6.webp"
+    ],
+    precoAntigo: 99.78,
+    precoAtual: 44.90,
+    nota: 5.0,
+    vendas: "10mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/4fyKge3Lzz",
+    ofertas: [
+      { loja: "shopee", preco: 44.90, link: "https://s.shopee.com.br/4fyKge3Lzz" }
+    ],
+    detalhes: {
+      tamanho: "Assento individual para banco automotivo",
+      material: "Tecido estruturado com alças de fixação",
+      beneficio: "Proporciona passeios de carro mais confortáveis, estáveis e seguros."
+    }
+  },
+  {
+    id: "cabana-barraca-tenda-toca-pet",
+    nome: "Cabana Barraca Tenda Toca Pet para Cães e Gatos",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-81z1k-mhceudzbbqx301.webp"
+    ],
+    precoAntigo: 64.50,
+    precoAtual: 39.99,
+    nota: 4.9,
+    vendas: "10mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/qlc7f38Ej",
+    ofertas: [
+      { loja: "shopee", preco: 39.99, link: "https://s.shopee.com.br/qlc7f38Ej" }
+    ],
+    detalhes: {
+      tamanho: "Cabana aconchegante para pequeno e médio porte",
+      material: "Tecido macio com estrutura leve",
+      beneficio: "Oferece privacidade, conforto térmico e sensação de proteção ao pet."
+    }
+  },
+  {
+    id: "coleira-luminosa-led-usb-pet",
+    nome: "Coleira Luminosa LED USB Recarregável para Passeio Noturno",
+    pet: "geral",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/84441cf81aa513114cf68bf37911bced.webp"
+    ],
+    precoAntigo: 42.00,
+    precoAtual: 23.10,
+    nota: 5.0,
+    vendas: "478 vendas",
+    linkShopee: "https://s.shopee.com.br/7Kz5rfTu2z",
+    ofertas: [
+      { loja: "shopee", preco: 23.10, link: "https://s.shopee.com.br/7Kz5rfTu2z" }
+    ],
+    detalhes: {
+      tamanho: "Ajustável",
+      material: "Nylon com fita LED recarregável via USB",
+      beneficio: "Aumenta a visibilidade e segurança do pet em passeios noturnos."
+    }
+  },
+  {
+    id: "peitoral-antipuxao-refletivo-guia-caes",
+    nome: "Peitoral Antipuxão Refletivo Ajustável com Guia para Cães",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820ld-mnkeo5mna1a874.webp"
+    ],
+    precoAntigo: 159.07,
+    precoAtual: 69.99,
+    nota: 5.0,
+    vendas: "852 vendas",
+    linkShopee: "https://s.shopee.com.br/W8ljAN5gl",
+    ofertas: [
+      { loja: "shopee", preco: 69.99, link: "https://s.shopee.com.br/W8ljAN5gl" }
+    ],
+    detalhes: {
+      tamanho: "Ajustável com guia inclusa",
+      material: "Tecido respirável com faixas refletivas",
+      beneficio: "Distribui a tração sem sufocar o pescoço e melhora o controle no passeio."
+    }
+  },
+  {
+    id: "protetor-orelha-calmante-antirruido-caes",
+    nome: "Protetor de Orelha Calmante Antirruído para Cães",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-824gm-mdzqzv4b6txgcd.webp"
+    ],
+    precoAntigo: 54.27,
+    precoAtual: 37.99,
+    nota: 4.8,
+    vendas: "10mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/20xZVyu6r9",
+    ofertas: [
+      { loja: "shopee", preco: 37.99, link: "https://s.shopee.com.br/20xZVyu6r9" }
+    ],
+    detalhes: {
+      tamanho: "Ajustável",
+      material: "Tecido elástico macio acústico",
+      beneficio: "Ajuda a acalmar cães durante fogos, tempestades, banho e secador."
+    }
+  },
+  {
+    id: "kit-5-bandanas-lenco-moda-pet",
+    nome: "Kit 5 Bandanas Lenço Moda Pet Premium",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-8257z-mqypzw9e80sse9.webp"
+    ],
+    precoAntigo: 24.10,
+    precoAtual: 21.69,
+    nota: 4.9,
+    vendas: "686 vendas",
+    linkShopee: "https://s.shopee.com.br/4B2465ZpYG",
+    ofertas: [
+      { loja: "shopee", preco: 21.69, link: "https://s.shopee.com.br/4B2465ZpYG" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 5 unidades",
+      material: "Tecido leve estampado",
+      beneficio: "Visual estiloso e confortável para o dia a dia e pós-banho."
+    }
+  },
+  {
+    id: "kit-4-botinhas-silicone-patas-caes",
+    nome: "Kit 4 Botinhas de Silicone Protetoras de Patas à Prova d'Água",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rbk0-lkxz3cyspg4wc3.webp"
+    ],
+    precoAntigo: 26.13,
+    precoAtual: 22.99,
+    nota: 4.8,
+    vendas: "7mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/5qAI5DNTB1",
+    ofertas: [
+      { loja: "shopee", preco: 22.99, link: "https://s.shopee.com.br/5qAI5DNTB1" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 4 botinhas",
+      material: "Borracha de silicone impermeável com velcro",
+      beneficio: "Protege as patinhas contra asfalto quente, chuva, lama e sujeira."
+    }
+  },
+  {
+    id: "colete-salva-vidas-reflexivo-caes",
+    nome: "Colete Salva-Vidas Reflexivo para Cães Natação Segura",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-824jl-me05xkoofhtz5e.webp"
+    ],
+    precoAntigo: 195.75,
+    precoAtual: 46.98,
+    nota: 4.9,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/2gDGJTBA9Q",
+    ofertas: [
+      { loja: "shopee", preco: 46.98, link: "https://s.shopee.com.br/2gDGJTBA9Q" }
+    ],
+    detalhes: {
+      tamanho: "Tamanhos para cães pequenos a grandes",
+      material: "Tecido flutuante impermeável com alça de resgate e faixa refletiva",
+      beneficio: "Garante flutuação e segurança em piscina, praia ou passeios de barco."
+    }
   }
 ];
