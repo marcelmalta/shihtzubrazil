@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -203,6 +203,9 @@
     </div>
   </footer>
 
+  <!-- Toast sutil de feedback (favoritos) -->
+  <div id="uiToast" class="ui-toast" role="status" aria-live="polite" hidden></div>
+
   <!-- Botão flutuante de voltar ao topo / busca rápida -->
   <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="Voltar ao topo e buscar" title="Voltar ao topo" hidden>
     <span aria-hidden="true">↑</span>
@@ -295,7 +298,7 @@
   </div>
 
   <!-- Lista de produtos editável -->
-  <script src="produtos.js?v=15"></script>
+  <script src="produtos.js?v=16"></script>
 
   <!-- Lógica da vitrine e do modal de link direto -->
   <script>
@@ -499,6 +502,7 @@
         emptyResetBtn: document.getElementById("emptyResetBtn"),
         brandHome: document.getElementById("brandHome"),
         backToTopBtn: document.getElementById("backToTopBtn"),
+        uiToast: document.getElementById("uiToast"),
 
         modal: document.getElementById("productModal"),
         modalCard: document.querySelector("#productModal .modal-card"),
@@ -588,6 +592,22 @@
         });
       }
 
+      let toastTimer = null;
+
+      function mostrarToast(mensagem) {
+        if (!els.uiToast) return;
+        clearTimeout(toastTimer);
+        els.uiToast.textContent = mensagem;
+        els.uiToast.hidden = false;
+        els.uiToast.classList.add("is-visible");
+        toastTimer = setTimeout(function () {
+          els.uiToast.classList.remove("is-visible");
+          toastTimer = setTimeout(function () {
+            els.uiToast.hidden = true;
+          }, 200);
+        }, 1750);
+      }
+
       function alternarFavorito(produtoId) {
         if (!produtoId) return;
         const idx = state.favoritos.indexOf(produtoId);
@@ -603,12 +623,19 @@
         document.querySelectorAll(".card-fav-btn").forEach(function (btn) {
           if (btn.dataset.favId === produtoId) {
             sincronizarBotaoFavEl(btn, agoraFav);
+            if (agoraFav) {
+              btn.classList.remove("is-popping");
+              void btn.offsetWidth;
+              btn.classList.add("is-popping");
+            }
           }
         });
 
         if (state.produtoAberto && state.produtoAberto.id === produtoId) {
           sincronizarBotaoFavEl(els.modalFavBtn, agoraFav);
         }
+
+        mostrarToast(agoraFav ? "❤️ Achadinho salvo nos favoritos" : "Removido dos salvos");
 
         if (state.apenasFavoritos) {
           renderizarVitrine();
@@ -1927,12 +1954,30 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
-      // Botão flutuante de voltar ao topo
-      if (els.backToTopBtn) {
-        window.addEventListener("scroll", function () {
-          els.backToTopBtn.hidden = window.scrollY < 460;
-        }, { passive: true });
+      // Botão flutuante de voltar ao topo + cabeçalho compacto inteligente no mobile
+      const siteHeaderEl = document.querySelector(".site-header");
+      let ultimoScrollY = window.scrollY || 0;
 
+      window.addEventListener("scroll", function () {
+        const atualY = window.scrollY || 0;
+        if (els.backToTopBtn) {
+          els.backToTopBtn.hidden = atualY < 460;
+        }
+        if (siteHeaderEl) {
+          if (atualY > 110 && atualY > ultimoScrollY + 6 && document.activeElement !== els.searchInput) {
+            siteHeaderEl.classList.add("is-compact");
+          } else if (atualY < 70 || atualY < ultimoScrollY - 8) {
+            siteHeaderEl.classList.remove("is-compact");
+          }
+        }
+        ultimoScrollY = atualY;
+      }, { passive: true });
+
+      els.searchInput.addEventListener("focus", function () {
+        if (siteHeaderEl) siteHeaderEl.classList.remove("is-compact");
+      });
+
+      if (els.backToTopBtn) {
         els.backToTopBtn.addEventListener("click", function () {
           window.scrollTo({ top: 0, behavior: "smooth" });
         });

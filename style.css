@@ -84,9 +84,15 @@
   --radius-lg: 22px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 4px 16px rgba(45, 27, 16, 0.05);
-  --shadow-card-hover: 0 12px 28px rgba(45, 27, 16, 0.11);
-  --shadow-modal: 0 24px 60px rgba(20, 12, 8, 0.28);
+  /* Curvas de movimento (Spring & Smooth Ease-Out) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Sombras em camadas de alta definição */
+  --shadow-card: 0 1px 2px rgba(23, 19, 15, 0.04), 0 6px 18px rgba(45, 27, 16, 0.055);
+  --shadow-card-hover: 0 4px 10px rgba(23, 19, 15, 0.06), 0 18px 36px rgba(45, 27, 16, 0.13);
+  --shadow-modal: 0 8px 24px rgba(15, 12, 9, 0.16), 0 28px 68px rgba(20, 12, 8, 0.34);
+  --shadow-gold-glow: 0 0 0 1px rgba(240, 193, 75, 0.38), 0 12px 30px rgba(15, 12, 9, 0.28);
 
   --container: 1280px;
 }
@@ -106,9 +112,12 @@ body {
   margin: 0;
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg);
+  background-image: radial-gradient(1100px 380px at 50% -110px, rgba(240, 193, 75, 0.14), transparent 72%);
+  background-repeat: no-repeat;
   color: var(--ink);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -127,6 +136,13 @@ button,
 input {
   font: inherit;
   color: inherit;
+}
+
+button,
+a,
+select,
+input {
+  touch-action: manipulation;
 }
 
 button {
@@ -148,9 +164,11 @@ button {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: linear-gradient(180deg, #17130e 0%, #0f0c09 100%);
-  border-bottom: 2px solid #d49b27;
-  box-shadow: 0 6px 20px rgba(15, 12, 9, 0.22);
+  background: linear-gradient(180deg, rgba(23, 19, 14, 0.96) 0%, rgba(15, 12, 9, 0.95) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1.5px solid rgba(240, 193, 75, 0.72);
+  box-shadow: 0 1px 0 rgba(255, 226, 122, 0.18), 0 8px 24px rgba(15, 12, 9, 0.24);
   padding: 6px 0;
 }
 
@@ -280,12 +298,22 @@ button {
   border: 1px solid rgba(240, 193, 75, 0.35);
 }
 
+@keyframes goldPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(240, 193, 75, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(240, 193, 75, 0.08);
+  }
+}
+
 .header-badge-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--brand-gold);
   box-shadow: 0 0 0 3px rgba(240, 193, 75, 0.22);
+  animation: goldPulse 2.6s ease-in-out infinite;
 }
 
 /* Barra de busca */
@@ -306,18 +334,21 @@ button {
 
 .search-input {
   width: 100%;
-  height: 34px;
+  height: 36px;
   padding: 0 34px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(240, 193, 75, 0.38);
+  border: 1.5px solid rgba(240, 193, 75, 0.42);
   background: var(--surface);
-  font-size: 0.84rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  /* 16px evita o auto-zoom do Safari/iOS ao tocar na barra de busca */
+  font-size: 16px;
+  box-shadow: inset 0 1px 2px rgba(20, 17, 14, 0.05);
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
   outline: none;
 }
 
 .search-input::placeholder {
   color: var(--ink-light);
+  font-size: 0.8rem;
 }
 
 .search-input:focus {
@@ -361,9 +392,29 @@ button {
   align-items: center;
   gap: 6px;
   overflow-x: auto;
+  max-height: 40px;
+  opacity: 1;
   padding-top: 0;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  transition: max-height 0.22s var(--ease-out), opacity 0.18s ease;
+}
+
+@media (max-width: 759px) {
+  .site-header.is-compact .quick-shortcuts {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .site-header.is-compact .header-row {
+    gap: 4px;
+  }
+
+  .site-header.is-compact .search-area {
+    gap: 0;
+  }
 }
 
 .quick-shortcuts::-webkit-scrollbar {
@@ -666,12 +717,14 @@ button {
 }
 
 .hot-deals-showcase {
-  background: linear-gradient(180deg, #17130e 0%, #0f0c09 100%);
-  border: 1.5px solid rgba(240, 193, 75, 0.58);
-  border-radius: 12px;
-  padding: 8px 6px 7px;
-  margin-bottom: 10px;
-  box-shadow: 0 10px 26px rgba(15, 12, 9, 0.24);
+  background:
+    radial-gradient(560px 180px at 16% 0%, rgba(240, 193, 75, 0.17), transparent 72%),
+    linear-gradient(180deg, #18140f 0%, #0e0b08 100%);
+  border: 1.5px solid rgba(240, 193, 75, 0.6);
+  border-radius: 14px;
+  padding: 8px 6px 8px;
+  margin-bottom: 11px;
+  box-shadow: var(--shadow-gold-glow);
 }
 
 .hot-deals-showcase[hidden] {
@@ -783,15 +836,36 @@ button {
   min-width: 0;
 }
 
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .product-card {
   background: var(--surface);
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+  border: 1px solid #e7e0d6;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-card);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out), border-color 0.2s ease;
+}
+
+.products-grid .product-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 250px;
+  animation: cardIn 0.22s var(--ease-out) both;
+}
+
+.product-card:active {
+  transform: scale(0.988);
 }
 
 .product-card--shopee {
@@ -985,10 +1059,26 @@ button {
   background: #ffffff;
 }
 
+@keyframes favPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.32);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .card-fav-btn.is-fav {
   color: #ef4444;
   background: #fff1f2;
   border-color: #fecdd3;
+}
+
+.card-fav-btn.is-popping {
+  animation: favPop 0.34s var(--ease-spring);
 }
 
 .card-media img.is-active {
@@ -1446,19 +1536,19 @@ button {
   justify-content: center;
   text-align: center;
   text-decoration: none;
-  border: 1px solid transparent;
-  background: var(--shopee);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #ff5d3d 0%, var(--shopee) 100%);
   color: #ffffff;
   font-size: 0.6rem;
   font-weight: 700;
   line-height: 1.2;
-  padding: 4px 3px;
-  border-radius: 5px;
+  padding: 5px 3px;
+  border-radius: 6px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 4px 12px var(--shopee-shadow);
-  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  box-shadow: 0 3px 10px var(--shopee-shadow);
+  transition: filter 0.16s ease, transform 0.16s var(--ease-out), box-shadow 0.18s ease;
 }
 
 .btn-label-full {
@@ -1480,12 +1570,12 @@ button {
 }
 
 .card-btn--ml {
-  background: var(--ml-blue);
+  background: linear-gradient(180deg, #4791ff 0%, var(--ml-blue) 100%);
   color: #ffffff;
-  border-color: var(--ml-blue);
+  border-color: rgba(255, 255, 255, 0.16);
   font-weight: 600;
   border-radius: 6px;
-  box-shadow: 0 4px 12px var(--ml-blue-shadow);
+  box-shadow: 0 3px 10px var(--ml-blue-shadow);
 }
 
 .card-btn--ml:hover {
@@ -1495,7 +1585,7 @@ button {
 }
 
 .card-btn--amazon {
-  background: var(--amazon-btn);
+  background: linear-gradient(180deg, #ffe24a 0%, var(--amazon-btn) 100%);
   color: var(--amazon-btn-ink);
   border: 1px solid var(--amazon-btn-border);
   border-radius: var(--radius-pill);
@@ -1584,9 +1674,9 @@ button {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(25, 16, 12, 0.62);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: rgba(18, 13, 9, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1608,11 +1698,14 @@ button {
   max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface);
-  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
   box-shadow: var(--shadow-modal);
   transform: translateY(14px) scale(0.97);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.26s var(--ease-out);
   display: grid;
   grid-template-columns: 1fr;
 }
@@ -2440,6 +2533,45 @@ button {
   display: none;
 }
 
+.ui-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 90;
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 17, 14, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(240, 193, 75, 0.55);
+  color: var(--brand-gold-bright);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(15, 12, 9, 0.34);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s var(--ease-out);
+}
+
+.ui-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ui-toast[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .products-grid .product-card,
+  .header-badge-dot,
+  .card-fav-btn.is-popping {
+    animation: none;
+  }
+}
+
 /* ============================================================================
    RESPONSIVIDADE (TELAS MUITO PEQUENAS, TABLET E DESKTOP)
    ============================================================================ */
@@ -2508,6 +2640,10 @@ button {
     height: 40px;
     padding: 0 40px;
     font-size: 0.9rem;
+  }
+
+  .search-input::placeholder {
+    font-size: 0.88rem;
   }
 
   .search-clear {
@@ -2629,6 +2765,11 @@ button {
     gap: 10px;
   }
 
+  .carousel-row {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  }
+
   .carousel-track {
     gap: 10px;
   }
@@ -2638,7 +2779,7 @@ button {
   }
 
   .product-card {
-    border-radius: 12px;
+    border-radius: 14px;
   }
 
   .card-store-banner {
