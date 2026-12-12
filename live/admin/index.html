@@ -194,14 +194,15 @@
         <summary>🔌 Conectar leitura automática da API do YouTube (Super Chat + Novos Inscritos)</summary>
         <div class="bot-oauth-body">
           <p style="margin:0;color:var(--ink-muted);line-height:1.4;">
-            Para ler automaticamente o chat ao vivo e novos inscritos públicos direto da API oficial do Google (custo R$ 0,00, zero taxas): no <strong>Google Cloud Console</strong> do projeto <code>shihtzuz</code>, ative a <strong>YouTube Data API v3</strong>, crie um <strong>ID do cliente OAuth 2.0 (Aplicativo da Web)</strong> com origem autorizada <code>https://shihtzuz.com.br</code> e cole abaixo:
+            Aceita <strong>ID do cliente OAuth 2.0</strong> (<code>...apps.googleusercontent.com</code> — lê <strong>Novos Inscritos + Super Chat + Membros</strong>) ou <strong>Chave de API</strong> (<code>AIza...</code> — lê <strong>Super Chat + Membros</strong> informando o link da transmissão):
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <input
-              type="text"
+              type="password"
               id="ytOAuthClientIdInput"
               class="admin-yt-input"
-              placeholder="Cole aqui o Client ID OAuth (ex: 635325935588-xxxx.apps.googleusercontent.com)"
+              autocomplete="off"
+              placeholder="Client ID OAuth (...apps.googleusercontent.com) ou Chave de API (AIza...)"
             >
             <input
               type="text"
@@ -431,7 +432,21 @@
         }
         els.openYoutubeLiveBtn.href = ytUrl;
 
-        const cid = state.settings.youtubeOAuthClientId || Live.config.youtubeOAuthClientId || "";
+        let savedLocalCred = "";
+        try {
+          savedLocalCred = localStorage.getItem("shihtzuz_live_yt_cred_v1") || "";
+        } catch (e) {}
+        const remoteCred = state.settings.youtubeOAuthClientId || "";
+        if (/^AIza[0-9A-Za-z_-]{20,}$/.test(remoteCred)) {
+          if (!savedLocalCred) {
+            savedLocalCred = remoteCred;
+            try {
+              localStorage.setItem("shihtzuz_live_yt_cred_v1", remoteCred);
+            } catch (e) {}
+          }
+          Live.updateSettings({ youtubeOAuthClientId: "" }).catch(function () {});
+        }
+        const cid = savedLocalCred || (!/^AIza/.test(remoteCred) ? remoteCred : "") || Live.config.youtubeOAuthClientId || "";
         if (cid && document.activeElement !== els.ytOAuthClientIdInput) {
           els.ytOAuthClientIdInput.value = cid;
         }
@@ -895,10 +910,12 @@
         }
       });
 
-      // Integração OAuth 2.0 direta no navegador com YouTube Data API v3
+      // Integração direta no navegador com YouTube Data API v3 (OAuth 2.0 ou Chave de API)
       const ytBot = {
         running: false,
+        authMode: "oauth",
         accessToken: "",
+        apiKey: "",
         liveChatId: "",
         nextPageToken: "",
         chatBaselineDone: false,
@@ -928,14 +945,19 @@
         const str = String(raw || "").trim();
         if (!str) return "";
         if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
-        const m = str.match(/(?:v=|\/live\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        const m = str.match(/(?:v=|\/live\/|youtu\.be\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
         return m ? m[1] : "";
       }
 
       async function ytApiFetch(url) {
-        const res = await fetch(url, {
-          headers: { Authorization: "Bearer " + ytBot.accessToken }
-        });
+        let reqUrl = url;
+        const opts = {};
+        if (ytBot.authMode === "apikey") {
+          reqUrl += (reqUrl.indexOf("?") >= 0 ? "&" : "?") + "key=" + encodeURIComponent(ytBot.apiKey);
+        } else {
+          opts.headers = { Authorization: "Bearer " + ytBot.accessToken };
+        }
+        const res = await fetch(reqUrl, opts);
         if (!res.ok) {
           const errBody = await res.json().catch(function () { return {}; });
           const msg = (errBody && errBody.error && errBody.error.message) || ("HTTP " + res.status);
@@ -1062,7 +1084,62 @@
         }
       }
 
+      async function startYoutubeBotWithApiKey(apiKey) {
+        ytBot.authMode = "apikey";
+        ytBot.apiKey = apiKey;
+        ytBot.accessToken = "";
+        ytBot.running = true;
+        ytBot.nextPageToken = "";
+        ytBot.chatBaselineDone = false;
+        ytBot.liveChatId = "";
+
+        let targetVid =
+          extractYoutubeVideoId(els.ytVideoIdOverrideInput.value) ||
+          extractYoutubeVideoId(els.youtubeLiveUrlInput.value);
+
+        if (!targetVid) {
+          const chData = await ytApiFetch(
+            "https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=shihtzubrazil"
+          );
+          const chId = chData.items && chData.items[0] && chData.items[0].id;
+          if (chId) {
+            const sData = await ytApiFetch(
+              "https://www.googleapis.com/youtube/v3/search?part=id&channelId=" +
+                encodeURIComponent(chId) +
+                "&eventType=live&type=video&maxResults=1"
+            );
+            targetVid = sData.items && sData.items[0] && sData.items[0].id && sData.items[0].id.videoId;
+          }
+        }
+
+        if (targetVid) {
+          const vData = await ytApiFetch(
+            "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,snippet&id=" +
+              encodeURIComponent(targetVid)
+          );
+          const vItem = vData.items && vData.items[0];
+          ytBot.liveChatId = (vItem && vItem.liveStreamingDetails && vItem.liveStreamingDetails.activeLiveChatId) || "";
+        }
+
+        if (!ytBot.liveChatId) {
+          stopYoutubeBot("⚪ Cole o link/ID da Live ao lado para ler o Chat com Chave de API");
+          showToast("⚠️ Com Chave de API (AIza...), cole o link específico da transmissão ao lado ou use Client ID OAuth.");
+          els.ytVideoIdOverrideInput.focus();
+          return;
+        }
+
+        els.ytBotStatusBadge.className = "bot-status-badge is-connected";
+        els.ytBotStatusBadge.textContent = "🟢 Super Chat + Membros Ativos (p/ Inscritos, use Client ID OAuth)";
+        els.connectYtBotBtn.hidden = true;
+        els.disconnectYtBotBtn.hidden = false;
+
+        pollYoutubeLiveChat();
+        showToast("🤖 Super Chat e Membros conectados via Chave de API!");
+      }
+
       async function startYoutubeBotWithToken(token) {
+        ytBot.authMode = "oauth";
+        ytBot.apiKey = "";
         ytBot.accessToken = token;
         ytBot.running = true;
         ytBot.nextPageToken = "";
@@ -1070,7 +1147,9 @@
         ytBot.subBaselineDone = false;
         ytBot.liveChatId = "";
 
-        const manualVid = extractYoutubeVideoId(els.ytVideoIdOverrideInput.value);
+        const manualVid =
+          extractYoutubeVideoId(els.ytVideoIdOverrideInput.value) ||
+          extractYoutubeVideoId(els.youtubeLiveUrlInput.value);
         if (manualVid) {
           const vData = await ytApiFetch(
             "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,snippet&id=" + encodeURIComponent(manualVid)
@@ -1100,17 +1179,24 @@
       }
 
       els.connectYtBotBtn.addEventListener("click", async function () {
-        const clientId = els.ytOAuthClientIdInput.value.trim();
-        if (!clientId) {
-          showToast("⚠️ Cole o Client ID OAuth 2.0 do Google Cloud antes de conectar.");
+        const cred = els.ytOAuthClientIdInput.value.trim();
+        if (!cred) {
+          showToast("⚠️ Cole o Client ID OAuth 2.0 ou a Chave de API do YouTube antes de conectar.");
           els.ytOAuthClientIdInput.focus();
           return;
         }
         try {
-          await Live.updateSettings({ youtubeOAuthClientId: clientId });
+          try {
+            localStorage.setItem("shihtzuz_live_yt_cred_v1", cred);
+          } catch (e) {}
+          if (/^AIza[0-9A-Za-z_-]{20,}$/.test(cred)) {
+            await startYoutubeBotWithApiKey(cred);
+            return;
+          }
+          await Live.updateSettings({ youtubeOAuthClientId: cred });
           await loadGoogleGsiScript();
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: clientId,
+            client_id: cred,
             scope: "https://www.googleapis.com/auth/youtube.readonly",
             callback: function (resp) {
               if (resp && resp.access_token) {
@@ -1123,7 +1209,8 @@
           });
           tokenClient.requestAccessToken();
         } catch (err) {
-          showToast("⚠️ " + (err.message || "Erro ao iniciar autenticação Google."));
+          stopYoutubeBot("⚪ Erro: " + (err.message || ""));
+          showToast("⚠️ " + (err.message || "Erro ao conectar API do YouTube."));
         }
       });
 
