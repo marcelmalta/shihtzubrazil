@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=1">
+  <link rel="stylesheet" href="live.css?v=3">
 </head>
 <body>
 
@@ -147,7 +147,50 @@
           >
         </div>
 
-        <!-- 4. Mensagem ou descrição curta (opcional, máx. 90 caracteres) -->
+        <!-- 4. Rede Social do Pet ou Tutor (opcional, máx. 30 caracteres) -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="socialHandleInput" class="field-label">Rede social do pet ou tutor <span style="font-weight:500;color:var(--ink-light)">(opcional)</span></label>
+            <span id="socialHandleCounter" class="field-counter">0/30</span>
+          </div>
+
+          <div class="social-net-pills" id="socialNetPills" role="radiogroup" aria-label="Escolher rede social">
+            <button type="button" class="social-net-pill is-active" data-net="instagram" role="radio" aria-checked="true">
+              <span data-net-icon="instagram"></span>
+              <span>Insta</span>
+            </button>
+            <button type="button" class="social-net-pill" data-net="tiktok" role="radio" aria-checked="false">
+              <span data-net-icon="tiktok"></span>
+              <span>TikTok</span>
+            </button>
+            <button type="button" class="social-net-pill" data-net="youtube" role="radio" aria-checked="false">
+              <span data-net-icon="youtube"></span>
+              <span>YouTube</span>
+            </button>
+            <button type="button" class="social-net-pill" data-net="facebook" role="radio" aria-checked="false">
+              <span data-net-icon="facebook"></span>
+              <span>Face</span>
+            </button>
+            <button type="button" class="social-net-pill" data-net="outra" role="radio" aria-checked="false">
+              <span data-net-icon="outra"></span>
+              <span>Outra</span>
+            </button>
+          </div>
+
+          <div class="social-input-wrap">
+            <span id="socialInputIcon" class="social-input-icon social-input-icon--instagram" aria-hidden="true"></span>
+            <input
+              type="text"
+              id="socialHandleInput"
+              class="field-input social-handle-input"
+              maxlength="30"
+              placeholder="Ex: @mel.shihtzu (deixe vazio se não quiser)"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <!-- 5. Mensagem ou descrição curta (opcional, máx. 90 caracteres) -->
         <div class="field-group">
           <div class="field-label-row">
             <label for="petMessageInput" class="field-label">Mensagem ou descrição curta <span style="font-weight:500;color:var(--ink-light)">(opcional)</span></label>
@@ -188,6 +231,7 @@
         <div class="success-pet-recap-info">
           <div id="recapPetName" class="success-pet-recap-name"></div>
           <div id="recapTutorCity" class="success-pet-recap-tutor"></div>
+          <div id="recapSocialChip" class="mod-social-chip" style="margin-top:6px;" hidden></div>
         </div>
       </div>
 
@@ -206,8 +250,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • Quer economizar em produtos para o seu pet? <a href="../">Confira as ofertas comparadas em shihtzuz.com.br ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=2"></script>
-  <script src="live-service.js?v=2"></script>
+  <script src="live-config.js?v=3"></script>
+  <script src="live-service.js?v=3"></script>
   <script>
     (function () {
       "use strict";
@@ -234,6 +278,10 @@
         petNameCounter: document.getElementById("petNameCounter"),
         tutorCityInput: document.getElementById("tutorCityInput"),
         tutorCityCounter: document.getElementById("tutorCityCounter"),
+        socialNetPills: document.getElementById("socialNetPills"),
+        socialInputIcon: document.getElementById("socialInputIcon"),
+        socialHandleInput: document.getElementById("socialHandleInput"),
+        socialHandleCounter: document.getElementById("socialHandleCounter"),
         petMessageInput: document.getElementById("petMessageInput"),
         petMessageCounter: document.getElementById("petMessageCounter"),
         consentCheckbox: document.getElementById("consentCheckbox"),
@@ -244,10 +292,12 @@
         recapMainImg: document.getElementById("recapMainImg"),
         recapPetName: document.getElementById("recapPetName"),
         recapTutorCity: document.getElementById("recapTutorCity"),
+        recapSocialChip: document.getElementById("recapSocialChip"),
         sendAnotherBtn: document.getElementById("sendAnotherBtn")
       };
 
       const state = {
+        selectedSocialNet: "instagram",
         compressedPhoto: null,
         isCompressing: false,
         isSubmitting: false,
@@ -334,7 +384,37 @@
 
       bindCounter(els.petNameInput, els.petNameCounter, 25);
       bindCounter(els.tutorCityInput, els.tutorCityCounter, 35);
+      bindCounter(els.socialHandleInput, els.socialHandleCounter, 30);
       bindCounter(els.petMessageInput, els.petMessageCounter, 90);
+
+      // Inicializa ícones SVG das pílulas de redes sociais
+      document.querySelectorAll("[data-net-icon]").forEach(function (holder) {
+        const meta = Live.getSocialMeta(holder.getAttribute("data-net-icon"));
+        if (meta) holder.innerHTML = meta.svg;
+      });
+
+      function updateSocialPickerUI() {
+        const meta = Live.getSocialMeta(state.selectedSocialNet) || Live.getSocialMeta("instagram");
+        els.socialInputIcon.className = "social-input-icon social-input-icon--" + meta.key;
+        els.socialInputIcon.innerHTML = meta.svg;
+        els.socialHandleInput.placeholder = meta.placeholder + " (opcional)";
+
+        els.socialNetPills.querySelectorAll(".social-net-pill").forEach(function (btn) {
+          const active = btn.getAttribute("data-net") === meta.key;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-checked", active ? "true" : "false");
+        });
+      }
+
+      els.socialNetPills.addEventListener("click", function (ev) {
+        const btn = ev.target.closest(".social-net-pill");
+        if (!btn) return;
+        state.selectedSocialNet = btn.getAttribute("data-net") || "instagram";
+        updateSocialPickerUI();
+        els.socialHandleInput.focus();
+      });
+
+      updateSocialPickerUI();
 
       async function handleFileSelected(file) {
         if (!file) return;
@@ -447,6 +527,8 @@
           const saved = await Live.submitPet({
             petName: petName,
             tutorCity: tutorCity,
+            socialNetwork: state.selectedSocialNet,
+            socialHandle: els.socialHandleInput.value.trim(),
             message: els.petMessageInput.value.trim(),
             authorized: true,
             photoData: state.compressedPhoto.dataUrl
@@ -456,6 +538,22 @@
           els.recapMainImg.src = saved.photoData;
           els.recapPetName.textContent = "🐾 " + saved.petName;
           els.recapTutorCity.textContent = saved.tutorCity;
+
+          const socialMeta = saved.socialHandle ? Live.getSocialMeta(saved.socialNetwork) : null;
+          if (socialMeta && saved.socialHandle) {
+            els.recapSocialChip.innerHTML = "";
+            const ic = document.createElement("span");
+            ic.className = "mod-social-chip-icon social-chip-icon--" + socialMeta.key;
+            ic.innerHTML = socialMeta.svg;
+            const tx = document.createElement("span");
+            tx.className = "mod-social-chip-handle";
+            tx.textContent = saved.socialHandle;
+            els.recapSocialChip.appendChild(ic);
+            els.recapSocialChip.appendChild(tx);
+            els.recapSocialChip.hidden = false;
+          } else {
+            els.recapSocialChip.hidden = true;
+          }
 
           els.formCard.hidden = true;
           els.successCard.hidden = false;
@@ -476,7 +574,10 @@
         els.photoDropzone.hidden = false;
         els.petNameCounter.textContent = "0/25";
         els.tutorCityCounter.textContent = "0/35";
+        els.socialHandleCounter.textContent = "0/30";
         els.petMessageCounter.textContent = "0/90";
+        state.selectedSocialNet = "instagram";
+        updateSocialPickerUI();
         els.successCard.hidden = true;
         els.formCard.hidden = false;
       });

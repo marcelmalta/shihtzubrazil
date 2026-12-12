@@ -385,6 +385,69 @@
   /* ==========================================================================
      ENVIO, LISTAGEM EM TEMPO REAL E MODERAÇÃO DE PETS
      ========================================================================== */
+  const SOCIAL_NETWORKS = {
+    instagram: {
+      key: "instagram",
+      label: "Instagram",
+      placeholder: "Ex: @mel.shihtzu",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"></circle></svg>'
+    },
+    tiktok: {
+      key: "tiktok",
+      label: "TikTok",
+      placeholder: "Ex: @mel.shihtzu",
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.5 2.3 2.1 3.9 4.4 4.3v3.1c-1.6 0-3.1-.5-4.3-1.4v6.2a5.8 5.8 0 1 1-5-5.7v3.2a2.7 2.7 0 1 0 1.9 2.6V3h3z"></path></svg>'
+    },
+    youtube: {
+      key: "youtube",
+      label: "YouTube",
+      placeholder: "Ex: @ShihTzuMel",
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>'
+    },
+    facebook: {
+      key: "facebook",
+      label: "Facebook",
+      placeholder: "Ex: Mel ShihTzu",
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6H17V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.6v3.2h2.8V21h3.2z"></path></svg>'
+    },
+    outra: {
+      key: "outra",
+      label: "Outra",
+      placeholder: "Ex: Kwai @melpet",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.9 7.4"></path></svg>'
+    }
+  };
+
+  function normalizeSocialHandle(networkKey, rawHandle) {
+    let val = String(rawHandle || "").replace(/\s+/g, " ").trim();
+    if (!val) return { socialNetwork: "", socialHandle: "" };
+
+    const net = SOCIAL_NETWORKS[networkKey] ? networkKey : "instagram";
+
+    // Se o usuário colou o link completo do perfil no celular, extrai apenas o @usuário limpo
+    val = val
+      .replace(/^https?:\/\/(www\.|m\.)?(instagram\.com|tiktok\.com|youtube\.com|facebook\.com|fb\.com|kwai\.com|x\.com|twitter\.com)\//i, "")
+      .replace(/\?.*$/, "")
+      .replace(/\/+$/, "")
+      .trim();
+
+    if (!val) return { socialNetwork: "", socialHandle: "" };
+
+    // Adiciona @ automaticamente em Instagram/TikTok/YouTube caso não tenha espaços nem @
+    if ((net === "instagram" || net === "tiktok" || net === "youtube") && val.charAt(0) !== "@" && val.indexOf(" ") === -1) {
+      val = "@" + val.replace(/^@+/, "");
+    }
+
+    return {
+      socialNetwork: net,
+      socialHandle: val.slice(0, 30)
+    };
+  }
+
+  function getSocialMeta(networkKey) {
+    return SOCIAL_NETWORKS[networkKey] || null;
+  }
+
   function sanitizeText(str, maxLen) {
     return String(str || "")
       .replace(/\s+/g, " ")
@@ -395,6 +458,7 @@
   async function submitPet(input) {
     const petName = sanitizeText(input.petName, 25);
     const tutorCity = sanitizeText(input.tutorCity, 35);
+    const social = normalizeSocialHandle(input.socialNetwork, input.socialHandle);
     const message = sanitizeText(input.message, 90);
     const authorized = input.authorized === true;
     const photoData = String(input.photoData || "");
@@ -417,6 +481,8 @@
         id: "demo-" + now + "-" + Math.random().toString(36).slice(2, 7),
         petName: petName,
         tutorCity: tutorCity,
+        socialNetwork: social.socialNetwork,
+        socialHandle: social.socialHandle,
         message: message,
         authorized: true,
         photoData: photoData,
@@ -435,6 +501,8 @@
     const docData = {
       petName: petName,
       tutorCity: tutorCity,
+      socialNetwork: social.socialNetwork,
+      socialHandle: social.socialHandle,
       message: message,
       authorized: true,
       photoData: photoData,
@@ -453,10 +521,13 @@
     if (!createdMs && d.createdAt && typeof d.createdAt.toMillis === "function") {
       createdMs = d.createdAt.toMillis();
     }
+    const socialNet = SOCIAL_NETWORKS[d.socialNetwork] ? String(d.socialNetwork) : (d.socialHandle ? "outra" : "");
     return {
       id: id,
       petName: String(d.petName || "Pet"),
       tutorCity: String(d.tutorCity || ""),
+      socialNetwork: socialNet,
+      socialHandle: String(d.socialHandle || ""),
       message: String(d.message || ""),
       authorized: Boolean(d.authorized),
       photoData: String(d.photoData || ""),
@@ -1183,6 +1254,9 @@
 
   window.ShihtzuzLive = {
     config: CFG,
+    socialNetworks: SOCIAL_NETWORKS,
+    getSocialMeta: getSocialMeta,
+    normalizeSocialHandle: normalizeSocialHandle,
     isFirebaseConfigured: isFirebaseConfigured,
     compressPetPhoto: compressPetPhoto,
     getRemainingCooldownSeconds: getRemainingCooldownSeconds,

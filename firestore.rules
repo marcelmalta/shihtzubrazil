@@ -29,6 +29,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'petName',
           'tutorCity',
+          'socialNetwork',
+          'socialHandle',
           'message',
           'authorized',
           'photoData',
@@ -45,6 +47,14 @@ service cloud.firestore {
         && request.resource.data.tutorCity is string
         && request.resource.data.tutorCity.size() >= 1
         && request.resource.data.tutorCity.size() <= 35
+        && (!('socialNetwork' in request.resource.data) || (
+          request.resource.data.socialNetwork is string
+          && request.resource.data.socialNetwork in ['', 'instagram', 'tiktok', 'youtube', 'facebook', 'outra']
+        ))
+        && (!('socialHandle' in request.resource.data) || (
+          request.resource.data.socialHandle is string
+          && request.resource.data.socialHandle.size() <= 32
+        ))
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 90
         && request.resource.data.photoData is string

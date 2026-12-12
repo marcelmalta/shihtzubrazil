@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=1">
+  <link rel="stylesheet" href="../live.css?v=3">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -92,6 +92,10 @@
                 <span aria-hidden="true">📍</span>
                 <span id="obsTutorCity"></span>
               </div>
+              <div id="obsSocialPill" class="obs-social-pill" hidden>
+                <span id="obsSocialIcon" class="obs-social-icon" aria-hidden="true"></span>
+                <span id="obsSocialHandle" class="obs-social-handle"></span>
+              </div>
               <div id="obsMessageBox" class="obs-message-box"></div>
             </div>
 
@@ -119,8 +123,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=2"></script>
-  <script src="../live-service.js?v=2"></script>
+  <script src="../live-config.js?v=3"></script>
+  <script src="../live-service.js?v=3"></script>
   <script>
     (function () {
       "use strict";
@@ -137,6 +141,9 @@
         mainImg: document.getElementById("obsMainImg"),
         petName: document.getElementById("obsPetName"),
         tutorCity: document.getElementById("obsTutorCity"),
+        socialPill: document.getElementById("obsSocialPill"),
+        socialIcon: document.getElementById("obsSocialIcon"),
+        socialHandle: document.getElementById("obsSocialHandle"),
         messageBox: document.getElementById("obsMessageBox"),
         queueCounter: document.getElementById("obsQueueCounter"),
         timerBadge: document.getElementById("obsTimerBadge"),
@@ -241,6 +248,16 @@
         els.mainImg.alt = "Foto de " + pet.petName;
         els.petName.textContent = pet.petName;
         els.tutorCity.textContent = pet.tutorCity;
+
+        if (pet.socialHandle && pet.socialHandle.trim() !== "") {
+          const sMeta = Live.getSocialMeta(pet.socialNetwork) || Live.getSocialMeta("outra");
+          els.socialIcon.className = "obs-social-icon social-chip-icon--" + sMeta.key;
+          els.socialIcon.innerHTML = sMeta.svg;
+          els.socialHandle.textContent = pet.socialHandle.trim();
+          els.socialPill.hidden = false;
+        } else {
+          els.socialPill.hidden = true;
+        }
 
         if (pet.message && pet.message.trim() !== "") {
           els.messageBox.textContent = "“" + pet.message.trim() + "”";

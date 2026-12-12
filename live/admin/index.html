@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=1">
+  <link rel="stylesheet" href="../live.css?v=3">
 </head>
 <body>
 
@@ -200,8 +200,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=2"></script>
-  <script src="../live-service.js?v=2"></script>
+  <script src="../live-config.js?v=3"></script>
+  <script src="../live-service.js?v=3"></script>
   <script>
     (function () {
       "use strict";
@@ -427,6 +427,27 @@
 
           body.appendChild(title);
           body.appendChild(tutor);
+
+          if (pet.socialHandle) {
+            const sMeta = Live.getSocialMeta(pet.socialNetwork) || Live.getSocialMeta("outra");
+            if (sMeta) {
+              const sChip = document.createElement("div");
+              sChip.className = "mod-social-chip";
+              sChip.title = sMeta.label + ": " + pet.socialHandle;
+
+              const sIcon = document.createElement("span");
+              sIcon.className = "mod-social-chip-icon social-chip-icon--" + sMeta.key;
+              sIcon.innerHTML = sMeta.svg;
+
+              const sText = document.createElement("span");
+              sText.className = "mod-social-chip-handle";
+              sText.textContent = sMeta.label + " • " + pet.socialHandle;
+
+              sChip.appendChild(sIcon);
+              sChip.appendChild(sText);
+              body.appendChild(sChip);
+            }
+          }
 
           if (pet.message) {
             const msg = document.createElement("p");
