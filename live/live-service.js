@@ -46,7 +46,7 @@
 
   function clampInterval(val) {
     const n = Math.round(Number(val) || CFG.defaultIntervalSeconds || 7);
-    return Math.min(9, Math.max(5, n));
+    return Math.min(15, Math.max(5, n));
   }
 
   function isFirebaseConfigured() {
