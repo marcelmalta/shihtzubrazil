@@ -207,19 +207,58 @@ button {
   }
 }
 
+.header-live-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.header-yt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #ef4444 0%, #cc0000 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+  transition: filter 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}
+
+.header-yt-btn svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.header-yt-btn:hover {
+  filter: brightness(1.08);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
 .header-live-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(239, 68, 68, 0.16);
-  border: 1px solid rgba(239, 68, 68, 0.55);
-  color: #ffe2e2;
+  background: rgba(240, 193, 75, 0.16);
+  border: 1px solid rgba(240, 193, 75, 0.52);
+  color: var(--brand-gold-bright);
   text-decoration: none;
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   line-height: 1.2;
   white-space: nowrap;
   flex-shrink: 0;
@@ -227,8 +266,8 @@ button {
 }
 
 .header-live-btn:hover {
-  background: rgba(239, 68, 68, 0.28);
-  border-color: #ff6b6b;
+  background: rgba(240, 193, 75, 0.28);
+  border-color: var(--brand-gold);
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -3254,6 +3293,7 @@ button {
     gap: 18px;
   }
 
+  .header-live-group--mobile,
   .header-live-btn--mobile {
     display: none;
   }
@@ -3262,9 +3302,15 @@ button {
     display: inline-flex;
   }
 
+  .header-yt-btn--desktop,
   .header-live-btn--desktop {
-    padding: 6px 12px;
-    font-size: 0.75rem;
+    padding: 6px 11px;
+    font-size: 0.74rem;
+  }
+
+  .header-yt-btn--desktop svg {
+    width: 14px;
+    height: 14px;
   }
 
   .header-badge {

@@ -18,6 +18,7 @@
       channelName: "ShihTzu Brazil",
       siteDomain: "shihtzuz.com.br",
       livePublicUrl: "https://shihtzuz.com.br/live",
+      youtubeLiveUrl: "https://www.youtube.com/@shihtzubrazil/live",
       storeUrl: "../",
       adminEmail: "admin@shihtzuz.com.br",
       demoAdminPassword: "shihtzuz-live",
@@ -65,6 +66,16 @@
     auth: new Set()
   };
 
+  function sanitizeYoutubeUrl(raw) {
+    const fallback = CFG.youtubeLiveUrl || "https://www.youtube.com/@shihtzubrazil/live";
+    const s = String(raw || "").trim();
+    if (!s) return fallback;
+    if (/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(s)) {
+      return s;
+    }
+    return fallback;
+  }
+
   function readDemoSettings() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.demoSettings);
@@ -73,6 +84,7 @@
         return {
           intervalSeconds: clampInterval(parsed.intervalSeconds),
           acceptingSubmissions: parsed.acceptingSubmissions !== false,
+          youtubeLiveUrl: sanitizeYoutubeUrl(parsed.youtubeLiveUrl),
           updatedAtMs: Number(parsed.updatedAtMs) || Date.now()
         };
       }
@@ -82,6 +94,7 @@
     return {
       intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
       acceptingSubmissions: true,
+      youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
       updatedAtMs: Date.now()
     };
   }
@@ -91,6 +104,7 @@
     const merged = {
       intervalSeconds: next.intervalSeconds !== undefined ? clampInterval(next.intervalSeconds) : current.intervalSeconds,
       acceptingSubmissions: next.acceptingSubmissions !== undefined ? Boolean(next.acceptingSubmissions) : current.acceptingSubmissions,
+      youtubeLiveUrl: next.youtubeLiveUrl !== undefined ? sanitizeYoutubeUrl(next.youtubeLiveUrl) : current.youtubeLiveUrl,
       updatedAtMs: Date.now()
     };
     localStorage.setItem(STORAGE_KEYS.demoSettings, JSON.stringify(merged));
@@ -328,6 +342,7 @@
                 {
                   intervalSeconds: clampInterval(d.intervalSeconds),
                   acceptingSubmissions: d.acceptingSubmissions !== false,
+                  youtubeLiveUrl: sanitizeYoutubeUrl(d.youtubeLiveUrl),
                   updatedAtMs: Number(d.updatedAtMs) || Date.now()
                 },
                 { mode: "firebase" }
@@ -337,6 +352,7 @@
                 {
                   intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
                   acceptingSubmissions: true,
+                  youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
                   updatedAtMs: Date.now()
                 },
                 { mode: "firebase" }
@@ -348,6 +364,7 @@
               {
                 intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
                 acceptingSubmissions: true,
+                youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
                 updatedAtMs: Date.now()
               },
               { mode: "firebase" }
@@ -377,6 +394,9 @@
     }
     if (partial.acceptingSubmissions !== undefined) {
       payload.acceptingSubmissions = Boolean(partial.acceptingSubmissions);
+    }
+    if (partial.youtubeLiveUrl !== undefined) {
+      payload.youtubeLiveUrl = sanitizeYoutubeUrl(partial.youtubeLiveUrl);
     }
     await fb.fs.setDoc(ref, payload, { merge: true });
     return payload;

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=5">
+  <link rel="stylesheet" href="../live.css?v=6">
 </head>
 <body>
 
@@ -135,6 +135,23 @@
       </div>
     </section>
 
+    <!-- Link configurável da transmissão no YouTube (atualiza botões do site em tempo real) -->
+    <section class="admin-yt-bar" aria-label="Link da Live no YouTube">
+      <span class="toolbar-label">▶️ Link da Live no YouTube:</span>
+      <input
+        type="url"
+        id="youtubeLiveUrlInput"
+        class="admin-yt-input"
+        placeholder="https://www.youtube.com/@shihtzubrazil/live"
+      >
+      <button type="button" id="saveYoutubeUrlBtn" class="ctrl-btn">
+        💾 Salvar link
+      </button>
+      <a id="openYoutubeLiveBtn" href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" class="ctrl-btn" style="text-decoration:none;">
+        ▶️ Abrir YouTube ↗
+      </a>
+    </section>
+
     <!-- Abas: Pendentes | Aprovados (No Ar) | Recusados -->
     <nav class="admin-tabs" role="tablist" aria-label="Abas de moderação">
       <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="pending">
@@ -200,8 +217,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=5"></script>
-  <script src="../live-service.js?v=5"></script>
+  <script src="../live-config.js?v=6"></script>
+  <script src="../live-service.js?v=6"></script>
   <script>
     (function () {
       "use strict";
@@ -229,6 +246,9 @@
         toggleSoundBtn: document.getElementById("toggleSoundBtn"),
         copyObsTransparentBtn: document.getElementById("copyObsTransparentBtn"),
         openClearModalBtn: document.getElementById("openClearModalBtn"),
+        youtubeLiveUrlInput: document.getElementById("youtubeLiveUrlInput"),
+        saveYoutubeUrlBtn: document.getElementById("saveYoutubeUrlBtn"),
+        openYoutubeLiveBtn: document.getElementById("openYoutubeLiveBtn"),
 
         countPendingBadge: document.getElementById("countPendingBadge"),
         countApprovedBadge: document.getElementById("countApprovedBadge"),
@@ -321,6 +341,12 @@
           els.togglePauseBtn.className = "ctrl-btn ctrl-btn--paused";
           els.togglePauseBtn.textContent = "⏸️ Envios pausados (Retomar)";
         }
+
+        const ytUrl = state.settings.youtubeLiveUrl || Live.config.youtubeLiveUrl || "https://www.youtube.com/@shihtzubrazil/live";
+        if (document.activeElement !== els.youtubeLiveUrlInput) {
+          els.youtubeLiveUrlInput.value = ytUrl;
+        }
+        els.openYoutubeLiveBtn.href = ytUrl;
       }
 
       function renderCards() {
@@ -697,6 +723,17 @@
           }
         });
       }
+
+      // Salvar URL da Live no YouTube
+      els.saveYoutubeUrlBtn.addEventListener("click", async function () {
+        const raw = els.youtubeLiveUrlInput.value.trim();
+        try {
+          await Live.updateSettings({ youtubeLiveUrl: raw });
+          showToast("▶️ Link da Live no YouTube atualizado em todo o site!");
+        } catch (err) {
+          showToast("⚠️ Erro ao salvar link do YouTube: " + (err.message || ""));
+        }
+      });
 
       // Modal Limpar Fila
       els.openClearModalBtn.addEventListener("click", function () {

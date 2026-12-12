@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -63,10 +63,16 @@
             </div>
           </div>
           </a>
-          <a href="live/" class="header-live-btn header-live-btn--mobile" aria-label="Participar da Live ShihTzu Brazil">
-            <span class="header-live-dot" aria-hidden="true"></span>
-            <span>LIVE</span>
-          </a>
+          <div class="header-live-group header-live-group--mobile">
+            <a href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="header-yt-btn" aria-label="Assistir à Live no YouTube">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>
+              <span>Assistir Live</span>
+            </a>
+            <a href="live/" class="header-live-btn" aria-label="Enviar foto do seu pet para a Live">
+              <span class="header-live-dot" aria-hidden="true"></span>
+              <span>Enviar Pet</span>
+            </a>
+          </div>
         </div>
 
         <div class="search-area">
@@ -98,9 +104,13 @@
         </div>
 
         <div class="header-right-actions">
-          <a href="live/" class="header-live-btn header-live-btn--desktop" title="Enviar foto do seu pet para a Live do canal ShihTzu Brazil">
+          <a href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="header-yt-btn header-yt-btn--desktop" title="Assistir à transmissão ao vivo no YouTube">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>
+            <span>Assistir Live</span>
+          </a>
+          <a href="live/" class="header-live-btn header-live-btn--desktop" title="Enviar foto do seu pet para aparecer na tela da Live">
             <span class="header-live-dot" aria-hidden="true"></span>
-            <span>LIVE</span>
+            <span>Enviar Pet</span>
           </a>
           <div class="header-badge" aria-label="Ofertas selecionadas">
             <span class="header-badge-dot" aria-hidden="true"></span>
@@ -209,7 +219,7 @@
     <div class="container">
       <div class="footer-brand">
         <img src="logo-shihtzuz.png" alt="" class="footer-logo" aria-hidden="true">
-        <p><strong>Shihtzuz</strong> (<a href="https://shihtzuz.com.br" class="footer-domain-link">shihtzuz.com.br</a>) — Achadinhos e comparador de ofertas pet na Shopee, Mercado Livre e Amazon • <a href="live/" class="footer-domain-link">🔴 Live ShihTzu Brazil</a></p>
+        <p><strong>Shihtzuz</strong> (<a href="https://shihtzuz.com.br" class="footer-domain-link">shihtzuz.com.br</a>) — Achadinhos e comparador de ofertas pet na Shopee, Mercado Livre e Amazon • <a href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="footer-domain-link">▶️ Assistir Live no YouTube</a> • <a href="live/" class="footer-domain-link">📸 Enviar Foto p/ Live</a></p>
       </div>
       <p>Preços, frete e disponibilidade podem variar — confira sempre o valor final na loja.</p>
     </div>
@@ -2094,6 +2104,19 @@
       els.sortSelect.value = state.ordenacao;
       renderizarVitrine();
       verificarParametroUrl();
+
+      // Sincroniza o link configurado da Live no YouTube em segundo plano (sem bloquear a loja)
+      fetch("https://firestore.googleapis.com/v1/projects/shihtzuz/databases/(default)/documents/live_config/settings")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (doc) {
+          var yt = doc && doc.fields && doc.fields.youtubeLiveUrl && doc.fields.youtubeLiveUrl.stringValue;
+          if (yt && /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(yt)) {
+            document.querySelectorAll("[data-yt-live-link]").forEach(function (a) {
+              a.href = yt;
+            });
+          }
+        })
+        .catch(function () {});
     })();
   </script>
 </body>

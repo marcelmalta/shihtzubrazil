@@ -22,6 +22,7 @@ window.SHIHTZUZ_LIVE_CONFIG = {
   channelName: "ShihTzu Brazil",
   siteDomain: "shihtzuz.com.br",
   livePublicUrl: "https://shihtzuz.com.br/live",
+  youtubeLiveUrl: "https://www.youtube.com/@shihtzubrazil/live",
   storeUrl: "../",
 
   // E-mail do administrador cadastrado no Firebase Authentication (E-mail/Senha).
