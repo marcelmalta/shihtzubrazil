@@ -389,31 +389,31 @@
     instagram: {
       key: "instagram",
       label: "Instagram",
-      placeholder: "Ex: @mel.shihtzu",
+      placeholder: "Ex: @caramelo.feliz",
       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"></circle></svg>'
     },
     tiktok: {
       key: "tiktok",
       label: "TikTok",
-      placeholder: "Ex: @mel.shihtzu",
+      placeholder: "Ex: @meupet.resgatado",
       svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.5 2.3 2.1 3.9 4.4 4.3v3.1c-1.6 0-3.1-.5-4.3-1.4v6.2a5.8 5.8 0 1 1-5-5.7v3.2a2.7 2.7 0 1 0 1.9 2.6V3h3z"></path></svg>'
     },
     youtube: {
       key: "youtube",
       label: "YouTube",
-      placeholder: "Ex: @ShihTzuMel",
+      placeholder: "Ex: @DiarioDoMeuPet",
       svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>'
     },
     facebook: {
       key: "facebook",
       label: "Facebook",
-      placeholder: "Ex: Mel ShihTzu",
+      placeholder: "Ex: Amigos dos Animais",
       svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6H17V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.6v3.2h2.8V21h3.2z"></path></svg>'
     },
     outra: {
       key: "outra",
       label: "Outra",
-      placeholder: "Ex: Kwai @melpet",
+      placeholder: "Ex: Kwai @meupet",
       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.9 7.4"></path></svg>'
     }
   };
