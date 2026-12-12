@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=10">
+  <link rel="stylesheet" href="../live.css?v=11">
 </head>
 <body>
 
@@ -151,12 +151,12 @@
         type="url"
         id="youtubeLiveUrlInput"
         class="admin-yt-input"
-        placeholder="https://www.youtube.com/@shihtzubrazil/live"
+        placeholder="https://www.youtube.com/@shihtzuz/live"
       >
       <button type="button" id="saveYoutubeUrlBtn" class="ctrl-btn">
         💾 Salvar link
       </button>
-      <a id="openYoutubeLiveBtn" href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" class="ctrl-btn" style="text-decoration:none;">
+      <a id="openYoutubeLiveBtn" href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" class="ctrl-btn" style="text-decoration:none;">
         ▶️ Abrir YouTube ↗
       </a>
     </section>
@@ -296,8 +296,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=10"></script>
-  <script src="../live-service.js?v=10"></script>
+  <script src="../live-config.js?v=11"></script>
+  <script src="../live-service.js?v=11"></script>
   <script>
     (function () {
       "use strict";
@@ -435,7 +435,7 @@
           els.togglePauseBtn.textContent = "⏸️ Envios pausados (Retomar)";
         }
 
-        const ytUrl = state.settings.youtubeLiveUrl || Live.config.youtubeLiveUrl || "https://www.youtube.com/@shihtzubrazil/live";
+        const ytUrl = state.settings.youtubeLiveUrl || Live.config.youtubeLiveUrl || "https://www.youtube.com/@shihtzuz/live";
         if (document.activeElement !== els.youtubeLiveUrlInput) {
           els.youtubeLiveUrlInput.value = ytUrl;
         }
@@ -1142,7 +1142,7 @@
 
         if (!targetVid) {
           const chData = await ytApiFetch(
-            "https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=shihtzubrazil"
+            "https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=shihtzuz"
           );
           const chId = chData.items && chData.items[0] && chData.items[0].id;
           if (chId) {

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=10">
+  <link rel="stylesheet" href="../live.css?v=11">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -141,8 +141,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=10"></script>
-  <script src="../live-service.js?v=10"></script>
+  <script src="../live-config.js?v=11"></script>
+  <script src="../live-service.js?v=11"></script>
   <script>
     (function () {
       "use strict";
@@ -320,12 +320,12 @@
           {
             icon: "🍖",
             label: "O que mais ama fazer?",
-            val: (pet.curiosityLove && pet.curiosityLove.trim()) || loveFallbacks[(seedHash >> 2) % loveFallbacks.length]
+            val: (pet.curiosityLove && pet.curiosityLove.trim()) || loveFallbacks[(seedHash >>> 2) % loveFallbacks.length]
           },
           {
             icon: "🎭",
             label: "Qual é o jeitinho dele(a)?",
-            val: (pet.curiosityVibe && pet.curiosityVibe.trim()) || vibeFallbacks[(seedHash >> 4) % vibeFallbacks.length]
+            val: (pet.curiosityVibe && pet.curiosityVibe.trim()) || vibeFallbacks[(seedHash >>> 4) % vibeFallbacks.length]
           }
         ];
 

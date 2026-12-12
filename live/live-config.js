@@ -22,7 +22,7 @@ window.SHIHTZUZ_LIVE_CONFIG = {
   channelName: "ShihTzu Brazil",
   siteDomain: "shihtzuz.com.br",
   livePublicUrl: "https://shihtzuz.com.br/live",
-  youtubeLiveUrl: "https://www.youtube.com/@shihtzubrazil/live",
+  youtubeLiveUrl: "https://www.youtube.com/@shihtzuz/live",
   // Opcional: OAuth 2.0 Web Client ID do Google Cloud (também pode ser colado direto no painel /live/admin)
   youtubeOAuthClientId: "2144888436-406rjnl08miaponqur4oc0eu896fsvsl.apps.googleusercontent.com",
   storeUrl: "../",

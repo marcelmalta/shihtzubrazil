@@ -64,7 +64,7 @@
           </div>
           </a>
           <div class="header-live-group header-live-group--mobile">
-            <a href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="header-yt-btn" aria-label="Assistir à Live no YouTube">
+            <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="header-yt-btn" aria-label="Assistir à Live no YouTube">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>
               <span>Assistir Live</span>
             </a>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="header-right-actions">
-          <a href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="header-yt-btn header-yt-btn--desktop" title="Assistir à transmissão ao vivo no YouTube">
+          <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="header-yt-btn header-yt-btn--desktop" title="Assistir à transmissão ao vivo no YouTube">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>
             <span>Assistir Live</span>
           </a>
@@ -219,7 +219,7 @@
     <div class="container">
       <div class="footer-brand">
         <img src="logo-shihtzuz.png" alt="" class="footer-logo" aria-hidden="true">
-        <p><strong>Shihtzuz</strong> (<a href="https://shihtzuz.com.br" class="footer-domain-link">shihtzuz.com.br</a>) — Achadinhos e comparador de ofertas pet na Shopee, Mercado Livre e Amazon • <a href="https://www.youtube.com/@shihtzubrazil/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="footer-domain-link">▶️ Assistir Live no YouTube</a> • <a href="live/" class="footer-domain-link">📸 Enviar Foto p/ Live</a></p>
+        <p><strong>Shihtzuz</strong> (<a href="https://shihtzuz.com.br" class="footer-domain-link">shihtzuz.com.br</a>) — Achadinhos e comparador de ofertas pet na Shopee, Mercado Livre e Amazon • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="footer-domain-link">▶️ Assistir Live no YouTube</a> • <a href="live/" class="footer-domain-link">📸 Enviar Foto p/ Live</a></p>
       </div>
       <p>Preços, frete e disponibilidade podem variar — confira sempre o valor final na loja.</p>
     </div>
@@ -2111,6 +2111,7 @@
         .then(function (doc) {
           var yt = doc && doc.fields && doc.fields.youtubeLiveUrl && doc.fields.youtubeLiveUrl.stringValue;
           if (yt && /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(yt)) {
+            yt = yt.replace(/\/@shihtzubrazil(?=\/|$)/i, "/@shihtzuz");
             document.querySelectorAll("[data-yt-live-link]").forEach(function (a) {
               a.href = yt;
             });

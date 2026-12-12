@@ -18,7 +18,7 @@
       channelName: "ShihTzu Brazil",
       siteDomain: "shihtzuz.com.br",
       livePublicUrl: "https://shihtzuz.com.br/live",
-      youtubeLiveUrl: "https://www.youtube.com/@shihtzubrazil/live",
+      youtubeLiveUrl: "https://www.youtube.com/@shihtzuz/live",
       storeUrl: "../",
       allowedAdminEmails: ["cacanutricortes@gmail.com"],
       adminEmail: "cacanutricortes@gmail.com",
@@ -70,9 +70,10 @@
   };
 
   function sanitizeYoutubeUrl(raw) {
-    const fallback = CFG.youtubeLiveUrl || "https://www.youtube.com/@shihtzubrazil/live";
-    const s = String(raw || "").trim();
+    const fallback = CFG.youtubeLiveUrl || "https://www.youtube.com/@shihtzuz/live";
+    let s = String(raw || "").trim();
     if (!s) return fallback;
+    s = s.replace(/\/@shihtzubrazil(?=\/|$)/i, "/@shihtzuz");
     if (/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(s)) {
       return s;
     }
