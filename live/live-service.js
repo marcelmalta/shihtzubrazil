@@ -448,6 +448,45 @@
     return SOCIAL_NETWORKS[networkKey] || null;
   }
 
+  const PET_CURIOSITIES = [
+    {
+      field: "curiositySleep",
+      icon: "🛏️",
+      shortLabel: "Onde dorme",
+      question: "🛏️ Onde ele(a) costuma dormir?",
+      options: [
+        "Dorme junto com o dono",
+        "Dorme na cama ou sofá",
+        "Dorme na própria caminha",
+        "Dorme em qualquer lugar"
+      ]
+    },
+    {
+      field: "curiosityLove",
+      icon: "🍖",
+      shortLabel: "Maior paixão",
+      question: "🍖 O que ele(a) mais ama fazer?",
+      options: [
+        "Pedir petisco o dia todo",
+        "Passear e correr na rua",
+        "Ganhar carinho na barriga",
+        "Brincar e aprontar em casa"
+      ]
+    },
+    {
+      field: "curiosityVibe",
+      icon: "🎭",
+      shortLabel: "Personalidade",
+      question: "🎭 Qual é o jeitinho dele(a)?",
+      options: [
+        "Grudinho e super carinhoso",
+        "Espoleta que não para quieto",
+        "Calminho e dorminhoco",
+        "Rei / Rainha cheio(a) de pose"
+      ]
+    }
+  ];
+
   function sanitizeText(str, maxLen) {
     return String(str || "")
       .replace(/\s+/g, " ")
@@ -459,6 +498,9 @@
     const petName = sanitizeText(input.petName, 25);
     const tutorCity = sanitizeText(input.tutorCity, 35);
     const social = normalizeSocialHandle(input.socialNetwork, input.socialHandle);
+    const curiositySleep = sanitizeText(input.curiositySleep, 45);
+    const curiosityLove = sanitizeText(input.curiosityLove, 45);
+    const curiosityVibe = sanitizeText(input.curiosityVibe, 45);
     const message = sanitizeText(input.message, 90);
     const authorized = input.authorized === true;
     const photoData = String(input.photoData || "");
@@ -483,6 +525,9 @@
         tutorCity: tutorCity,
         socialNetwork: social.socialNetwork,
         socialHandle: social.socialHandle,
+        curiositySleep: curiositySleep,
+        curiosityLove: curiosityLove,
+        curiosityVibe: curiosityVibe,
         message: message,
         authorized: true,
         photoData: photoData,
@@ -503,6 +548,9 @@
       tutorCity: tutorCity,
       socialNetwork: social.socialNetwork,
       socialHandle: social.socialHandle,
+      curiositySleep: curiositySleep,
+      curiosityLove: curiosityLove,
+      curiosityVibe: curiosityVibe,
       message: message,
       authorized: true,
       photoData: photoData,
@@ -528,6 +576,9 @@
       tutorCity: String(d.tutorCity || ""),
       socialNetwork: socialNet,
       socialHandle: String(d.socialHandle || ""),
+      curiositySleep: String(d.curiositySleep || ""),
+      curiosityLove: String(d.curiosityLove || ""),
+      curiosityVibe: String(d.curiosityVibe || ""),
       message: String(d.message || ""),
       authorized: Boolean(d.authorized),
       photoData: String(d.photoData || ""),
@@ -1255,6 +1306,7 @@
   window.ShihtzuzLive = {
     config: CFG,
     socialNetworks: SOCIAL_NETWORKS,
+    petCuriosities: PET_CURIOSITIES,
     getSocialMeta: getSocialMeta,
     normalizeSocialHandle: normalizeSocialHandle,
     isFirebaseConfigured: isFirebaseConfigured,

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=4">
+  <link rel="stylesheet" href="live.css?v=5">
 </head>
 <body>
 
@@ -190,7 +190,42 @@
           </div>
         </div>
 
-        <!-- 5. Mensagem ou descrição curta (opcional, máx. 90 caracteres) -->
+        <!-- 5. Três Curiosidades Rápidas do Pet (seleção em 1 toque) -->
+        <div class="curiosities-box" role="group" aria-labelledby="curiositiesBoxTitle">
+          <p id="curiositiesBoxTitle" class="curiosities-box-title">✨ 3 Curiosidades rápidas do seu pet</p>
+
+          <div class="curiosity-field">
+            <label for="curiositySleepSelect" class="curiosity-q-label">🛏️ Onde ele(a) costuma dormir?</label>
+            <select id="curiositySleepSelect" class="curiosity-select">
+              <option value="Dorme junto com o dono">Dorme junto com o dono</option>
+              <option value="Dorme na cama ou sofá">Dorme na cama ou sofá</option>
+              <option value="Dorme na própria caminha">Dorme na própria caminha</option>
+              <option value="Dorme em qualquer lugar">Dorme em qualquer lugar</option>
+            </select>
+          </div>
+
+          <div class="curiosity-field">
+            <label for="curiosityLoveSelect" class="curiosity-q-label">🍖 O que ele(a) mais ama fazer?</label>
+            <select id="curiosityLoveSelect" class="curiosity-select">
+              <option value="Pedir petisco o dia todo">Pedir petisco o dia todo</option>
+              <option value="Passear e correr na rua">Passear e correr na rua</option>
+              <option value="Ganhar carinho na barriga">Ganhar carinho na barriga</option>
+              <option value="Brincar e aprontar em casa">Brincar e aprontar em casa</option>
+            </select>
+          </div>
+
+          <div class="curiosity-field">
+            <label for="curiosityVibeSelect" class="curiosity-q-label">🎭 Qual é o jeitinho dele(a)?</label>
+            <select id="curiosityVibeSelect" class="curiosity-select">
+              <option value="Grudinho e super carinhoso">Grudinho e super carinhoso</option>
+              <option value="Espoleta que não para quieto">Espoleta que não para quieto</option>
+              <option value="Calminho e dorminhoco">Calminho e dorminhoco</option>
+              <option value="Rei / Rainha cheio(a) de pose">Rei / Rainha cheio(a) de pose</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 6. História ou recadinho do pet (opcional, máx. 90 caracteres) -->
         <div class="field-group">
           <div class="field-label-row">
             <label for="petMessageInput" class="field-label">História ou recadinho do pet <span style="font-weight:500;color:var(--ink-light)">(opcional)</span></label>
@@ -250,8 +285,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • Quer economizar em produtos para o seu pet? <a href="../">Confira as ofertas comparadas em shihtzuz.com.br ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=4"></script>
-  <script src="live-service.js?v=4"></script>
+  <script src="live-config.js?v=5"></script>
+  <script src="live-service.js?v=5"></script>
   <script>
     (function () {
       "use strict";
@@ -282,6 +317,9 @@
         socialInputIcon: document.getElementById("socialInputIcon"),
         socialHandleInput: document.getElementById("socialHandleInput"),
         socialHandleCounter: document.getElementById("socialHandleCounter"),
+        curiositySleepSelect: document.getElementById("curiositySleepSelect"),
+        curiosityLoveSelect: document.getElementById("curiosityLoveSelect"),
+        curiosityVibeSelect: document.getElementById("curiosityVibeSelect"),
         petMessageInput: document.getElementById("petMessageInput"),
         petMessageCounter: document.getElementById("petMessageCounter"),
         consentCheckbox: document.getElementById("consentCheckbox"),
@@ -529,6 +567,9 @@
             tutorCity: tutorCity,
             socialNetwork: state.selectedSocialNet,
             socialHandle: els.socialHandleInput.value.trim(),
+            curiositySleep: els.curiositySleepSelect.value,
+            curiosityLove: els.curiosityLoveSelect.value,
+            curiosityVibe: els.curiosityVibeSelect.value,
             message: els.petMessageInput.value.trim(),
             authorized: true,
             photoData: state.compressedPhoto.dataUrl

@@ -11,18 +11,14 @@ service cloud.firestore {
 
     // Configurações globais da Live (intervalo 5s-9s e pausa de envios)
     match /live_config/{docId} {
-      // Público (celular dos inscritos e tela do OBS) pode apenas ler
       allow read: if true;
-      // Somente o moderador autenticado pode alterar tempo ou pausar fila
       allow write: if isAdmin();
     }
 
     // Fila de pets enviados para a Live
     match /live_pets/{petId} {
-      // Tela do OBS lê apenas os pets APROVADOS; moderador autenticado lê todos (pendentes/aprovados/recusados)
       allow read: if resource.data.status == 'approved' || isAdmin();
 
-      // Inscritos podem apenas CRIAR novos envios quando a fila não estiver pausada, com status 'pending' e campos validados
       allow create: if isAdmin() || (
         (!exists(/databases/$(database)/documents/live_config/settings)
           || get(/databases/$(database)/documents/live_config/settings).data.acceptingSubmissions != false)
@@ -31,6 +27,9 @@ service cloud.firestore {
           'tutorCity',
           'socialNetwork',
           'socialHandle',
+          'curiositySleep',
+          'curiosityLove',
+          'curiosityVibe',
           'message',
           'authorized',
           'photoData',
@@ -55,6 +54,18 @@ service cloud.firestore {
           request.resource.data.socialHandle is string
           && request.resource.data.socialHandle.size() <= 32
         ))
+        && (!('curiositySleep' in request.resource.data) || (
+          request.resource.data.curiositySleep is string
+          && request.resource.data.curiositySleep.size() <= 45
+        ))
+        && (!('curiosityLove' in request.resource.data) || (
+          request.resource.data.curiosityLove is string
+          && request.resource.data.curiosityLove.size() <= 45
+        ))
+        && (!('curiosityVibe' in request.resource.data) || (
+          request.resource.data.curiosityVibe is string
+          && request.resource.data.curiosityVibe.size() <= 45
+        ))
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 90
         && request.resource.data.photoData is string
@@ -63,7 +74,6 @@ service cloud.firestore {
         && request.resource.data.createdAtMs is number
       );
 
-      // Somente o moderador autenticado pode aprovar, recusar ou excluir
       allow update, delete: if isAdmin();
     }
   }

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=4">
+  <link rel="stylesheet" href="../live.css?v=5">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -88,15 +88,18 @@
             <div class="obs-pet-details">
               <span class="obs-pet-label">🐾 Estrela da Live</span>
               <h2 id="obsPetName" class="obs-pet-name"></h2>
-              <div class="obs-tutor-row">
-                <span aria-hidden="true">📍</span>
-                <span id="obsTutorCity"></span>
-              </div>
-              <div id="obsSocialPill" class="obs-social-pill" hidden>
-                <span id="obsSocialIcon" class="obs-social-icon" aria-hidden="true"></span>
-                <span id="obsSocialHandle" class="obs-social-handle"></span>
+              <div class="obs-tutor-meta-row">
+                <div class="obs-tutor-row">
+                  <span aria-hidden="true">📍</span>
+                  <span id="obsTutorCity"></span>
+                </div>
+                <div id="obsSocialPill" class="obs-social-pill" hidden>
+                  <span id="obsSocialIcon" class="obs-social-icon" aria-hidden="true"></span>
+                  <span id="obsSocialHandle" class="obs-social-handle"></span>
+                </div>
               </div>
               <div id="obsMessageBox" class="obs-message-box"></div>
+              <div id="obsCuriositiesList" class="obs-curiosities" hidden></div>
             </div>
 
             <footer class="obs-queue-footer">
@@ -123,8 +126,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=4"></script>
-  <script src="../live-service.js?v=4"></script>
+  <script src="../live-config.js?v=5"></script>
+  <script src="../live-service.js?v=5"></script>
   <script>
     (function () {
       "use strict";
@@ -145,6 +148,7 @@
         socialIcon: document.getElementById("obsSocialIcon"),
         socialHandle: document.getElementById("obsSocialHandle"),
         messageBox: document.getElementById("obsMessageBox"),
+        curiositiesList: document.getElementById("obsCuriositiesList"),
         queueCounter: document.getElementById("obsQueueCounter"),
         timerBadge: document.getElementById("obsTimerBadge"),
         progressBar: document.getElementById("obsProgressBar")
@@ -259,10 +263,55 @@
           els.socialPill.hidden = true;
         }
 
+        const traits = [
+          { icon: "🛏️", label: "Onde dorme", val: pet.curiositySleep },
+          { icon: "🍖", label: "Maior paixão", val: pet.curiosityLove },
+          { icon: "🎭", label: "Jeitinho", val: pet.curiosityVibe }
+        ].filter(function (t) {
+          return t.val && t.val.trim() !== "";
+        });
+
+        if (traits.length > 0) {
+          els.curiositiesList.innerHTML = "";
+          traits.forEach(function (t) {
+            const row = document.createElement("div");
+            row.className = "obs-curiosity-row";
+
+            const ic = document.createElement("span");
+            ic.className = "obs-curiosity-icon";
+            ic.setAttribute("aria-hidden", "true");
+            ic.textContent = t.icon;
+
+            const copy = document.createElement("div");
+            copy.className = "obs-curiosity-copy";
+
+            const lb = document.createElement("span");
+            lb.className = "obs-curiosity-label";
+            lb.textContent = t.label;
+
+            const vl = document.createElement("span");
+            vl.className = "obs-curiosity-val";
+            vl.textContent = t.val.trim();
+
+            copy.appendChild(lb);
+            copy.appendChild(vl);
+            row.appendChild(ic);
+            row.appendChild(copy);
+            els.curiositiesList.appendChild(row);
+          });
+          els.curiositiesList.hidden = false;
+        } else {
+          els.curiositiesList.hidden = true;
+        }
+
         if (pet.message && pet.message.trim() !== "") {
           els.messageBox.textContent = "“" + pet.message.trim() + "”";
+          els.messageBox.hidden = false;
+        } else if (traits.length > 0) {
+          els.messageBox.hidden = true;
         } else {
           els.messageBox.textContent = "Participando ao vivo da transmissão do canal ShihTzu Brazil! 🐾";
+          els.messageBox.hidden = false;
         }
 
         els.priorityRibbon.hidden = !isFirstAiring;
