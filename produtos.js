@@ -2726,5 +2726,665 @@ const PRODUTOS = [
       material: "Tecido flutuante impermeável com alça de resgate e faixa refletiva",
       beneficio: "Garante flutuação e segurança em piscina, praia ou passeios de barco."
     }
+  },
+  {
+    id: "kit-banho-seco-spray-colonia-pet-clean",
+    nome: "Kit Banho a Seco Spray 500ml + Colônia 120ml Pet Clean",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820lr-mt58y9kv6ivb7d.webp"
+    ],
+    precoAntigo: 22.65,
+    precoAtual: 16.99,
+    nota: null,
+    vendas: "1mil+ vendas/mês",
+    linkShopee: "https://s.shopee.com.br/3B9gYOdwL2",
+    ofertas: [
+      { loja: "shopee", preco: 16.99, link: "https://s.shopee.com.br/3B9gYOdwL2" }
+    ],
+    detalhes: {
+      tamanho: "Banho a seco 500ml + colônia 120ml",
+      material: "Fórmula higienizante suave sem enxágue",
+      beneficio: "Limpa, neutraliza odores e perfuma cães e gatos entre os banhos."
+    }
+  },
+  {
+    id: "shampoo-condicionador-cia-do-pet-5l",
+    nome: "Shampoo e Condicionador 2 em 1 Cia do Pet Galão 5 Litros",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-81zup-mksigtspalfm58.webp"
+    ],
+    precoAntigo: 59.55,
+    precoAtual: 39.90,
+    nota: null,
+    vendas: "414 vendas",
+    linkShopee: "https://s.shopee.com.br/5VXbL3MFPu",
+    ofertas: [
+      { loja: "shopee", preco: 39.90, link: "https://s.shopee.com.br/5VXbL3MFPu" }
+    ],
+    detalhes: {
+      tamanho: "Galão econômico de 5 litros",
+      material: "Fórmula neutra hidratante para pelagem pet",
+      beneficio: "Alto rendimento para banhos frequentes deixando os pelos macios e brilhantes."
+    }
+  },
+  {
+    id: "pa-peneira-coletora-areia-inox-gatos",
+    nome: "Pá Peneira Coletora de Areia Higiênica em Aço Inox para Gatos",
+    pet: "gatos",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820mf-mrq7nm1hdfd146.webp"
+    ],
+    precoAntigo: 34.77,
+    precoAtual: 14.95,
+    nota: null,
+    vendas: "2mil+ vendas/mês",
+    linkShopee: "https://s.shopee.com.br/1Li2NL8WWI",
+    ofertas: [
+      { loja: "shopee", preco: 14.95, link: "https://s.shopee.com.br/1Li2NL8WWI" }
+    ],
+    detalhes: {
+      tamanho: "Pá ergonômica com malha peneiradora",
+      material: "Aço inox resistente e anticorrosivo com cabo anatômico",
+      beneficio: "Separa torrões rapidamente sem desperdiçar areia limpa e dura muito mais que pás plásticas."
+    }
+  },
+  {
+    id: "fralda-calca-fisiologica-lavavel-caes",
+    nome: "Fralda Calça Fisiológica Lavável Impermeável e Respirável para Cães",
+    pet: "caes",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/cn-11134207-7r98o-lo5fnms4d8sne9.webp"
+    ],
+    precoAntigo: 28.71,
+    precoAtual: 15.79,
+    nota: null,
+    vendas: "828 vendas/mês",
+    linkShopee: "https://s.shopee.com.br/40inYGFUw5",
+    ofertas: [
+      { loja: "shopee", preco: 15.79, link: "https://s.shopee.com.br/40inYGFUw5" }
+    ],
+    detalhes: {
+      tamanho: "Consulte medidas no anúncio",
+      material: "Tecido respirável com camada interna impermeável lavável",
+      beneficio: "Evita escapes dentro de casa com economia e conforto reutilizável."
+    }
+  },
+  {
+    id: "talco-antipulgas-carrapatos-pulfim-80g",
+    nome: "Talco Antipulgas e Carrapatos Pulfim 80g para Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820ln-mr262r1tnt3acb.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 23.50,
+    nota: null,
+    vendas: "615 vendas",
+    linkShopee: "https://s.shopee.com.br/BW4zFy9Nj",
+    ofertas: [
+      { loja: "shopee", preco: 23.50, link: "https://s.shopee.com.br/BW4zFy9Nj" }
+    ],
+    detalhes: {
+      tamanho: "Frasco talqueira com 80g",
+      material: "Pó antiparasitário de aplicação a seco",
+      beneficio: "Auxilia no combate a pulgas, carrapatos e piolhos com aplicação prática a seco."
+    }
+  },
+  {
+    id: "lixa-eletrica-unha-silenciosa-pet",
+    nome: "Lixa Elétrica de Unhas Silenciosa Indolor + 3 Lixas para Cães e Gatos",
+    pet: "geral",
+    categoria: "Higiene & Pelos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134201-820m4-mqxaz4x0xiitb9.webp"
+    ],
+    precoAntigo: 71.25,
+    precoAtual: 37.05,
+    nota: null,
+    vendas: "496 vendas",
+    linkShopee: "https://s.shopee.com.br/4B2Dkc0WPC",
+    ofertas: [
+      { loja: "shopee", preco: 37.05, link: "https://s.shopee.com.br/4B2Dkc0WPC" }
+    ],
+    detalhes: {
+      tamanho: "Aparelho portátil + 3 ponteiras de lixa",
+      material: "Corpo em ABS resistente e pedra abrasiva de baixa vibração",
+      beneficio: "Apara e arredonda as garras sem dor, lascas ou estresse sonoro para o pet."
+    }
+  },
+  {
+    id: "fonte-bebedouro-inox-sensor-newpet-3-2l",
+    nome: "Fonte Bebedouro Aço Inox 3,2L com Sensor Automático Newpet Bivolt",
+    pet: "gatos",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-81ztc-mjjokhhgnvnlfb.webp"
+    ],
+    precoAntigo: 555.33,
+    precoAtual: 199.92,
+    nota: null,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/1W1SZkIb0C",
+    ofertas: [
+      { loja: "shopee", preco: 199.92, link: "https://s.shopee.com.br/1W1SZkIb0C" }
+    ],
+    detalhes: {
+      tamanho: "Capacidade de 3,2 litros (bivolt)",
+      material: "Aço inox higiênico com filtragem e sensor de presença",
+      beneficio: "Estimula gatos a beberem mais água fresca e corrente, ajudando na saúde renal."
+    }
+  },
+  {
+    id: "kit-mamadeira-filhotes-pet-120ml",
+    nome: "Kit Mamadeira Pet 120ml com Bicos para Filhotes de Cães e Gatos",
+    pet: "geral",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7ra3c-m57jvx6c5dqi53.webp"
+    ],
+    precoAntigo: 47.92,
+    precoAtual: 46.00,
+    nota: null,
+    vendas: "3 vendas",
+    linkShopee: "https://s.shopee.com.br/A000hN3QKr",
+    ofertas: [
+      { loja: "shopee", preco: 46.00, link: "https://s.shopee.com.br/A000hN3QKr" }
+    ],
+    detalhes: {
+      tamanho: "Mamadeira graduada de 120ml com acessórios",
+      material: "Plástico atóxico e bicos de silicone macio",
+      beneficio: "Amamentação segura e controlada para filhotes recém-nascidos ou animais em recuperação."
+    }
+  },
+  {
+    id: "bolsa-porta-petiscos-adestramento-caes",
+    nome: "Bolsa Pochete Porta-Petiscos e Acessórios para Adestramento de Cães",
+    pet: "caes",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-825a5-mtl4ci3gfapu8f.webp"
+    ],
+    precoAntigo: 29.99,
+    precoAtual: 20.99,
+    nota: null,
+    vendas: "276 vendas",
+    linkShopee: "https://s.shopee.com.br/1CemzxZa0",
+    ofertas: [
+      { loja: "shopee", preco: 20.99, link: "https://s.shopee.com.br/1CemzxZa0" }
+    ],
+    detalhes: {
+      tamanho: "Bolsa compacta de cintura com fechamento rápido",
+      material: "Tecido impermeável lavável com clipe de fixação",
+      beneficio: "Mantém petiscos e saquinhos sempre à mão para recompensar o cão no treino e passeio."
+    }
+  },
+  {
+    id: "comedouro-elevado-inox-inclinado-15-graus",
+    nome: "Comedouro Elevado Ergonômico Inclinado 15° com Tigela Inox 450ml",
+    pet: "gatos",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820m7-muwvsc1rlz4348.webp"
+    ],
+    precoAntigo: 92.39,
+    precoAtual: 37.88,
+    nota: null,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/AKcr61jLMq",
+    ofertas: [
+      { loja: "shopee", preco: 37.88, link: "https://s.shopee.com.br/AKcr61jLMq" }
+    ],
+    detalhes: {
+      tamanho: "Tigela removível de 450ml com inclinação de 15°",
+      material: "Tigela em aço inox e suporte elevado antiderrapante",
+      beneficio: "Reduz a pressão cervical, evita fadiga dos bigodes e ajuda a prevenir refluxo."
+    }
+  },
+  {
+    id: "mordedor-natural-orelha-bovina-zoe-pet",
+    nome: "Mordedor Natural Orelha Bovina Desidratada Zoe Pet para Cães",
+    pet: "caes",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rd6x-lty3vnc0o1zna7.webp"
+    ],
+    precoAntigo: 17.84,
+    precoAtual: 12.49,
+    nota: null,
+    vendas: "3mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/4LLdx0O805",
+    ofertas: [
+      { loja: "shopee", preco: 12.49, link: "https://s.shopee.com.br/4LLdx0O805" }
+    ],
+    detalhes: {
+      tamanho: "Unidade natural desidratada",
+      material: "100% orelha bovina natural sem conservantes artificiais",
+      beneficio: "Alivia o estresse da mastigação de forma saudável e auxilia na limpeza dos dentes."
+    }
+  },
+  {
+    id: "kit-5-aplicadores-comprimido-seringa-pet",
+    nome: "Kit 5 Seringas Aplicadoras de Comprimidos e Remédios para Cães e Gatos",
+    pet: "geral",
+    categoria: "Alimentação",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-m2sl5r6a5k3p80.webp"
+    ],
+    precoAntigo: 37.07,
+    precoAtual: 32.99,
+    nota: null,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/1Cen30lEZ",
+    ofertas: [
+      { loja: "shopee", preco: 32.99, link: "https://s.shopee.com.br/1Cen30lEZ" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 5 aplicadores",
+      material: "Polímero atóxico com ponteira macia de silicone",
+      beneficio: "Facilita dar comprimidos e medicamentos líquidos com rapidez e sem risco de mordidas."
+    }
+  },
+  {
+    id: "borboleta-giratoria-automatica-interativa-gatos",
+    nome: "Brinquedo Interativo Borboleta Giratória Automática 360° para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820lf-mteb8c7rjd361c.webp"
+    ],
+    precoAntigo: 34.83,
+    precoAtual: 20.90,
+    nota: null,
+    vendas: "4mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/60Trw6z2d3",
+    ofertas: [
+      { loja: "shopee", preco: 20.90, link: "https://s.shopee.com.br/60Trw6z2d3" }
+    ],
+    detalhes: {
+      tamanho: "Base estável com haste flexível giratória 360°",
+      material: "Plástico ABS leve com arame flexível",
+      beneficio: "Simula o voo real de uma borboleta para despertar o instinto de caça e gastar energia."
+    }
+  },
+  {
+    id: "kit-mordedores-borracha-macica-resistente-caes",
+    nome: "Kit Mordedores de Borracha Maciça Super Resistente para Cães (Bola, Pneu e Osso)",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rd67-m79rvezecvdv3a.webp"
+    ],
+    precoAntigo: 41.89,
+    precoAtual: 23.88,
+    nota: null,
+    vendas: "6mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/6L6iKjAu1G",
+    ofertas: [
+      { loja: "shopee", preco: 23.88, link: "https://s.shopee.com.br/6L6iKjAu1G" }
+    ],
+    detalhes: {
+      tamanho: "Kit variado (anêmona, pneu, bola e osso)",
+      material: "Borracha maciça atóxica de alta durabilidade",
+      beneficio: "Suporta mordidas intensas, protege móveis e massageia a gengiva durante a brincadeira."
+    }
+  },
+  {
+    id: "pelucia-polvo-8-tentaculos-apito-caes",
+    nome: "Brinquedo Pelúcia Polvo 8 Tentáculos com Som e Apito para Cães",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rdyi-lxo1f81ym3dr4a.webp"
+    ],
+    precoAntigo: 47.17,
+    precoAtual: 25.00,
+    nota: null,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/LpVBhkbDe",
+    ofertas: [
+      { loja: "shopee", preco: 25.00, link: "https://s.shopee.com.br/LpVBhkbDe" }
+    ],
+    detalhes: {
+      tamanho: "Polvo de pelúcia com 8 tentáculos sensoriais",
+      material: "Pelúcia macia reforçada com apito e textura crocante",
+      beneficio: "Entretém cães curiosos com estímulo sonoro e tátil sem espalhar enchimento."
+    }
+  },
+  {
+    id: "kit-2-escovas-canto-parede-catnip-gatos",
+    nome: "Kit 2 Escovas Massageadoras de Canto e Parede com Catnip para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rd3w-luwox4t1a989c7.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 24.99,
+    nota: null,
+    vendas: "568 vendas",
+    linkShopee: "https://s.shopee.com.br/40inYU5NH8",
+    ofertas: [
+      { loja: "shopee", preco: 24.99, link: "https://s.shopee.com.br/40inYU5NH8" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 2 unidades para quinas de paredes e móveis",
+      material: "Cerdas flexíveis com compartimento lateral para catnip",
+      beneficio: "Permite que o gato se coce e remova pelos soltos sozinho com efeito relaxante."
+    }
+  },
+  {
+    id: "maquina-lancadora-bola-dispenser-petisco-caes",
+    nome: "Máquina Lançadora de Bolinhas Interativa com Dispenser de Petiscos para Cães",
+    pet: "caes",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rdy7-mcdc9t6rwh9tec.webp"
+    ],
+    precoAntigo: 431.44,
+    precoAtual: 194.15,
+    nota: null,
+    vendas: "36 vendas",
+    linkShopee: "https://s.shopee.com.br/2LaZZQTO2T",
+    ofertas: [
+      { loja: "shopee", preco: 194.15, link: "https://s.shopee.com.br/2LaZZQTO2T" }
+    ],
+    detalhes: {
+      tamanho: "Estação interativa com entrada superior para bolinha",
+      material: "ABS resistente com mecanismo automático de recompensa",
+      beneficio: "Estimula a inteligência do cão a devolver a bolinha em troca de petiscos."
+    }
+  },
+  {
+    id: "kit-molas-espirais-coloridas-interativas-gatos",
+    nome: "Kit Molas Espirais Coloridas Interativas de Caça para Gatos",
+    pet: "gatos",
+    categoria: "Brinquedos",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-8258p-muacttjiixhgfc.webp"
+    ],
+    precoAntigo: 37.84,
+    precoAtual: 25.35,
+    nota: null,
+    vendas: "3mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/1BOcBHtpJc",
+    ofertas: [
+      { loja: "shopee", preco: 25.35, link: "https://s.shopee.com.br/1BOcBHtpJc" }
+    ],
+    detalhes: {
+      tamanho: "Kit de molas leves em cores vibrantes",
+      material: "Plástico flexível atóxico e durável",
+      beneficio: "Salta de forma imprevisível no piso, mantendo gatos ativos e entretidos por horas."
+    }
+  },
+  {
+    id: "travesseiro-almofada-pet-personalizado-bordado",
+    nome: "Travesseiro Almofada Macia para Pet com Nome Bordado Personalizado",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-lv0namd0cecp76.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 28.90,
+    nota: null,
+    vendas: "636 vendas",
+    linkShopee: "https://s.shopee.com.br/A000hYuB09",
+    ofertas: [
+      { loja: "shopee", preco: 28.90, link: "https://s.shopee.com.br/A000hYuB09" }
+    ],
+    detalhes: {
+      tamanho: "Travesseiro anatômico de apoio para caminha",
+      material: "Tecido macio com enchimento fofo e bordado personalizado",
+      beneficio: "Oferece apoio confortável para o pescoço do pet com toque exclusivo do nome bordado."
+    }
+  },
+  {
+    id: "playground-parede-4-pecas-carpete-gatos",
+    nome: "Playground de Parede Reforçado 4 Peças com Carpete Antiderrapante para Gatos",
+    pet: "gatos",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-81z1k-mfibcai4tzbb02.webp"
+    ],
+    precoAntigo: 112.63,
+    precoAtual: 97.99,
+    nota: null,
+    vendas: "3mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/3g5x9velcM",
+    ofertas: [
+      { loja: "shopee", preco: 97.99, link: "https://s.shopee.com.br/3g5x9velcM" }
+    ],
+    detalhes: {
+      tamanho: "Kit 4 peças já montadas para instalação em parede",
+      material: "MDF reforçado revestido com carpete antiderrapante",
+      beneficio: "Enriquece o ambiente vertical dos gatos sem ocupar espaço no chão."
+    }
+  },
+  {
+    id: "pufe-rampa-pet-2em1-sofa-cama",
+    nome: "Pufe Rampa Pet 2 em 1 Antiderrapante para Subir no Sofá e Cama",
+    pet: "caes",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820ln-mt5uaz9rx3pi65.webp"
+    ],
+    precoAntigo: 299.78,
+    precoAtual: 218.84,
+    nota: null,
+    vendas: "1mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/3g5x9w0hF2",
+    ofertas: [
+      { loja: "shopee", preco: 218.84, link: "https://s.shopee.com.br/3g5x9w0hF2" }
+    ],
+    detalhes: {
+      tamanho: "Pufe conversível 2 em 1 em rampa de acesso",
+      material: "Estrutura firme estofada com revestimento antiderrapante",
+      beneficio: "Protege a coluna e articulações de cães pequenos ou idosos ao subir em sofás e camas."
+    }
+  },
+  {
+    id: "kit-2-roupas-pos-cirurgica-castracao-pet",
+    nome: "Kit 2 Roupas Pós-Cirúrgicas Castração Unissex Anti-Lambedura Pet",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820ma-mnkfeac22qdcfe.webp"
+    ],
+    precoAntigo: 40.89,
+    precoAtual: 38.85,
+    nota: null,
+    vendas: "551 vendas",
+    linkShopee: "https://s.shopee.com.br/1qeIybxFgt",
+    ofertas: [
+      { loja: "shopee", preco: 38.85, link: "https://s.shopee.com.br/1qeIybxFgt" }
+    ],
+    detalhes: {
+      tamanho: "Kit com 2 unidades (consulte tabela de numeração)",
+      material: "Malha respirável elástica e confortável",
+      beneficio: "Protege os pontos da cirurgia sem o incômodo do cone rígido tradicional."
+    }
+  },
+  {
+    id: "saco-dormir-toca-sherpa-50x45-gatos",
+    nome: "Caminha Saco de Dormir Toca Sherpa Quentinha 50x45cm para Gatos",
+    pet: "gatos",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820m2-mqndt6ytpszm5d.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 32.90,
+    nota: null,
+    vendas: "4mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/9fNAJ0lVlb",
+    ofertas: [
+      { loja: "shopee", preco: 32.90, link: "https://s.shopee.com.br/9fNAJ0lVlb" }
+    ],
+    detalhes: {
+      tamanho: "50 x 45 cm",
+      material: "Forro interno tipo lã de carneiro sherpa ultramacia",
+      beneficio: "Cria uma toca aconchegante e aquecida para gatos e pets pequenos dormirem protegidos."
+    }
+  },
+  {
+    id: "cama-futon-colchonete-impermeavel-pet",
+    nome: "Cama Almofada Futon Super Luxo Impermeável para Cães e Gatos",
+    pet: "geral",
+    categoria: "Conforto",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-m99km3b6g6k905.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 136.50,
+    nota: null,
+    vendas: "836 vendas",
+    linkShopee: "https://s.shopee.com.br/4Vf49WINbb",
+    ofertas: [
+      { loja: "shopee", preco: 136.50, link: "https://s.shopee.com.br/4Vf49WINbb" }
+    ],
+    detalhes: {
+      tamanho: "Consulte tamanhos disponíveis no anúncio",
+      material: "Tecido impermeável reforçado com enchimento alto macio",
+      beneficio: "Une alto conforto ortopédico com proteção contra líquidos e limpeza descomplicada."
+    }
+  },
+  {
+    id: "focinheira-ajustavel-respiravel-reforcada-caes",
+    nome: "Focinheira Ajustável Respirável Reforçada com Fivelas de Metal para Cães",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-7r98o-lzt3a5oiby9137.webp"
+    ],
+    precoAntigo: 29.71,
+    precoAtual: 20.50,
+    nota: null,
+    vendas: "909 vendas",
+    linkShopee: "https://s.shopee.com.br/1CenP9P6b",
+    ofertas: [
+      { loja: "shopee", preco: 20.50, link: "https://s.shopee.com.br/1CenP9P6b" }
+    ],
+    detalhes: {
+      tamanho: "Ajustável para cães de médio e grande porte",
+      material: "Corino reforçado ventilado com fivelas metálicas",
+      beneficio: "Garante passeios e consultas veterinárias seguras permitindo respiração confortável."
+    }
+  },
+  {
+    id: "carrinho-passeio-dobravel-pet-ate-30kg",
+    nome: "Carrinho de Passeio Dobrável para Cães e Gatos Suporta Até 30kg",
+    pet: "geral",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rd6k-lvbika8kc6oyb7.webp"
+    ],
+    precoAntigo: 1099.00,
+    precoAtual: 879.20,
+    nota: null,
+    vendas: "6 vendas/mês",
+    linkShopee: "https://s.shopee.com.br/9pgaVT3AgE",
+    ofertas: [
+      { loja: "shopee", preco: 879.20, link: "https://s.shopee.com.br/9pgaVT3AgE" }
+    ],
+    detalhes: {
+      tamanho: "Suporta pets de até 30 kg",
+      material: "Estrutura metálica dobrável com cabine ventilada em tela",
+      beneficio: "Passeios tranquilos e sem esforço para múltiplos pets, animais idosos ou em recuperação."
+    }
+  },
+  {
+    id: "oculos-sol-protecao-passeio-pet-caes",
+    nome: "Óculos de Sol Estiloso para Passeio e Fotos de Cães e Gatos",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/cn-11134207-820l4-mh65n9o04nii82.webp"
+    ],
+    precoAntigo: 9.20,
+    precoAtual: 5.89,
+    nota: null,
+    vendas: "4mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/3qPNMTxzS4",
+    ofertas: [
+      { loja: "shopee", preco: 5.89, link: "https://s.shopee.com.br/3qPNMTxzS4" }
+    ],
+    detalhes: {
+      tamanho: "Modelo leve para pets de pequeno porte",
+      material: "Armação leve e lentes escuras estilosas",
+      beneficio: "Visual divertido e charmoso para fotos, eventos e passeios ao ar livre."
+    }
+  },
+  {
+    id: "colar-elizabetano-macio-ajustavel-pet",
+    nome: "Colar Elizabetano Macio Almofadado Ajustável para Cães e Gatos",
+    pet: "geral",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-820mb-mta7g9upyfi9b4.webp"
+    ],
+    precoAntigo: 59.65,
+    precoAtual: 34.00,
+    nota: null,
+    vendas: "8mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/AAJQu7rtIQ",
+    ofertas: [
+      { loja: "shopee", preco: 34.00, link: "https://s.shopee.com.br/AAJQu7rtIQ" }
+    ],
+    detalhes: {
+      tamanho: "Cordão ajustável ao pescoço do pet",
+      material: "Almofada macia acolchoada tipo rosquinha",
+      beneficio: "Impede lambeduras em feridas permitindo que o pet durma, coma e beba água com conforto."
+    }
+  },
+  {
+    id: "clicker-apito-ultrassonico-2em1-adestramento-caes",
+    nome: "Clicker e Apito Ultrassônico 2 em 1 com Pulseira para Adestramento de Cães",
+    pet: "caes",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/br-11134207-81zu7-mkvba2tbp4w23a.webp"
+    ],
+    precoAntigo: 24.04,
+    precoAtual: 23.08,
+    nota: null,
+    vendas: "2mil+ vendas",
+    linkShopee: "https://s.shopee.com.br/3B9gZIHf90",
+    ofertas: [
+      { loja: "shopee", preco: 23.08, link: "https://s.shopee.com.br/3B9gZIHf90" }
+    ],
+    detalhes: {
+      tamanho: "Portátil com alça elástica de pulso",
+      material: "ABS ergonômico com lâmina sonora e apito integrado",
+      beneficio: "Reforço positivo preciso para ensinar comandos a filhotes e cães adultos rapidamente."
+    }
+  },
+  {
+    id: "sino-campainha-adestramento-treinamento-pet",
+    nome: "Sino Campainha Interativa de Adestramento e Petiscos para Cães e Gatos",
+    pet: "geral",
+    categoria: "Acessórios",
+    imagens: [
+      "https://down-bs-br.img.susercontent.com/sg-11134201-7rdyl-mc7c5irgbm6me9.webp"
+    ],
+    precoAntigo: null,
+    precoAtual: 26.90,
+    nota: null,
+    vendas: "30 vendas",
+    linkShopee: "https://s.shopee.com.br/gSLallhTh",
+    ofertas: [
+      { loja: "shopee", preco: 26.90, link: "https://s.shopee.com.br/gSLallhTh" }
+    ],
+    detalhes: {
+      tamanho: "Campainha de mesa/piso com botão largo para patinha",
+      material: "Cúpula metálica sonora com base antiderrapante",
+      beneficio: "Ensina o pet a tocar o sino para pedir petiscos, passeio ou avisar hora do xixi."
+    }
   }
 ];
