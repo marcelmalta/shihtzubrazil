@@ -35,6 +35,7 @@
   const STORAGE_KEYS = {
     cooldown: "shihtzuz_live_last_submit_v1",
     demoPets: "shihtzuz_live_demo_pets_v1",
+    demoAlerts: "shihtzuz_live_demo_alerts_v1",
     demoSettings: "shihtzuz_live_demo_settings_v1",
     demoAuth: "shihtzuz_live_demo_auth_v1"
   };
@@ -62,6 +63,7 @@
   const demoBus = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
   const demoListeners = {
     pets: new Set(),
+    alerts: new Set(),
     settings: new Set(),
     auth: new Set()
   };
@@ -85,6 +87,8 @@
           intervalSeconds: clampInterval(parsed.intervalSeconds),
           acceptingSubmissions: parsed.acceptingSubmissions !== false,
           youtubeLiveUrl: sanitizeYoutubeUrl(parsed.youtubeLiveUrl),
+          youtubeOAuthClientId: String(parsed.youtubeOAuthClientId || CFG.youtubeOAuthClientId || "").trim(),
+          ttsEnabled: parsed.ttsEnabled !== false,
           updatedAtMs: Number(parsed.updatedAtMs) || Date.now()
         };
       }
@@ -95,6 +99,8 @@
       intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
       acceptingSubmissions: true,
       youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
+      youtubeOAuthClientId: String(CFG.youtubeOAuthClientId || "").trim(),
+      ttsEnabled: true,
       updatedAtMs: Date.now()
     };
   }
@@ -105,6 +111,8 @@
       intervalSeconds: next.intervalSeconds !== undefined ? clampInterval(next.intervalSeconds) : current.intervalSeconds,
       acceptingSubmissions: next.acceptingSubmissions !== undefined ? Boolean(next.acceptingSubmissions) : current.acceptingSubmissions,
       youtubeLiveUrl: next.youtubeLiveUrl !== undefined ? sanitizeYoutubeUrl(next.youtubeLiveUrl) : current.youtubeLiveUrl,
+      youtubeOAuthClientId: next.youtubeOAuthClientId !== undefined ? String(next.youtubeOAuthClientId || "").trim() : current.youtubeOAuthClientId,
+      ttsEnabled: next.ttsEnabled !== undefined ? Boolean(next.ttsEnabled) : current.ttsEnabled,
       updatedAtMs: Date.now()
     };
     localStorage.setItem(STORAGE_KEYS.demoSettings, JSON.stringify(merged));
@@ -153,6 +161,17 @@
         fn(pets);
       });
     }
+    if (kind === "alerts") {
+      try {
+        const rawA = localStorage.getItem(STORAGE_KEYS.demoAlerts);
+        if (rawA) {
+          const alertObj = JSON.parse(rawA);
+          demoListeners.alerts.forEach(function (fn) {
+            fn(alertObj);
+          });
+        }
+      } catch (e) {}
+    }
     if (kind === "auth" || kind === "all") {
       const authed = isDemoAdminLogged();
       demoListeners.auth.forEach(function (fn) {
@@ -164,7 +183,7 @@
   if (demoBus) {
     demoBus.addEventListener("message", function (ev) {
       const t = ev && ev.data && ev.data.type;
-      if (t === "pets" || t === "settings") {
+      if (t === "pets" || t === "settings" || t === "alerts") {
         notifyDemo(t);
       }
     });
@@ -173,6 +192,7 @@
   window.addEventListener("storage", function (ev) {
     if (ev.key === STORAGE_KEYS.demoPets) notifyDemo("pets");
     if (ev.key === STORAGE_KEYS.demoSettings) notifyDemo("settings");
+    if (ev.key === STORAGE_KEYS.demoAlerts) notifyDemo("alerts");
   });
 
   /* ==========================================================================
@@ -343,6 +363,8 @@
                   intervalSeconds: clampInterval(d.intervalSeconds),
                   acceptingSubmissions: d.acceptingSubmissions !== false,
                   youtubeLiveUrl: sanitizeYoutubeUrl(d.youtubeLiveUrl),
+                  youtubeOAuthClientId: String(d.youtubeOAuthClientId || CFG.youtubeOAuthClientId || "").trim(),
+                  ttsEnabled: d.ttsEnabled !== false,
                   updatedAtMs: Number(d.updatedAtMs) || Date.now()
                 },
                 { mode: "firebase" }
@@ -353,6 +375,8 @@
                   intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
                   acceptingSubmissions: true,
                   youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
+                  youtubeOAuthClientId: String(CFG.youtubeOAuthClientId || "").trim(),
+                  ttsEnabled: true,
                   updatedAtMs: Date.now()
                 },
                 { mode: "firebase" }
@@ -365,6 +389,8 @@
                 intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
                 acceptingSubmissions: true,
                 youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
+                youtubeOAuthClientId: String(CFG.youtubeOAuthClientId || "").trim(),
+                ttsEnabled: true,
                 updatedAtMs: Date.now()
               },
               { mode: "firebase" }
@@ -397,6 +423,12 @@
     }
     if (partial.youtubeLiveUrl !== undefined) {
       payload.youtubeLiveUrl = sanitizeYoutubeUrl(partial.youtubeLiveUrl);
+    }
+    if (partial.youtubeOAuthClientId !== undefined) {
+      payload.youtubeOAuthClientId = String(partial.youtubeOAuthClientId || "").trim();
+    }
+    if (partial.ttsEnabled !== undefined) {
+      payload.ttsEnabled = Boolean(partial.ttsEnabled);
     }
     await fb.fs.setDoc(ref, payload, { merge: true });
     return payload;
@@ -1311,6 +1343,130 @@
     );
   }
 
+  /* ==========================================================================
+     ALERTAS EM TEMPO REAL NO OBS (NOVOS INSCRITOS, SUPER CHAT, MEMBROS E PIX)
+     ========================================================================== */
+  async function triggerLiveAlert(input) {
+    const allowedTypes = ["subscriber", "superchat", "pix", "member"];
+    const type = allowedTypes.indexOf(input.type) >= 0 ? input.type : "superchat";
+    const authorName = sanitizeText(input.authorName || "Inscrito do Canal", 45);
+    const amountText = sanitizeText(input.amountText || "", 25);
+    const message = sanitizeText(input.message || "", 200);
+    const avatarUrl = sanitizeText(input.avatarUrl || "", 350);
+    const readTts = input.readTts !== false;
+    const externalId = sanitizeText(input.externalId || "", 90);
+    const now = Date.now();
+
+    const alertPayload = {
+      type: type,
+      authorName: authorName,
+      amountText: amountText,
+      message: message,
+      avatarUrl: avatarUrl,
+      readTts: readTts,
+      externalId: externalId,
+      createdAtMs: now
+    };
+
+    if (!isFirebaseConfigured()) {
+      const demoItem = Object.assign({ id: "alert-" + now + "-" + Math.random().toString(36).slice(2, 6) }, alertPayload);
+      localStorage.setItem(STORAGE_KEYS.demoAlerts, JSON.stringify(demoItem));
+      notifyDemo("alerts");
+      if (demoBus) demoBus.postMessage({ type: "alerts" });
+      return demoItem;
+    }
+
+    const fb = await loadFirebase();
+    const colRef = fb.fs.collection(fb.db, "live_alerts");
+    const docRef = await fb.fs.addDoc(colRef, Object.assign({}, alertPayload, {
+      createdAt: fb.fs.serverTimestamp()
+    }));
+    return Object.assign({ id: docRef.id }, alertPayload);
+  }
+
+  function subscribeLiveAlerts(onNewAlert) {
+    const seenIds = new Set();
+
+    if (!isFirebaseConfigured()) {
+      try {
+        const existingRaw = localStorage.getItem(STORAGE_KEYS.demoAlerts);
+        if (existingRaw) {
+          const existingObj = JSON.parse(existingRaw);
+          if (existingObj && existingObj.id) seenIds.add(existingObj.id);
+        }
+      } catch (e) {}
+      const fn = function (alertObj) {
+        if (!alertObj || !alertObj.id || seenIds.has(alertObj.id)) return;
+        seenIds.add(alertObj.id);
+        onNewAlert(alertObj);
+      };
+      demoListeners.alerts.add(fn);
+      return function () {
+        demoListeners.alerts.delete(fn);
+      };
+    }
+
+    let unsub = null;
+    let cancelled = false;
+    let initialSnapDone = false;
+
+    loadFirebase()
+      .then(function (fb) {
+        if (cancelled) return;
+        const q = fb.fs.query(
+          fb.fs.collection(fb.db, "live_alerts"),
+          fb.fs.orderBy("createdAtMs", "desc"),
+          fb.fs.limit(20)
+        );
+        unsub = fb.fs.onSnapshot(
+          q,
+          function (snap) {
+            if (!initialSnapDone) {
+              snap.docs.forEach(function (docSnap) {
+                seenIds.add(docSnap.id);
+              });
+              initialSnapDone = true;
+              return;
+            }
+            const added = [];
+            snap.docChanges().forEach(function (change) {
+              if (change.type === "added") {
+                const d = change.doc.data() || {};
+                const id = change.doc.id;
+                if (!seenIds.has(id)) {
+                  seenIds.add(id);
+                  added.push({
+                    id: id,
+                    type: String(d.type || "superchat"),
+                    authorName: String(d.authorName || "Inscrito"),
+                    amountText: String(d.amountText || ""),
+                    message: String(d.message || ""),
+                    avatarUrl: String(d.avatarUrl || ""),
+                    readTts: d.readTts !== false,
+                    createdAtMs: Number(d.createdAtMs) || Date.now()
+                  });
+                }
+              }
+            });
+            added
+              .sort(function (a, b) {
+                return a.createdAtMs - b.createdAtMs;
+              })
+              .forEach(onNewAlert);
+          },
+          function (err) {
+            console.error("Erro ao escutar alertas da Live:", err);
+          }
+        );
+      })
+      .catch(function () {});
+
+    return function () {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
   function formatTimeHHMM(ms) {
     if (!ms) return "--:--";
     try {
@@ -1344,6 +1500,8 @@
     onAdminAuthChanged: onAdminAuthChanged,
     signInAdmin: signInAdmin,
     signOutAdmin: signOutAdmin,
+    triggerLiveAlert: triggerLiveAlert,
+    subscribeLiveAlerts: subscribeLiveAlerts,
     renderQrSvg: renderQrSvg,
     formatTimeHHMM: formatTimeHHMM
   };

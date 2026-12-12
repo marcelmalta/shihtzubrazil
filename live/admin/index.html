@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=6">
+  <link rel="stylesheet" href="../live.css?v=7">
 </head>
 <body>
 
@@ -152,6 +152,75 @@
       </a>
     </section>
 
+    <!-- Bot Próprio de Alertas & Voz no OBS (Inscritos, Super Chat e Pix 0% Taxa) -->
+    <section class="admin-bot-card" aria-label="Bot de Alertas e Voz no OBS">
+      <div class="admin-bot-header">
+        <div class="admin-bot-title-wrap">
+          <h2 class="admin-bot-title">🤖 Alertas &amp; Voz no OBS (Inscritos, Super Chat e Pix 0% Taxa)</h2>
+          <span id="ytBotStatusBadge" class="bot-status-badge">⚪ Bot YouTube: Desconectado</span>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" id="toggleTtsBtn" class="ctrl-btn ctrl-btn--live-on" title="Ativar/desativar leitura por voz em português no OBS">
+            🗣️ Voz no OBS: ON
+          </button>
+          <button type="button" id="testSubAlertBtn" class="ctrl-btn">
+            🧪 Testar Inscrito
+          </button>
+          <button type="button" id="testSuperChatAlertBtn" class="ctrl-btn">
+            🧪 Testar Super Chat (Voz)
+          </button>
+        </div>
+      </div>
+
+      <!-- Disparador Instantâneo (Pix Direto 0% Taxa / Destaque VIP / Alerta Manual) -->
+      <form id="manualAlertForm" class="manual-alert-row">
+        <select id="manualAlertType" class="admin-yt-input" aria-label="Tipo de alerta">
+          <option value="pix">💎 Pix 0% Taxa (c/ Voz)</option>
+          <option value="superchat">💰 Super Chat (c/ Voz)</option>
+          <option value="subscriber">🎉 Novo Inscrito</option>
+          <option value="member">⭐ Novo Membro (c/ Voz)</option>
+        </select>
+        <input type="text" id="manualAlertName" class="admin-yt-input" maxlength="40" placeholder="Nome (ex: Marcos Silva)" required>
+        <input type="text" id="manualAlertAmount" class="admin-yt-input" maxlength="20" placeholder="Valor (ex: R$ 15)">
+        <input type="text" id="manualAlertMsg" class="admin-yt-input" maxlength="160" placeholder="Mensagem lida na voz (ex: Abraço pro Paçoca!)">
+        <button type="submit" class="ctrl-btn" style="background:var(--brand-dark);color:var(--brand-gold-bright);border-color:var(--brand-gold);justify-content:center;">
+          📣 Disparar no OBS
+        </button>
+      </form>
+
+      <!-- Conexão Automática Oficial com YouTube Data API v3 (Sem taxas de terceiros) -->
+      <details class="bot-oauth-details">
+        <summary>🔌 Conectar leitura automática da API do YouTube (Super Chat + Novos Inscritos)</summary>
+        <div class="bot-oauth-body">
+          <p style="margin:0;color:var(--ink-muted);line-height:1.4;">
+            Para ler automaticamente o chat ao vivo e novos inscritos públicos direto da API oficial do Google (custo R$ 0,00, zero taxas): no <strong>Google Cloud Console</strong> do projeto <code>shihtzuz</code>, ative a <strong>YouTube Data API v3</strong>, crie um <strong>ID do cliente OAuth 2.0 (Aplicativo da Web)</strong> com origem autorizada <code>https://shihtzuz.com.br</code> e cole abaixo:
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input
+              type="text"
+              id="ytOAuthClientIdInput"
+              class="admin-yt-input"
+              placeholder="Cole aqui o Client ID OAuth (ex: 635325935588-xxxx.apps.googleusercontent.com)"
+            >
+            <input
+              type="text"
+              id="ytVideoIdOverrideInput"
+              class="admin-yt-input"
+              style="flex:0 1 230px;"
+              placeholder="Link/ID da Live (opcional)"
+            >
+            <button type="button" id="connectYtBotBtn" class="ctrl-btn ctrl-btn--live-on">
+              🔌 Conectar Canal YouTube
+            </button>
+            <button type="button" id="disconnectYtBotBtn" class="ctrl-btn ctrl-btn--danger" hidden>
+              ⏹️ Parar Bot
+            </button>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <!-- Abas: Pendentes | Aprovados (No Ar) | Recusados -->
     <nav class="admin-tabs" role="tablist" aria-label="Abas de moderação">
       <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="pending">
@@ -217,8 +286,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=6"></script>
-  <script src="../live-service.js?v=6"></script>
+  <script src="../live-config.js?v=7"></script>
+  <script src="../live-service.js?v=7"></script>
   <script>
     (function () {
       "use strict";
@@ -249,6 +318,20 @@
         youtubeLiveUrlInput: document.getElementById("youtubeLiveUrlInput"),
         saveYoutubeUrlBtn: document.getElementById("saveYoutubeUrlBtn"),
         openYoutubeLiveBtn: document.getElementById("openYoutubeLiveBtn"),
+
+        ytBotStatusBadge: document.getElementById("ytBotStatusBadge"),
+        toggleTtsBtn: document.getElementById("toggleTtsBtn"),
+        testSubAlertBtn: document.getElementById("testSubAlertBtn"),
+        testSuperChatAlertBtn: document.getElementById("testSuperChatAlertBtn"),
+        manualAlertForm: document.getElementById("manualAlertForm"),
+        manualAlertType: document.getElementById("manualAlertType"),
+        manualAlertName: document.getElementById("manualAlertName"),
+        manualAlertAmount: document.getElementById("manualAlertAmount"),
+        manualAlertMsg: document.getElementById("manualAlertMsg"),
+        ytOAuthClientIdInput: document.getElementById("ytOAuthClientIdInput"),
+        ytVideoIdOverrideInput: document.getElementById("ytVideoIdOverrideInput"),
+        connectYtBotBtn: document.getElementById("connectYtBotBtn"),
+        disconnectYtBotBtn: document.getElementById("disconnectYtBotBtn"),
 
         countPendingBadge: document.getElementById("countPendingBadge"),
         countApprovedBadge: document.getElementById("countApprovedBadge"),
@@ -347,6 +430,15 @@
           els.youtubeLiveUrlInput.value = ytUrl;
         }
         els.openYoutubeLiveBtn.href = ytUrl;
+
+        const cid = state.settings.youtubeOAuthClientId || Live.config.youtubeOAuthClientId || "";
+        if (cid && document.activeElement !== els.ytOAuthClientIdInput) {
+          els.ytOAuthClientIdInput.value = cid;
+        }
+
+        const ttsOn = state.settings.ttsEnabled !== false;
+        els.toggleTtsBtn.className = ttsOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
+        els.toggleTtsBtn.textContent = ttsOn ? "🗣️ Voz no OBS: ON" : "🔇 Voz no OBS: OFF";
       }
 
       function renderCards() {
@@ -733,6 +825,310 @@
         } catch (err) {
           showToast("⚠️ Erro ao salvar link do YouTube: " + (err.message || ""));
         }
+      });
+
+      /* ======================================================================
+         BOT DE ALERTAS & VOZ NO OBS (TESTES, PIX 0% TAXA E YOUTUBE DATA API v3)
+         ====================================================================== */
+      els.toggleTtsBtn.addEventListener("click", async function () {
+        const nextTts = state.settings.ttsEnabled === false;
+        try {
+          await Live.updateSettings({ ttsEnabled: nextTts });
+          showToast(nextTts ? "🗣️ Leitura por voz ativada no OBS!" : "🔇 Leitura por voz silenciada no OBS.");
+        } catch (err) {
+          showToast("⚠️ Erro ao alternar voz.");
+        }
+      });
+
+      els.testSubAlertBtn.addEventListener("click", async function () {
+        try {
+          await Live.triggerLiveAlert({
+            type: "subscriber",
+            authorName: "Lucas Andrade",
+            amountText: "",
+            message: "",
+            readTts: false
+          });
+          showToast("🎉 Alerta de teste (Novo Inscrito) enviado para a tela do OBS!");
+        } catch (err) {
+          showToast("⚠️ Erro ao disparar teste: " + (err.message || ""));
+        }
+      });
+
+      els.testSuperChatAlertBtn.addEventListener("click", async function () {
+        try {
+          await Live.triggerLiveAlert({
+            type: "superchat",
+            authorName: "Mariana Costa",
+            amountText: "R$ 20,00",
+            message: "Parabéns pela live! Manda um carinho no Paçoca e na Mel!",
+            readTts: state.settings.ttsEnabled !== false
+          });
+          showToast("💰 Alerta de teste (Super Chat com voz) enviado para o OBS!");
+        } catch (err) {
+          showToast("⚠️ Erro ao disparar teste: " + (err.message || ""));
+        }
+      });
+
+      els.manualAlertForm.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        const type = els.manualAlertType.value;
+        const name = els.manualAlertName.value.trim();
+        if (!name) return;
+        const amount = els.manualAlertAmount.value.trim();
+        const msg = els.manualAlertMsg.value.trim();
+
+        try {
+          await Live.triggerLiveAlert({
+            type: type,
+            authorName: name,
+            amountText: amount,
+            message: msg,
+            readTts: type !== "subscriber" && state.settings.ttsEnabled !== false
+          });
+          els.manualAlertName.value = "";
+          els.manualAlertAmount.value = "";
+          els.manualAlertMsg.value = "";
+          showToast("📣 Alerta enviado ao vivo para o OBS!");
+        } catch (err) {
+          showToast("⚠️ Erro ao enviar alerta: " + (err.message || ""));
+        }
+      });
+
+      // Integração OAuth 2.0 direta no navegador com YouTube Data API v3
+      const ytBot = {
+        running: false,
+        accessToken: "",
+        liveChatId: "",
+        nextPageToken: "",
+        chatBaselineDone: false,
+        subBaselineDone: false,
+        seenChatIds: new Set(),
+        seenSubChannelIds: new Set(),
+        chatTimer: null,
+        subTimer: null
+      };
+
+      function loadGoogleGsiScript() {
+        return new Promise(function (resolve, reject) {
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            resolve();
+            return;
+          }
+          const s = document.createElement("script");
+          s.src = "https://accounts.google.com/gsi/client";
+          s.async = true;
+          s.onload = function () { resolve(); };
+          s.onerror = function () { reject(new Error("Não foi possível carregar Google Identity Services.")); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function extractYoutubeVideoId(raw) {
+        const str = String(raw || "").trim();
+        if (!str) return "";
+        if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+        const m = str.match(/(?:v=|\/live\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : "";
+      }
+
+      async function ytApiFetch(url) {
+        const res = await fetch(url, {
+          headers: { Authorization: "Bearer " + ytBot.accessToken }
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(function () { return {}; });
+          const msg = (errBody && errBody.error && errBody.error.message) || ("HTTP " + res.status);
+          throw new Error(msg);
+        }
+        return res.json();
+      }
+
+      function stopYoutubeBot(reasonText) {
+        ytBot.running = false;
+        clearTimeout(ytBot.chatTimer);
+        clearTimeout(ytBot.subTimer);
+        els.ytBotStatusBadge.className = "bot-status-badge";
+        els.ytBotStatusBadge.textContent = reasonText || "⚪ Bot YouTube: Desconectado";
+        els.connectYtBotBtn.hidden = false;
+        els.disconnectYtBotBtn.hidden = true;
+      }
+
+      async function pollYoutubeLiveChat() {
+        if (!ytBot.running || !ytBot.liveChatId) return;
+        let nextDelay = 7000;
+        try {
+          let url =
+            "https://www.googleapis.com/youtube/v3/liveChat/messages?part=snippet,authorDetails&maxResults=200&liveChatId=" +
+            encodeURIComponent(ytBot.liveChatId);
+          if (ytBot.nextPageToken) {
+            url += "&pageToken=" + encodeURIComponent(ytBot.nextPageToken);
+          }
+          const data = await ytApiFetch(url);
+          ytBot.nextPageToken = data.nextPageToken || "";
+          nextDelay = Math.max(7000, Number(data.pollingIntervalMillis) || 7000);
+
+          const items = Array.isArray(data.items) ? data.items : [];
+          if (!ytBot.chatBaselineDone) {
+            items.forEach(function (it) { ytBot.seenChatIds.add(it.id); });
+            ytBot.chatBaselineDone = true;
+          } else {
+            for (let i = 0; i < items.length; i++) {
+              const it = items[i];
+              if (!it || !it.id || ytBot.seenChatIds.has(it.id)) continue;
+              ytBot.seenChatIds.add(it.id);
+
+              const sn = it.snippet || {};
+              const au = it.authorDetails || {};
+              const t = sn.type;
+
+              if (t === "superChatEvent" && sn.superChatDetails) {
+                await Live.triggerLiveAlert({
+                  type: "superchat",
+                  authorName: au.displayName || "Apoiador",
+                  amountText: sn.superChatDetails.amountDisplayString || "",
+                  message: sn.superChatDetails.userComment || "",
+                  avatarUrl: au.profileImageUrl || "",
+                  readTts: state.settings.ttsEnabled !== false,
+                  externalId: it.id
+                });
+              } else if (t === "superStickerEvent" && sn.superStickerDetails) {
+                await Live.triggerLiveAlert({
+                  type: "superchat",
+                  authorName: au.displayName || "Apoiador",
+                  amountText: sn.superStickerDetails.amountDisplayString || "Super Sticker",
+                  message: "Enviou um Super Sticker na live!",
+                  avatarUrl: au.profileImageUrl || "",
+                  readTts: state.settings.ttsEnabled !== false,
+                  externalId: it.id
+                });
+              } else if (t === "newSponsorEvent" || t === "memberMilestoneChatEvent") {
+                await Live.triggerLiveAlert({
+                  type: "member",
+                  authorName: au.displayName || "Novo Membro",
+                  amountText: "Membro do Canal",
+                  message: sn.displayMessage || "Tornou-se membro do canal!",
+                  avatarUrl: au.profileImageUrl || "",
+                  readTts: state.settings.ttsEnabled !== false,
+                  externalId: it.id
+                });
+              }
+            }
+          }
+        } catch (err) {
+          console.error("Erro no polling do Live Chat:", err);
+        }
+
+        if (ytBot.running) {
+          ytBot.chatTimer = setTimeout(pollYoutubeLiveChat, nextDelay);
+        }
+      }
+
+      async function pollYoutubeSubscribers() {
+        if (!ytBot.running) return;
+        try {
+          const data = await ytApiFetch(
+            "https://www.googleapis.com/youtube/v3/subscriptions?part=subscriberSnippet&myRecentSubscribers=true&maxResults=10"
+          );
+          const items = Array.isArray(data.items) ? data.items : [];
+          if (!ytBot.subBaselineDone) {
+            items.forEach(function (it) {
+              const cid = it && it.subscriberSnippet && it.subscriberSnippet.channelId;
+              if (cid) ytBot.seenSubChannelIds.add(cid);
+            });
+            ytBot.subBaselineDone = true;
+          } else {
+            for (let i = items.length - 1; i >= 0; i--) {
+              const ss = items[i] && items[i].subscriberSnippet;
+              if (!ss || !ss.channelId || ytBot.seenSubChannelIds.has(ss.channelId)) continue;
+              ytBot.seenSubChannelIds.add(ss.channelId);
+              await Live.triggerLiveAlert({
+                type: "subscriber",
+                authorName: ss.title || "Novo Inscrito",
+                amountText: "",
+                message: "",
+                avatarUrl: (ss.thumbnails && ss.thumbnails.default && ss.thumbnails.default.url) || "",
+                readTts: false,
+                externalId: ss.channelId
+              });
+            }
+          }
+        } catch (err) {
+          console.error("Erro no polling de inscritos:", err);
+        }
+
+        if (ytBot.running) {
+          ytBot.subTimer = setTimeout(pollYoutubeSubscribers, 15000);
+        }
+      }
+
+      async function startYoutubeBotWithToken(token) {
+        ytBot.accessToken = token;
+        ytBot.running = true;
+        ytBot.nextPageToken = "";
+        ytBot.chatBaselineDone = false;
+        ytBot.subBaselineDone = false;
+        ytBot.liveChatId = "";
+
+        const manualVid = extractYoutubeVideoId(els.ytVideoIdOverrideInput.value);
+        if (manualVid) {
+          const vData = await ytApiFetch(
+            "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,snippet&id=" + encodeURIComponent(manualVid)
+          );
+          const vItem = vData.items && vData.items[0];
+          ytBot.liveChatId = (vItem && vItem.liveStreamingDetails && vItem.liveStreamingDetails.activeLiveChatId) || "";
+        } else {
+          const bData = await ytApiFetch(
+            "https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status&broadcastStatus=active&mine=true"
+          );
+          const bItem = bData.items && bData.items[0];
+          ytBot.liveChatId = (bItem && bItem.snippet && bItem.snippet.liveChatId) || "";
+        }
+
+        els.ytBotStatusBadge.className = "bot-status-badge is-connected";
+        els.ytBotStatusBadge.textContent = ytBot.liveChatId
+          ? "🟢 Bot Ativo: Monitorando Inscritos + Super Chat"
+          : "🟢 Bot Ativo: Monitorando Inscritos (abra a Live p/ Chat)";
+        els.connectYtBotBtn.hidden = true;
+        els.disconnectYtBotBtn.hidden = false;
+
+        pollYoutubeSubscribers();
+        if (ytBot.liveChatId) {
+          pollYoutubeLiveChat();
+        }
+        showToast("🤖 Bot conectado ao seu canal do YouTube com sucesso!");
+      }
+
+      els.connectYtBotBtn.addEventListener("click", async function () {
+        const clientId = els.ytOAuthClientIdInput.value.trim();
+        if (!clientId) {
+          showToast("⚠️ Cole o Client ID OAuth 2.0 do Google Cloud antes de conectar.");
+          els.ytOAuthClientIdInput.focus();
+          return;
+        }
+        try {
+          await Live.updateSettings({ youtubeOAuthClientId: clientId });
+          await loadGoogleGsiScript();
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: "https://www.googleapis.com/auth/youtube.readonly",
+            callback: function (resp) {
+              if (resp && resp.access_token) {
+                startYoutubeBotWithToken(resp.access_token).catch(function (err) {
+                  stopYoutubeBot("⚪ Erro na API: " + (err.message || ""));
+                  showToast("⚠️ " + (err.message || "Falha ao consultar API do YouTube."));
+                });
+              }
+            }
+          });
+          tokenClient.requestAccessToken();
+        } catch (err) {
+          showToast("⚠️ " + (err.message || "Erro ao iniciar autenticação Google."));
+        }
+      });
+
+      els.disconnectYtBotBtn.addEventListener("click", function () {
+        stopYoutubeBot("⚪ Bot YouTube: Desconectado");
       });
 
       // Modal Limpar Fila

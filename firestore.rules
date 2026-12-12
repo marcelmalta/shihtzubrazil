@@ -9,8 +9,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Configurações globais da Live (intervalo 5s-9s e pausa de envios)
+    // Configurações globais da Live (intervalo 5s-9s, pausa, link YouTube e Client ID OAuth)
     match /live_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Alertas ao vivo no OBS (Novos Inscritos, Super Chat, Membros e Pix sem taxa)
+    match /live_alerts/{alertId} {
       allow read: if true;
       allow write: if isAdmin();
     }

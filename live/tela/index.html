@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=6">
+  <link rel="stylesheet" href="../live.css?v=7">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -25,6 +25,21 @@
 
   <div class="obs-viewport">
     <main id="obsStage" class="obs-stage" aria-live="polite">
+
+      <!-- OVERLAY ANIMADO DE ALERTAS (Novos Inscritos, Super Chat, Membros e Pix 0% Taxa) -->
+      <aside id="obsAlertOverlay" class="obs-alert-overlay" aria-live="assertive">
+        <div id="obsAlertCard" class="obs-alert-card">
+          <div id="obsAlertIconBadge" class="obs-alert-icon-badge" aria-hidden="true">🎉</div>
+          <div class="obs-alert-content">
+            <div class="obs-alert-top-row">
+              <span id="obsAlertKicker" class="obs-alert-kicker">🎉 Novo Inscrito</span>
+              <span id="obsAlertAmount" class="obs-alert-amount" hidden></span>
+            </div>
+            <h3 id="obsAlertHeadline" class="obs-alert-headline"></h3>
+            <p id="obsAlertMsg" class="obs-alert-msg" hidden></p>
+          </div>
+        </div>
+      </aside>
 
       <!-- 1. TELA DE ESPERA (Exibida quando ainda não há pets aprovados no ar) -->
       <section id="obsWaitingView" class="obs-waiting">
@@ -126,8 +141,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=6"></script>
-  <script src="../live-service.js?v=6"></script>
+  <script src="../live-config.js?v=7"></script>
+  <script src="../live-service.js?v=7"></script>
   <script>
     (function () {
       "use strict";
@@ -151,7 +166,15 @@
         curiositiesList: document.getElementById("obsCuriositiesList"),
         queueCounter: document.getElementById("obsQueueCounter"),
         timerBadge: document.getElementById("obsTimerBadge"),
-        progressBar: document.getElementById("obsProgressBar")
+        progressBar: document.getElementById("obsProgressBar"),
+
+        alertOverlay: document.getElementById("obsAlertOverlay"),
+        alertCard: document.getElementById("obsAlertCard"),
+        alertIconBadge: document.getElementById("obsAlertIconBadge"),
+        alertKicker: document.getElementById("obsAlertKicker"),
+        alertAmount: document.getElementById("obsAlertAmount"),
+        alertHeadline: document.getElementById("obsAlertHeadline"),
+        alertMsg: document.getElementById("obsAlertMsg")
       };
 
       // Escala automática para caber em janelas menores de teste, mantendo 1:1 (scale=1) em 1920x1080 no OBS
@@ -459,6 +482,198 @@
         });
         els.queueCounter.textContent =
           "🐾 " + (idxInList + 1) + " de " + approvedList.length + " na vitrine da Live";
+      });
+
+      /* ======================================================================
+         FILA DE ALERTAS SONOROS + LEITURA POR VOZ EM PORTUGUÊS (pt-BR) NO OBS
+         ====================================================================== */
+      const alertQueue = [];
+      let isPlayingAlert = false;
+      let globalTtsEnabled = true;
+
+      Live.subscribeSettings(function (s) {
+        globalTtsEnabled = s.ttsEnabled !== false;
+      });
+
+      let sharedAlertAudioCtx = null;
+
+      function playBroadcastAlertChime(type) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!sharedAlertAudioCtx) {
+            sharedAlertAudioCtx = new AudioCtx();
+          }
+          if (sharedAlertAudioCtx.state === "suspended") {
+            sharedAlertAudioCtx.resume().catch(function () {});
+          }
+          const ctx = sharedAlertAudioCtx;
+          const notes =
+            type === "subscriber"
+              ? [523.25, 659.25, 783.99, 1046.5] // Dó-Mi-Sol-Dó alegre
+              : [440, 554.37, 659.25, 880, 1108.73]; // Fanfarra brilhante Super Chat / Pix
+
+          notes.forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const start = ctx.currentTime + idx * 0.09;
+            osc.type = type === "subscriber" ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      function pickPortugueseVoice() {
+        if (!window.speechSynthesis) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const ptBr = voices.filter(function (v) {
+          return /^pt[-_]BR/i.test(v.lang);
+        });
+        const preferred = ptBr.find(function (v) {
+          return /Francisca|Antonio|Maria|Daniel|Google/i.test(v.name);
+        });
+        if (preferred) return preferred;
+        if (ptBr.length > 0) return ptBr[0];
+        return voices.find(function (v) { return /^pt/i.test(v.lang); }) || null;
+      }
+
+      if (window.speechSynthesis) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = function () {
+          window.speechSynthesis.getVoices();
+        };
+      }
+
+      function speakPortugueseText(text) {
+        return new Promise(function (resolve) {
+          if (!window.speechSynthesis || !text) {
+            resolve();
+            return;
+          }
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "pt-BR";
+            utter.rate = 1.02;
+            utter.pitch = 1.03;
+            utter.volume = 1.0;
+            const voice = pickPortugueseVoice();
+            if (voice) utter.voice = voice;
+
+            const safetyTimeout = setTimeout(resolve, 16000);
+            utter.onend = function () {
+              clearTimeout(safetyTimeout);
+              resolve();
+            };
+            utter.onerror = function () {
+              clearTimeout(safetyTimeout);
+              resolve();
+            };
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      async function processAlertQueue() {
+        if (isPlayingAlert || alertQueue.length === 0) return;
+        isPlayingAlert = true;
+
+        const alert = alertQueue.shift();
+        const t = alert.type || "superchat";
+
+        els.alertCard.className = "obs-alert-card obs-alert-card--" + t;
+
+        if (alert.avatarUrl && /^https?:\/\//i.test(alert.avatarUrl)) {
+          els.alertIconBadge.innerHTML = "";
+          const av = document.createElement("img");
+          av.src = alert.avatarUrl;
+          av.alt = "";
+          els.alertIconBadge.appendChild(av);
+        } else {
+          els.alertIconBadge.textContent =
+            t === "subscriber" ? "🎉" : t === "pix" ? "💎" : t === "member" ? "⭐" : "💰";
+        }
+
+        if (t === "subscriber") {
+          els.alertKicker.textContent = "🎉 Novo Inscrito no Canal!";
+          els.alertAmount.hidden = true;
+          els.alertHeadline.textContent = "Bem-vindo(a), " + alert.authorName + "! 🐾";
+          els.alertMsg.hidden = true;
+        } else if (t === "pix") {
+          els.alertKicker.textContent = "💎 Apoio via Pix na Live!";
+          if (alert.amountText) {
+            els.alertAmount.textContent = alert.amountText;
+            els.alertAmount.hidden = false;
+          } else {
+            els.alertAmount.hidden = true;
+          }
+          els.alertHeadline.textContent = alert.authorName;
+          els.alertMsg.textContent = alert.message ? "“" + alert.message + "”" : "";
+          els.alertMsg.hidden = !alert.message;
+        } else if (t === "member") {
+          els.alertKicker.textContent = "⭐ Novo Membro do Canal!";
+          els.alertAmount.hidden = true;
+          els.alertHeadline.textContent = "Obrigado pelo apoio, " + alert.authorName + "!";
+          els.alertMsg.textContent = alert.message ? "“" + alert.message + "”" : "";
+          els.alertMsg.hidden = !alert.message;
+        } else {
+          els.alertKicker.textContent = "💰 Super Chat na Live!";
+          if (alert.amountText) {
+            els.alertAmount.textContent = alert.amountText;
+            els.alertAmount.hidden = false;
+          } else {
+            els.alertAmount.hidden = true;
+          }
+          els.alertHeadline.textContent = alert.authorName;
+          els.alertMsg.textContent = alert.message ? "“" + alert.message + "”" : "";
+          els.alertMsg.hidden = !alert.message;
+        }
+
+        els.alertOverlay.classList.add("is-visible");
+        playBroadcastAlertChime(t);
+
+        const startedAt = Date.now();
+        const shouldSpeak = globalTtsEnabled && alert.readTts !== false && t !== "subscriber";
+
+        if (shouldSpeak) {
+          await new Promise(function (r) { setTimeout(r, 620); });
+          let spoken = alert.authorName;
+          if (t === "pix") {
+            spoken += alert.amountText ? " enviou um Pix de " + alert.amountText + ". " : " enviou um Pix de apoio! ";
+          } else if (t === "member") {
+            spoken += " agora é membro do canal! ";
+          } else {
+            spoken += alert.amountText ? " mandou um Super Chat de " + alert.amountText + ". " : " mandou um Super Chat! ";
+          }
+          if (alert.message) {
+            spoken += alert.message;
+          }
+          await speakPortugueseText(spoken);
+        }
+
+        const minDisplayMs = t === "subscriber" ? 5500 : 6800;
+        const remainingMs = Math.max(600, minDisplayMs - (Date.now() - startedAt));
+        await new Promise(function (r) { setTimeout(r, remainingMs); });
+
+        els.alertOverlay.classList.remove("is-visible");
+        await new Promise(function (r) { setTimeout(r, 550); });
+
+        isPlayingAlert = false;
+        processAlertQueue();
+      }
+
+      Live.subscribeLiveAlerts(function (newAlert) {
+        alertQueue.push(newAlert);
+        processAlertQueue();
       });
     })();
   </script>
