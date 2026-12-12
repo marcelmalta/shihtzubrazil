@@ -5,8 +5,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Acesso administrativo bloqueado exclusivamente à Conta Google (com 2FA) do proprietário
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'cacanutricortes@gmail.com'
+        ];
     }
 
     // Configurações globais da Live (intervalo 5s-9s, pausa, link YouTube e Client ID OAuth)

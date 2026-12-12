@@ -27,9 +27,11 @@ window.SHIHTZUZ_LIVE_CONFIG = {
   youtubeOAuthClientId: "2144888436-406rjnl08miaponqur4oc0eu896fsvsl.apps.googleusercontent.com",
   storeUrl: "../",
 
-  // E-mail do administrador cadastrado no Firebase Authentication (E-mail/Senha).
-  // No painel /live/admin você só precisará digitar a SENHA desse usuário.
-  adminEmail: "admin@shihtzuz.com.br",
+  // Contas Google (com Verificação em Duas Etapas / 2FA do Google) autorizadas a acessar /live/admin
+  allowedAdminEmails: [
+    "cacanutricortes@gmail.com"
+  ],
+  adminEmail: "cacanutricortes@gmail.com",
 
   // Senha usada APENAS no Modo Demonstração Local (antes de colar as chaves do Firebase).
   // Assim que o Firebase for configurado, vale exclusivamente a senha segura do Firebase Auth!

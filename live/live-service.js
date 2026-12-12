@@ -20,7 +20,8 @@
       livePublicUrl: "https://shihtzuz.com.br/live",
       youtubeLiveUrl: "https://www.youtube.com/@shihtzubrazil/live",
       storeUrl: "../",
-      adminEmail: "admin@shihtzuz.com.br",
+      allowedAdminEmails: ["cacanutricortes@gmail.com"],
+      adminEmail: "cacanutricortes@gmail.com",
       demoAdminPassword: "shihtzuz-live",
       cooldownSeconds: 180,
       defaultIntervalSeconds: 7,
@@ -969,8 +970,28 @@
   }
 
   /* ==========================================================================
-     AUTENTICAÇÃO DO PAINEL DE MODERAÇÃO (/live/admin)
+     AUTENTICAÇÃO DO PAINEL DE MODERAÇÃO (/live/admin) — GOOGLE 2FA EXCLUSIVO
      ========================================================================== */
+  function getAllowedAdminEmails() {
+    const rawList = Array.isArray(CFG.allowedAdminEmails) ? CFG.allowedAdminEmails : [];
+    const normalized = rawList
+      .map(function (e) { return String(e || "").trim().toLowerCase(); })
+      .filter(Boolean);
+    if (normalized.length === 0 && CFG.adminEmail) {
+      normalized.push(String(CFG.adminEmail).trim().toLowerCase());
+    }
+    return normalized;
+  }
+
+  function isAuthorizedAdminUser(user) {
+    if (!user) return false;
+    if (user.isDemo) return true;
+    const email = String(user.email || "").trim().toLowerCase();
+    if (!email || user.emailVerified === false) return false;
+    const allowed = getAllowedAdminEmails();
+    return allowed.indexOf(email) >= 0;
+  }
+
   function onAdminAuthChanged(callback) {
     if (!isFirebaseConfigured()) {
       const fn = function (user) {
@@ -990,6 +1011,12 @@
       .then(function (fb) {
         if (cancelled) return;
         unsub = fb.authMod.onAuthStateChanged(fb.auth, function (user) {
+          if (user && !isAuthorizedAdminUser(user)) {
+            const rejectedEmail = String(user.email || "conta não autorizada");
+            fb.authMod.signOut(fb.auth).catch(function () {});
+            callback(null, { mode: "firebase", unauthorizedEmail: rejectedEmail });
+            return;
+          }
           callback(user || null, { mode: "firebase" });
         });
       })
@@ -1001,6 +1028,42 @@
       cancelled = true;
       if (unsub) unsub();
     };
+  }
+
+  async function signInAdminWithGoogle() {
+    if (!isFirebaseConfigured()) {
+      throw new Error("Configure o Firebase em live/live-config.js para usar o Login Google com 2 Fatores.");
+    }
+    const fb = await loadFirebase();
+    const provider = new fb.authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    try {
+      const cred = await fb.authMod.signInWithPopup(fb.auth, provider);
+      const user = cred && cred.user;
+      if (!isAuthorizedAdminUser(user)) {
+        const attempted = (user && user.email) || "desconhecido";
+        await fb.authMod.signOut(fb.auth).catch(function () {});
+        throw new Error(
+          "🚫 Acesso bloqueado: a conta " +
+            attempted +
+            " não tem permissão de administrador deste canal."
+        );
+      }
+      return user;
+    } catch (err) {
+      const code = (err && err.code) || "";
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        throw new Error("Janela de autenticação do Google foi fechada antes de concluir.");
+      }
+      if (code === "auth/popup-blocked") {
+        throw new Error("O navegador bloqueou o popup do Google. Permita popups para shihtzuz.com.br e tente novamente.");
+      }
+      if (code === "auth/operation-not-allowed") {
+        throw new Error("Provedor Google ainda sendo ativado no Firebase Auth. Tente novamente em instantes.");
+      }
+      throw new Error(err.message || ("Falha ao autenticar com o Google: " + code));
+    }
   }
 
   async function signInAdmin(emailInput, passwordInput) {
@@ -1532,6 +1595,8 @@
     clearPetsByFilter: clearPetsByFilter,
     seedDemoPets: seedDemoPets,
     onAdminAuthChanged: onAdminAuthChanged,
+    isAuthorizedAdminUser: isAuthorizedAdminUser,
+    signInAdminWithGoogle: signInAdminWithGoogle,
     signInAdmin: signInAdmin,
     signOutAdmin: signOutAdmin,
     triggerLiveAlert: triggerLiveAlert,

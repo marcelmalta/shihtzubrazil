@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=8">
+  <link rel="stylesheet" href="../live.css?v=9">
 </head>
 <body>
 
@@ -43,52 +43,61 @@
     </div>
   </header>
 
-  <!-- Portão de Login por Senha de Administrador -->
+  <!-- Portão de Login Blindado por Conta Google (Verificação em Duas Etapas / 2FA) -->
   <section id="loginGate" class="admin-login-wrap" aria-label="Acesso do moderador">
     <form id="adminLoginForm" class="admin-login-card">
       <div class="submit-hero-eyebrow" style="color:var(--brand-gold-deep);margin-bottom:0;">
         <span class="live-dot" aria-hidden="true"></span>
-        <span>Acesso Restrito • Moderador</span>
+        <span>Segurança Blindada • Google 2FA</span>
       </div>
-      <h2>Entrar no Painel da Live</h2>
-      <p>Digite sua senha de administrador para aprovar fotos e controlar o carrossel do OBS Studio em tempo real.</p>
-
-      <div id="demoPassHint" class="status-banner status-banner--demo" hidden>
-        <span aria-hidden="true">🔑</span>
-        <span><strong>Modo Demonstração:</strong> senha padrão local: <code id="demoPassCode">shihtzuz-live</code></span>
-      </div>
+      <h2>Painel de Moderação da Live</h2>
+      <p>Acesso protegido pela <strong>Autenticação de Dois Fatores do Google</strong> e bloqueado exclusivamente à conta proprietária do canal.</p>
 
       <div id="loginErrorBanner" class="status-banner status-banner--error" role="alert" hidden>
         <span aria-hidden="true">⚠️</span>
         <span id="loginErrorText"></span>
       </div>
 
-      <div class="field-group">
-        <label for="adminPasswordInput" class="field-label">Senha de Administrador</label>
-        <input
-          type="password"
-          id="adminPasswordInput"
-          class="field-input"
-          placeholder="Digite a senha do moderador"
-          required
-          autocomplete="current-password"
-        >
-      </div>
-
-      <details id="adminEmailDetails" class="admin-email-details">
-        <summary>Usar outro e-mail de administrador (Firebase Auth)</summary>
-        <input
-          type="email"
-          id="adminEmailInput"
-          class="field-input"
-          placeholder="admin@shihtzuz.com.br"
-          autocomplete="username"
-        >
-      </details>
-
-      <button type="submit" id="loginSubmitBtn" class="btn-primary-live">
-        <span id="loginSubmitLabel">🔓 Acessar Painel de Moderação</span>
+      <button
+        type="button"
+        id="googleSignInBtn"
+        class="btn-primary-live"
+        style="display:flex;align-items:center;justify-content:center;gap:10px;"
+      >
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;background:#fff;border-radius:50%;padding:2px;">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+        </svg>
+        <span id="googleSignInLabel">Entrar com Google (2 Fatores)</span>
       </button>
+
+      <p style="margin:2px 0 0;font-size:0.77rem;color:var(--ink-muted);text-align:center;line-height:1.4;">
+        🔒 Senhas simples desativadas. Qualquer outra conta Google que tentar entrar é bloqueada automaticamente pelo servidor.
+      </p>
+
+      <!-- Fallback exibido SOMENTE se o Firebase não estiver configurado localmente -->
+      <div id="demoLoginFallback" hidden>
+        <div id="demoPassHint" class="status-banner status-banner--demo">
+          <span aria-hidden="true">🔑</span>
+          <span><strong>Modo Demonstração Local:</strong> senha: <code id="demoPassCode">shihtzuz-live</code></span>
+        </div>
+        <div class="field-group" style="margin-top:10px;">
+          <label for="adminPasswordInput" class="field-label">Senha Local (Demo)</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            class="field-input"
+            placeholder="Digite a senha local"
+            autocomplete="current-password"
+          >
+        </div>
+        <input type="hidden" id="adminEmailInput" value="">
+        <button type="submit" id="loginSubmitBtn" class="btn-primary-live" style="margin-top:10px;">
+          <span id="loginSubmitLabel">🔓 Entrar em Modo Demo</span>
+        </button>
+      </div>
     </form>
   </section>
 
@@ -287,8 +296,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=8"></script>
-  <script src="../live-service.js?v=8"></script>
+  <script src="../live-config.js?v=9"></script>
+  <script src="../live-service.js?v=9"></script>
   <script>
     (function () {
       "use strict";
@@ -297,12 +306,14 @@
       const els = {
         loginGate: document.getElementById("loginGate"),
         loginForm: document.getElementById("adminLoginForm"),
+        googleSignInBtn: document.getElementById("googleSignInBtn"),
+        googleSignInLabel: document.getElementById("googleSignInLabel"),
+        demoLoginFallback: document.getElementById("demoLoginFallback"),
         demoPassHint: document.getElementById("demoPassHint"),
         demoPassCode: document.getElementById("demoPassCode"),
         loginErrorBanner: document.getElementById("loginErrorBanner"),
         loginErrorText: document.getElementById("loginErrorText"),
         passwordInput: document.getElementById("adminPasswordInput"),
-        emailDetails: document.getElementById("adminEmailDetails"),
         emailInput: document.getElementById("adminEmailInput"),
         loginSubmitBtn: document.getElementById("loginSubmitBtn"),
         loginSubmitLabel: document.getElementById("loginSubmitLabel"),
@@ -370,12 +381,10 @@
         toastTimer: null
       };
 
-      els.emailInput.value = Live.config.adminEmail || "admin@shihtzuz.com.br";
-
       if (!Live.isFirebaseConfigured()) {
-        els.demoPassHint.hidden = false;
+        els.googleSignInBtn.hidden = true;
+        els.demoLoginFallback.hidden = false;
         els.demoPassCode.textContent = Live.config.demoAdminPassword || "shihtzuz-live";
-        els.emailDetails.hidden = true;
         els.adminDemoBanner.hidden = false;
       }
 
@@ -727,25 +736,53 @@
         }
       }
 
-      Live.onAdminAuthChanged(function (user) {
+      Live.onAdminAuthChanged(function (user, meta) {
         if (user) {
+          els.loginErrorBanner.hidden = true;
           els.loginGate.hidden = true;
           els.dashboard.hidden = false;
           els.logoutBtn.hidden = false;
+          els.logoutBtn.textContent = "Sair (" + (user.email || "Admin") + ")";
           startRealtimeSubscriptions();
         } else {
           stopRealtimeSubscriptions();
           els.dashboard.hidden = true;
           els.logoutBtn.hidden = true;
           els.loginGate.hidden = false;
+          if (meta && meta.unauthorizedEmail) {
+            els.loginErrorText.textContent =
+              "🚫 Acesso bloqueado para " +
+              meta.unauthorizedEmail +
+              ". Entre exclusivamente com a Conta Google autorizada do canal.";
+            els.loginErrorBanner.hidden = false;
+          }
+        }
+      });
+
+      els.googleSignInBtn.addEventListener("click", async function () {
+        els.loginErrorBanner.hidden = true;
+        els.googleSignInBtn.disabled = true;
+        els.googleSignInLabel.textContent = "Autenticando com Google 2FA...";
+        try {
+          await Live.signInAdminWithGoogle();
+        } catch (err) {
+          els.loginErrorText.textContent = err.message || "Falha ao autenticar com Google.";
+          els.loginErrorBanner.hidden = false;
+        } finally {
+          els.googleSignInBtn.disabled = false;
+          els.googleSignInLabel.textContent = "Entrar com Google (2 Fatores)";
         }
       });
 
       els.loginForm.addEventListener("submit", async function (ev) {
         ev.preventDefault();
+        if (Live.isFirebaseConfigured()) {
+          els.googleSignInBtn.click();
+          return;
+        }
         els.loginErrorBanner.hidden = true;
         els.loginSubmitBtn.disabled = true;
-        els.loginSubmitLabel.textContent = "Verificando senha...";
+        els.loginSubmitLabel.textContent = "Verificando...";
 
         try {
           await Live.signInAdmin(els.emailInput.value, els.passwordInput.value);
@@ -755,7 +792,7 @@
           els.loginErrorBanner.hidden = false;
         } finally {
           els.loginSubmitBtn.disabled = false;
-          els.loginSubmitLabel.textContent = "🔓 Acessar Painel de Moderação";
+          els.loginSubmitLabel.textContent = "🔓 Entrar em Modo Demo";
         }
       });
 
@@ -923,7 +960,8 @@
         seenChatIds: new Set(),
         seenSubChannelIds: new Set(),
         chatTimer: null,
-        subTimer: null
+        subTimer: null,
+        discoverTimer: null
       };
 
       function loadGoogleGsiScript() {
@@ -970,6 +1008,7 @@
         ytBot.running = false;
         clearTimeout(ytBot.chatTimer);
         clearTimeout(ytBot.subTimer);
+        clearTimeout(ytBot.discoverTimer);
         els.ytBotStatusBadge.className = "bot-status-badge";
         els.ytBotStatusBadge.textContent = reasonText || "⚪ Bot YouTube: Desconectado";
         els.connectYtBotBtn.hidden = false;
@@ -1050,28 +1089,31 @@
         if (!ytBot.running) return;
         try {
           const data = await ytApiFetch(
-            "https://www.googleapis.com/youtube/v3/subscriptions?part=subscriberSnippet&myRecentSubscribers=true&maxResults=10"
+            "https://www.googleapis.com/youtube/v3/subscriptions?part=snippet,subscriberSnippet&myRecentSubscribers=true&maxResults=10"
           );
           const items = Array.isArray(data.items) ? data.items : [];
           if (!ytBot.subBaselineDone) {
             items.forEach(function (it) {
-              const cid = it && it.subscriberSnippet && it.subscriberSnippet.channelId;
+              const cid = (it && it.subscriberSnippet && it.subscriberSnippet.channelId) || (it && it.id);
               if (cid) ytBot.seenSubChannelIds.add(cid);
             });
             ytBot.subBaselineDone = true;
           } else {
             for (let i = items.length - 1; i >= 0; i--) {
-              const ss = items[i] && items[i].subscriberSnippet;
-              if (!ss || !ss.channelId || ytBot.seenSubChannelIds.has(ss.channelId)) continue;
-              ytBot.seenSubChannelIds.add(ss.channelId);
+              const it = items[i];
+              const ss = it && it.subscriberSnippet;
+              const dedupeKey = (ss && ss.channelId) || (it && it.id);
+              if (!dedupeKey || ytBot.seenSubChannelIds.has(dedupeKey)) continue;
+              ytBot.seenSubChannelIds.add(dedupeKey);
+              if (!ss || !ss.title) continue; // inscrito com inscrições privadas
               await Live.triggerLiveAlert({
                 type: "subscriber",
-                authorName: ss.title || "Novo Inscrito",
+                authorName: ss.title,
                 amountText: "",
                 message: "",
                 avatarUrl: (ss.thumbnails && ss.thumbnails.default && ss.thumbnails.default.url) || "",
                 readTts: false,
-                externalId: ss.channelId
+                externalId: dedupeKey
               });
             }
           }
@@ -1137,6 +1179,57 @@
         showToast("🤖 Super Chat e Membros conectados via Chave de API!");
       }
 
+      async function resolveOAuthLiveChatId() {
+        const manualVid =
+          extractYoutubeVideoId(els.ytVideoIdOverrideInput.value) ||
+          extractYoutubeVideoId(els.youtubeLiveUrlInput.value);
+        if (manualVid) {
+          const vData = await ytApiFetch(
+            "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,snippet&id=" +
+              encodeURIComponent(manualVid)
+          );
+          const vItem = vData.items && vData.items[0];
+          const cid = (vItem && vItem.liveStreamingDetails && vItem.liveStreamingDetails.activeLiveChatId) || "";
+          if (cid) return cid;
+        }
+
+        // Nota da API v3: mine=true não pode ser combinado com broadcastStatus na mesma URL
+        const bData = await ytApiFetch(
+          "https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status&mine=true&maxResults=10"
+        );
+        const list = Array.isArray(bData.items) ? bData.items : [];
+        const liveNow = list.find(function (b) {
+          const st = b && b.status && b.status.lifeCycleStatus;
+          return (st === "live" || st === "liveStarting" || st === "testing") && b.snippet && b.snippet.liveChatId;
+        });
+        if (liveNow) return liveNow.snippet.liveChatId;
+
+        const readyRoom = list.find(function (b) {
+          const st = b && b.status && b.status.lifeCycleStatus;
+          return (st === "ready" || st === "created") && b.snippet && b.snippet.liveChatId;
+        });
+        if (readyRoom) return readyRoom.snippet.liveChatId;
+
+        return "";
+      }
+
+      async function autoDiscoverLiveChatLoop() {
+        if (!ytBot.running || ytBot.liveChatId || ytBot.authMode !== "oauth") return;
+        try {
+          const foundId = await resolveOAuthLiveChatId();
+          if (foundId && ytBot.running) {
+            ytBot.liveChatId = foundId;
+            els.ytBotStatusBadge.className = "bot-status-badge is-connected";
+            els.ytBotStatusBadge.textContent = "🟢 Bot Ativo: Monitorando Inscritos + Super Chat";
+            pollYoutubeLiveChat();
+            return;
+          }
+        } catch (e) {}
+        if (ytBot.running && !ytBot.liveChatId) {
+          ytBot.discoverTimer = setTimeout(autoDiscoverLiveChatLoop, 30000);
+        }
+      }
+
       async function startYoutubeBotWithToken(token) {
         ytBot.authMode = "oauth";
         ytBot.apiKey = "";
@@ -1147,33 +1240,25 @@
         ytBot.subBaselineDone = false;
         ytBot.liveChatId = "";
 
-        const manualVid =
-          extractYoutubeVideoId(els.ytVideoIdOverrideInput.value) ||
-          extractYoutubeVideoId(els.youtubeLiveUrlInput.value);
-        if (manualVid) {
-          const vData = await ytApiFetch(
-            "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,snippet&id=" + encodeURIComponent(manualVid)
-          );
-          const vItem = vData.items && vData.items[0];
-          ytBot.liveChatId = (vItem && vItem.liveStreamingDetails && vItem.liveStreamingDetails.activeLiveChatId) || "";
-        } else {
-          const bData = await ytApiFetch(
-            "https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status&broadcastStatus=active&mine=true"
-          );
-          const bItem = bData.items && bData.items[0];
-          ytBot.liveChatId = (bItem && bItem.snippet && bItem.snippet.liveChatId) || "";
+        // Confirma acesso à conta YouTube e busca eventual sala de transmissão ativa/pronta
+        try {
+          ytBot.liveChatId = await resolveOAuthLiveChatId();
+        } catch (e) {
+          console.warn("Sala de live ainda não ativa ou indisponível:", e);
         }
 
         els.ytBotStatusBadge.className = "bot-status-badge is-connected";
         els.ytBotStatusBadge.textContent = ytBot.liveChatId
           ? "🟢 Bot Ativo: Monitorando Inscritos + Super Chat"
-          : "🟢 Bot Ativo: Monitorando Inscritos (abra a Live p/ Chat)";
+          : "🟢 Bot Ativo: Monitorando Inscritos (aguardando Live abrir)";
         els.connectYtBotBtn.hidden = true;
         els.disconnectYtBotBtn.hidden = false;
 
         pollYoutubeSubscribers();
         if (ytBot.liveChatId) {
           pollYoutubeLiveChat();
+        } else {
+          ytBot.discoverTimer = setTimeout(autoDiscoverLiveChatLoop, 30000);
         }
         showToast("🤖 Bot conectado ao seu canal do YouTube com sucesso!");
       }
