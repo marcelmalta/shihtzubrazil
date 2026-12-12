@@ -953,6 +953,7 @@
         authMode: "oauth",
         accessToken: "",
         apiKey: "",
+        channelTitle: "",
         liveChatId: "",
         nextPageToken: "",
         chatBaselineDone: false,
@@ -1219,8 +1220,9 @@
           const foundId = await resolveOAuthLiveChatId();
           if (foundId && ytBot.running) {
             ytBot.liveChatId = foundId;
+            const chTag = ytBot.channelTitle ? " (" + ytBot.channelTitle + ")" : "";
             els.ytBotStatusBadge.className = "bot-status-badge is-connected";
-            els.ytBotStatusBadge.textContent = "🟢 Bot Ativo: Monitorando Inscritos + Super Chat";
+            els.ytBotStatusBadge.textContent = "🟢 Bot Ativo" + chTag + ": Inscritos + Super Chat";
             pollYoutubeLiveChat();
             return;
           }
@@ -1239,6 +1241,16 @@
         ytBot.chatBaselineDone = false;
         ytBot.subBaselineDone = false;
         ytBot.liveChatId = "";
+        ytBot.channelTitle = "";
+
+        // Identifica o nome do canal YouTube selecionado (útil quando o Gmail possui 2 canais / Conta de Marca)
+        try {
+          const meData = await ytApiFetch(
+            "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true"
+          );
+          const meItem = meData.items && meData.items[0];
+          ytBot.channelTitle = (meItem && meItem.snippet && meItem.snippet.title) || "";
+        } catch (e) {}
 
         // Confirma acesso à conta YouTube e busca eventual sala de transmissão ativa/pronta
         try {
@@ -1247,10 +1259,11 @@
           console.warn("Sala de live ainda não ativa ou indisponível:", e);
         }
 
+        const chLabel = ytBot.channelTitle ? " (" + ytBot.channelTitle + ")" : "";
         els.ytBotStatusBadge.className = "bot-status-badge is-connected";
         els.ytBotStatusBadge.textContent = ytBot.liveChatId
-          ? "🟢 Bot Ativo: Monitorando Inscritos + Super Chat"
-          : "🟢 Bot Ativo: Monitorando Inscritos (aguardando Live abrir)";
+          ? "🟢 Bot Ativo" + chLabel + ": Inscritos + Super Chat"
+          : "🟢 Bot Ativo" + chLabel + ": Monitorando Inscritos";
         els.connectYtBotBtn.hidden = true;
         els.disconnectYtBotBtn.hidden = false;
 
@@ -1260,7 +1273,11 @@
         } else {
           ytBot.discoverTimer = setTimeout(autoDiscoverLiveChatLoop, 30000);
         }
-        showToast("🤖 Bot conectado ao seu canal do YouTube com sucesso!");
+        showToast(
+          ytBot.channelTitle
+            ? "🤖 Conectado ao canal: " + ytBot.channelTitle + "!"
+            : "🤖 Bot conectado ao seu canal do YouTube com sucesso!"
+        );
       }
 
       els.connectYtBotBtn.addEventListener("click", async function () {
@@ -1292,7 +1309,7 @@
               }
             }
           });
-          tokenClient.requestAccessToken();
+          tokenClient.requestAccessToken({ prompt: "select_account" });
         } catch (err) {
           stopYoutubeBot("⚪ Erro: " + (err.message || ""));
           showToast("⚠️ " + (err.message || "Erro ao conectar API do YouTube."));

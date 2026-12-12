@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
@@ -75,32 +75,21 @@
           </div>
         </div>
 
-        <div class="search-area">
-          <div class="search-box" role="search">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7.5"></circle>
-              <path d="m20 20-3.8-3.8"></path>
-            </svg>
-            <input
-              type="search"
-              id="searchInput"
-              class="search-input"
-              placeholder="Buscar achadinhos (ex: tapete xixi, fonte gato, antipulgas, cama...)"
-              autocomplete="off"
-              aria-label="Buscar produtos na vitrine"
-            >
-            <kbd id="searchKbdHint" class="search-kbd" aria-hidden="true" title="Pressione / para buscar">/</kbd>
-            <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Limpar busca" hidden>&times;</button>
-          </div>
-
-          <div class="quick-shortcuts" id="quickShortcuts" role="group" aria-label="Atalhos rápidos de ofertas">
-            <button type="button" class="shortcut-pill" data-shortcut="desconto50">🔥 +50% OFF</button>
-            <button type="button" class="shortcut-pill" data-shortcut="ate25">💸 Até R$ 25</button>
-            <button type="button" class="shortcut-pill" data-shortcut="campeoes">🏆 +10 mil vendidos</button>
-            <button type="button" class="shortcut-pill" data-shortcut="soComparativo">⚖️ Comparar lojas</button>
-            <button type="button" class="shortcut-pill shortcut-pill--surprise" id="surpriseDealBtn" title="Abrir um achadinho campeão aleatório">🎲 Surpresa</button>
-            <button type="button" class="shortcut-pill shortcut-pill--clear" id="shortcutClearBtn" hidden>✨ Limpar</button>
-          </div>
+        <div class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <path d="m20 20-3.8-3.8"></path>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Buscar achadinhos (ex: tapete xixi, fonte gato, antipulgas, cama...)"
+            autocomplete="off"
+            aria-label="Buscar produtos na vitrine"
+          >
+          <kbd id="searchKbdHint" class="search-kbd" aria-hidden="true" title="Pressione / para buscar">/</kbd>
+          <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Limpar busca" hidden>&times;</button>
         </div>
 
         <div class="header-right-actions">
@@ -112,6 +101,17 @@
             <span class="header-live-dot" aria-hidden="true"></span>
             <span>Enviar Pet</span>
           </a>
+        </div>
+
+        <div class="header-bottom-bar">
+          <div class="quick-shortcuts" id="quickShortcuts" role="group" aria-label="Atalhos rápidos de ofertas">
+            <button type="button" class="shortcut-pill" data-shortcut="desconto50">🔥 +50% OFF</button>
+            <button type="button" class="shortcut-pill" data-shortcut="ate25">💸 Até R$ 25</button>
+            <button type="button" class="shortcut-pill" data-shortcut="campeoes">🏆 +10 mil vendidos</button>
+            <button type="button" class="shortcut-pill" data-shortcut="soComparativo">⚖️ Comparar lojas</button>
+            <button type="button" class="shortcut-pill shortcut-pill--surprise" id="surpriseDealBtn" title="Abrir um achadinho campeão aleatório">🎲 Surpresa</button>
+            <button type="button" class="shortcut-pill shortcut-pill--clear" id="shortcutClearBtn" hidden>✨ Limpar</button>
+          </div>
           <div class="header-badge" aria-label="Ofertas selecionadas">
             <span class="header-badge-dot" aria-hidden="true"></span>
             <span id="totalDealsBadge">Achadinhos selecionados</span>
