@@ -24,7 +24,7 @@ window.SHIHTZUZ_LIVE_CONFIG = {
   livePublicUrl: "https://shihtzuz.com.br/live",
   youtubeLiveUrl: "https://www.youtube.com/@shihtzubrazil/live",
   // Opcional: OAuth 2.0 Web Client ID do Google Cloud (também pode ser colado direto no painel /live/admin)
-  youtubeOAuthClientId: "",
+  youtubeOAuthClientId: "2144888436-406rjnl08miaponqur4oc0eu896fsvsl.apps.googleusercontent.com",
   storeUrl: "../",
 
   // E-mail do administrador cadastrado no Firebase Authentication (E-mail/Senha).

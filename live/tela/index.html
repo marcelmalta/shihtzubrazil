@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=7">
+  <link rel="stylesheet" href="../live.css?v=8">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -141,8 +141,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=7"></script>
-  <script src="../live-service.js?v=7"></script>
+  <script src="../live-config.js?v=8"></script>
+  <script src="../live-service.js?v=8"></script>
   <script>
     (function () {
       "use strict";
@@ -646,7 +646,13 @@
 
         if (shouldSpeak) {
           await new Promise(function (r) { setTimeout(r, 620); });
-          let spoken = alert.authorName;
+          const cleanSpeechMsg = String(alert.message || "")
+            .replace(/\*{2,}/g, "")
+            .replace(/\bk{3,}\b/gi, "haha")
+            .replace(/[^\p{L}\p{N}\s,.!?$R:-]/gu, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          let spoken = String(alert.authorName || "Apoiador").replace(/\*{2,}/g, "Apoiador");
           if (t === "pix") {
             spoken += alert.amountText ? " enviou um Pix de " + alert.amountText + ". " : " enviou um Pix de apoio! ";
           } else if (t === "member") {
@@ -654,8 +660,8 @@
           } else {
             spoken += alert.amountText ? " mandou um Super Chat de " + alert.amountText + ". " : " mandou um Super Chat! ";
           }
-          if (alert.message) {
-            spoken += alert.message;
+          if (cleanSpeechMsg) {
+            spoken += cleanSpeechMsg;
           }
           await speakPortugueseText(spoken);
         }

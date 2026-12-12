@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=7">
+  <link rel="stylesheet" href="../live.css?v=8">
 </head>
 <body>
 
@@ -198,7 +198,7 @@
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <input
-              type="password"
+              type="text"
               id="ytOAuthClientIdInput"
               class="admin-yt-input"
               autocomplete="off"
@@ -287,8 +287,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=7"></script>
-  <script src="../live-service.js?v=7"></script>
+  <script src="../live-config.js?v=8"></script>
+  <script src="../live-service.js?v=8"></script>
   <script>
     (function () {
       "use strict";
@@ -438,15 +438,15 @@
         } catch (e) {}
         const remoteCred = state.settings.youtubeOAuthClientId || "";
         if (/^AIza[0-9A-Za-z_-]{20,}$/.test(remoteCred)) {
-          if (!savedLocalCred) {
-            savedLocalCred = remoteCred;
-            try {
-              localStorage.setItem("shihtzuz_live_yt_cred_v1", remoteCred);
-            } catch (e) {}
-          }
           Live.updateSettings({ youtubeOAuthClientId: "" }).catch(function () {});
         }
-        const cid = savedLocalCred || (!/^AIza/.test(remoteCred) ? remoteCred : "") || Live.config.youtubeOAuthClientId || "";
+        const defaultOAuthId = Live.config.youtubeOAuthClientId || "";
+        const cid =
+          (!/^AIza/.test(savedLocalCred) && savedLocalCred) ||
+          (!/^AIza/.test(remoteCred) && remoteCred) ||
+          defaultOAuthId ||
+          savedLocalCred ||
+          "";
         if (cid && document.activeElement !== els.ytOAuthClientIdInput) {
           els.ytOAuthClientIdInput.value = cid;
         }

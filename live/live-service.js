@@ -1344,14 +1344,48 @@
   }
 
   /* ==========================================================================
+     MODERAÇÃO AUTOMÁTICA DE CONTEÚDO E VOZ (DIRETRIZES DA COMUNIDADE YOUTUBE)
+     ========================================================================== */
+  const BLOCKED_TERM_PATTERNS = [
+    /\b(porr[ao]s?|caralh\w*|puta\w*|puto\w*|fod[aei]\w*|fud[ei]\w*|arrombad\w*|bucet\w*|piroca\w*|cacete\w*|cuzao|cuzão|viad\w*|bich[ao]n\w*|desgra[cç]\w*|vagabund\w*|merda\w*|bosta\w*|otari\w*|otári\w*|imbecil|idiota\w*|babaca\w*|corno\w*|vadia\w*|piranh\w*)\b/gi,
+    /\b(nazis\w*|hitler|suicid\w*|estupr\w*|pedofil\w*|macac[oa]s?\s+pret\w*|racis\w*|terroris\w*|fuck\w*|shit\w*|bitch\w*|nigg\w*)\b/gi
+  ];
+
+  function moderateAlertText(raw, maxLen) {
+    let clean = sanitizeText(raw || "", maxLen || 200);
+    if (!clean) return { text: "", hadBlockedContent: false };
+
+    let flagged = false;
+    // Remove links/URLs de spam ou phishing
+    const withoutUrls = clean.replace(/https?:\/\/\S+|www\.\S+|\b[a-z0-9-]+\.(com|net|org|xyz|bet|casino|top|vip)(\/\S*)?/gi, "");
+    if (withoutUrls !== clean) {
+      clean = withoutUrls;
+    }
+
+    BLOCKED_TERM_PATTERNS.forEach(function (rx) {
+      if (rx.test(clean)) {
+        flagged = true;
+        clean = clean.replace(rx, "***");
+      }
+      rx.lastIndex = 0;
+    });
+
+    // Evita repetição exagerada de caracteres (spam no leitor de voz)
+    clean = clean.replace(/(.)\1{5,}/g, "$1$1$1").replace(/\s+/g, " ").trim();
+    return { text: clean, hadBlockedContent: flagged };
+  }
+
+  /* ==========================================================================
      ALERTAS EM TEMPO REAL NO OBS (NOVOS INSCRITOS, SUPER CHAT, MEMBROS E PIX)
      ========================================================================== */
   async function triggerLiveAlert(input) {
     const allowedTypes = ["subscriber", "superchat", "pix", "member"];
     const type = allowedTypes.indexOf(input.type) >= 0 ? input.type : "superchat";
-    const authorName = sanitizeText(input.authorName || "Inscrito do Canal", 45);
+    const modAuthor = moderateAlertText(input.authorName || "Inscrito do Canal", 45);
+    const authorName = modAuthor.hadBlockedContent ? "Apoiador do Canal" : (modAuthor.text || "Inscrito do Canal");
     const amountText = sanitizeText(input.amountText || "", 25);
-    const message = sanitizeText(input.message || "", 200);
+    const modMsg = moderateAlertText(input.message || "", 200);
+    const message = modMsg.hadBlockedContent ? "Obrigado pelo carinho com a live! 🐾" : modMsg.text;
     const avatarUrl = sanitizeText(input.avatarUrl || "", 350);
     const readTts = input.readTts !== false;
     const externalId = sanitizeText(input.externalId || "", 90);
