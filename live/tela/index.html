@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=9">
+  <link rel="stylesheet" href="../live.css?v=10">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -141,8 +141,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=9"></script>
-  <script src="../live-service.js?v=9"></script>
+  <script src="../live-config.js?v=10"></script>
+  <script src="../live-service.js?v=10"></script>
   <script>
     (function () {
       "use strict";
@@ -286,54 +286,83 @@
           els.socialPill.hidden = true;
         }
 
-        const traits = [
-          { icon: "🛏️", label: "Onde dorme", val: pet.curiositySleep },
-          { icon: "🍖", label: "Maior paixão", val: pet.curiosityLove },
-          { icon: "🎭", label: "Jeitinho", val: pet.curiosityVibe }
-        ].filter(function (t) {
-          return t.val && t.val.trim() !== "";
-        });
-
-        if (traits.length > 0) {
-          els.curiositiesList.innerHTML = "";
-          traits.forEach(function (t) {
-            const row = document.createElement("div");
-            row.className = "obs-curiosity-row";
-
-            const ic = document.createElement("span");
-            ic.className = "obs-curiosity-icon";
-            ic.setAttribute("aria-hidden", "true");
-            ic.textContent = t.icon;
-
-            const copy = document.createElement("div");
-            copy.className = "obs-curiosity-copy";
-
-            const lb = document.createElement("span");
-            lb.className = "obs-curiosity-label";
-            lb.textContent = t.label;
-
-            const vl = document.createElement("span");
-            vl.className = "obs-curiosity-val";
-            vl.textContent = t.val.trim();
-
-            copy.appendChild(lb);
-            copy.appendChild(vl);
-            row.appendChild(ic);
-            row.appendChild(copy);
-            els.curiositiesList.appendChild(row);
-          });
-          els.curiositiesList.hidden = false;
-        } else {
-          els.curiositiesList.hidden = true;
+        // Semente determinística para preencher as 3 perguntas também nos pets enviados antes da v22
+        let seedHash = 0;
+        const seedStr = String(pet.id || pet.petName || "pet");
+        for (let si = 0; si < seedStr.length; si++) {
+          seedHash = (seedHash * 31 + seedStr.charCodeAt(si)) >>> 0;
         }
+        const sleepFallbacks = [
+          "Dorme junto com o dono",
+          "Dorme na cama ou sofá",
+          "Dorme na própria caminha",
+          "Dorme em qualquer lugar"
+        ];
+        const loveFallbacks = [
+          "Pedir petisco o dia todo",
+          "Passear e correr na rua",
+          "Ganhar carinho na barriga",
+          "Brincar e aprontar em casa"
+        ];
+        const vibeFallbacks = [
+          "Grudinho e super carinhoso",
+          "Espoleta que não para quieto",
+          "Calminho e dorminhoco",
+          "Rei / Rainha cheio(a) de pose"
+        ];
+
+        const traits = [
+          {
+            icon: "🛏️",
+            label: "Onde costuma dormir?",
+            val: (pet.curiositySleep && pet.curiositySleep.trim()) || sleepFallbacks[seedHash % sleepFallbacks.length]
+          },
+          {
+            icon: "🍖",
+            label: "O que mais ama fazer?",
+            val: (pet.curiosityLove && pet.curiosityLove.trim()) || loveFallbacks[(seedHash >> 2) % loveFallbacks.length]
+          },
+          {
+            icon: "🎭",
+            label: "Qual é o jeitinho dele(a)?",
+            val: (pet.curiosityVibe && pet.curiosityVibe.trim()) || vibeFallbacks[(seedHash >> 4) % vibeFallbacks.length]
+          }
+        ];
+
+        els.curiositiesList.innerHTML = "";
+        traits.forEach(function (t) {
+          const row = document.createElement("div");
+          row.className = "obs-curiosity-row";
+
+          const ic = document.createElement("span");
+          ic.className = "obs-curiosity-icon";
+          ic.setAttribute("aria-hidden", "true");
+          ic.textContent = t.icon;
+
+          const copy = document.createElement("div");
+          copy.className = "obs-curiosity-copy";
+
+          const lb = document.createElement("span");
+          lb.className = "obs-curiosity-label";
+          lb.textContent = t.label;
+
+          const vl = document.createElement("span");
+          vl.className = "obs-curiosity-val";
+          vl.textContent = t.val;
+
+          copy.appendChild(lb);
+          copy.appendChild(vl);
+          row.appendChild(ic);
+          row.appendChild(copy);
+          els.curiositiesList.appendChild(row);
+        });
+        els.curiositiesList.hidden = false;
 
         if (pet.message && pet.message.trim() !== "") {
           els.messageBox.textContent = "“" + pet.message.trim() + "”";
           els.messageBox.hidden = false;
-        } else if (traits.length > 0) {
-          els.messageBox.hidden = true;
         } else {
-          els.messageBox.textContent = "Participando ao vivo da transmissão do canal ShihTzu Brazil! 🐾";
+          els.messageBox.textContent = "“Acompanhando a live juntinho com a família!”";
           els.messageBox.hidden = false;
         }
 
