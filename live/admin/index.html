@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moderação da Live 🔴🐾 — Painel Admin | ShihTzu Brazil</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14110E">
+  <link rel="icon" type="image/png" href="../../logo-shihtzuz.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../live.css?v=1">
+</head>
+<body>
+
+  <!-- Cabeçalho do Painel Admin -->
+  <header class="live-header">
+    <div class="live-header-inner">
+      <a href="../" class="live-brand" aria-label="Ir para página pública da Live">
+        <img src="../../logo-shihtzuz.png" alt="Logo Shihtzuz" class="live-brand-logo">
+        <div class="live-brand-text">
+          <div class="live-brand-title-row">
+            <h1 class="live-brand-title">Moderação Live</h1>
+            <span class="live-pill-badge">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>ADMIN</span>
+            </span>
+          </div>
+          <span class="live-brand-sub">Canal ShihTzu Brazil • Controle em tempo real do OBS</span>
+        </div>
+      </a>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a href="../tela/" target="_blank" rel="noopener" class="store-cta-chip" title="Abrir tela Full HD do OBS em nova aba">
+          <span aria-hidden="true">📺</span>
+          <span>Tela OBS</span>
+        </a>
+        <button type="button" id="logoutAdminBtn" class="store-cta-chip" style="cursor:pointer;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.24);color:#e5ddd0;" hidden>
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Portão de Login por Senha de Administrador -->
+  <section id="loginGate" class="admin-login-wrap" aria-label="Acesso do moderador">
+    <form id="adminLoginForm" class="admin-login-card">
+      <div class="submit-hero-eyebrow" style="color:var(--brand-gold-deep);margin-bottom:0;">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Acesso Restrito • Moderador</span>
+      </div>
+      <h2>Entrar no Painel da Live</h2>
+      <p>Digite sua senha de administrador para aprovar fotos e controlar o carrossel do OBS Studio em tempo real.</p>
+
+      <div id="demoPassHint" class="status-banner status-banner--demo" hidden>
+        <span aria-hidden="true">🔑</span>
+        <span><strong>Modo Demonstração:</strong> senha padrão local: <code id="demoPassCode">shihtzuz-live</code></span>
+      </div>
+
+      <div id="loginErrorBanner" class="status-banner status-banner--error" role="alert" hidden>
+        <span aria-hidden="true">⚠️</span>
+        <span id="loginErrorText"></span>
+      </div>
+
+      <div class="field-group">
+        <label for="adminPasswordInput" class="field-label">Senha de Administrador</label>
+        <input
+          type="password"
+          id="adminPasswordInput"
+          class="field-input"
+          placeholder="Digite a senha do moderador"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <details id="adminEmailDetails" class="admin-email-details">
+        <summary>Usar outro e-mail de administrador (Firebase Auth)</summary>
+        <input
+          type="email"
+          id="adminEmailInput"
+          class="field-input"
+          placeholder="admin@shihtzuz.com.br"
+          autocomplete="username"
+        >
+      </details>
+
+      <button type="submit" id="loginSubmitBtn" class="btn-primary-live">
+        <span id="loginSubmitLabel">🔓 Acessar Painel de Moderação</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- Painel Principal Autenticado -->
+  <main id="adminDashboard" class="admin-main" hidden>
+
+    <!-- Banner de Modo Demonstração + botão rápido para criar pets de exemplo -->
+    <div id="adminDemoBanner" class="status-banner status-banner--demo" style="align-items:center;justify-content:space-between;flex-wrap:wrap;" hidden>
+      <span>🧪 <strong>Modo Demonstração Local:</strong> sincronizando abas neste PC. Cole suas chaves gratuitas do Firebase em <code>live/live-config.js</code> para operar online na Hostinger.</span>
+      <button type="button" id="seedDemoBtn" class="ctrl-btn" style="padding:6px 11px;font-size:0.76rem;">
+        ✨ Carregar 3 pets de teste
+      </button>
+    </div>
+
+    <!-- Barra de Controles Rápidos no Topo -->
+    <section class="admin-toolbar" aria-label="Controles rápidos da transmissão">
+      <div class="toolbar-group">
+        <span class="toolbar-label">⏱️ Tempo por pet no OBS:</span>
+        <div class="interval-pills" id="intervalPills" role="radiogroup" aria-label="Tempo de exibição por pet">
+          <button type="button" class="interval-pill" data-sec="5">5s</button>
+          <button type="button" class="interval-pill" data-sec="6">6s</button>
+          <button type="button" class="interval-pill is-active" data-sec="7">7s</button>
+          <button type="button" class="interval-pill" data-sec="8">8s</button>
+          <button type="button" class="interval-pill" data-sec="9">9s</button>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" id="togglePauseBtn" class="ctrl-btn ctrl-btn--live-on">
+          🟢 Recebendo fotos
+        </button>
+
+        <button type="button" id="toggleSoundBtn" class="ctrl-btn" title="Aviso sonoro quando chegar foto nova pendente">
+          🔔 Som: ON
+        </button>
+
+        <button type="button" id="copyObsTransparentBtn" class="ctrl-btn" title="Copiar link do OBS com fundo transparente">
+          🔗 Copiar URL OBS Transparente
+        </button>
+
+        <button type="button" id="openClearModalBtn" class="ctrl-btn ctrl-btn--danger">
+          🧹 Limpar fila
+        </button>
+      </div>
+    </section>
+
+    <!-- Abas: Pendentes | Aprovados (No Ar) | Recusados -->
+    <nav class="admin-tabs" role="tablist" aria-label="Abas de moderação">
+      <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="pending">
+        <span>⏳ Pendentes</span>
+        <span id="countPendingBadge" class="tab-badge tab-badge--alert">0</span>
+      </button>
+      <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="approved">
+        <span>🟢 Aprovados (No Ar)</span>
+        <span id="countApprovedBadge" class="tab-badge">0</span>
+      </button>
+      <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="rejected">
+        <span>🚫 Recusados</span>
+        <span id="countRejectedBadge" class="tab-badge">0</span>
+      </button>
+    </nav>
+
+    <!-- Lista / Grade de Cards -->
+    <section aria-live="polite">
+      <div id="modCardsGrid" class="mod-grid"></div>
+
+      <div id="modEmptyState" class="admin-empty" hidden>
+        <div style="font-size:2.1rem;" aria-hidden="true">🐾</div>
+        <h3 id="modEmptyTitle">Nenhum envio pendente agora</h3>
+        <p id="modEmptyDesc">Assim que um inscrito enviar uma foto em <strong>shihtzuz.com.br/live</strong>, ela aparece aqui instantaneamente.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Confirmação para Limpar Fila -->
+  <div id="clearQueueDialog" class="live-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="clearDialogTitle" hidden>
+    <div class="live-dialog-card">
+      <h3 id="clearDialogTitle">🧹 Limpar fila da Live</h3>
+      <p>Escolha quais registros deseja remover permanentemente:</p>
+
+      <button type="button" class="ctrl-btn" data-clear="rejected" style="justify-content:center;padding:11px;">
+        Remover apenas Recusados
+      </button>
+      <button type="button" class="ctrl-btn" data-clear="approved" style="justify-content:center;padding:11px;">
+        Tirar todos do ar (limpar Aprovados)
+      </button>
+      <button type="button" class="ctrl-btn ctrl-btn--danger" data-clear="all" style="justify-content:center;padding:11px;">
+        🗑️ Limpar TODA a fila (Pendentes + No Ar + Recusados)
+      </button>
+      <button type="button" id="cancelClearBtn" class="btn-secondary-outline" style="margin-top:4px;">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de Inspeção Ampliada da Foto -->
+  <div id="photoZoomDialog" class="live-dialog-backdrop" role="dialog" aria-modal="true" aria-label="Foto ampliada do pet" hidden>
+    <div class="live-dialog-card" style="max-width:640px;padding:14px;">
+      <div class="framed-pet-stage">
+        <img id="zoomBlurImg" src="" alt="" class="framed-pet-blur" aria-hidden="true">
+        <img id="zoomMainImg" src="" alt="Foto ampliada do pet" class="framed-pet-main">
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <strong id="zoomCaption" style="font-size:0.95rem;"></strong>
+        <button type="button" id="closeZoomBtn" class="ctrl-btn">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../live-config.js?v=2"></script>
+  <script src="../live-service.js?v=2"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const Live = window.ShihtzuzLive;
+      const els = {
+        loginGate: document.getElementById("loginGate"),
+        loginForm: document.getElementById("adminLoginForm"),
+        demoPassHint: document.getElementById("demoPassHint"),
+        demoPassCode: document.getElementById("demoPassCode"),
+        loginErrorBanner: document.getElementById("loginErrorBanner"),
+        loginErrorText: document.getElementById("loginErrorText"),
+        passwordInput: document.getElementById("adminPasswordInput"),
+        emailDetails: document.getElementById("adminEmailDetails"),
+        emailInput: document.getElementById("adminEmailInput"),
+        loginSubmitBtn: document.getElementById("loginSubmitBtn"),
+        loginSubmitLabel: document.getElementById("loginSubmitLabel"),
+        logoutBtn: document.getElementById("logoutAdminBtn"),
+
+        dashboard: document.getElementById("adminDashboard"),
+        adminDemoBanner: document.getElementById("adminDemoBanner"),
+        seedDemoBtn: document.getElementById("seedDemoBtn"),
+        intervalPills: document.getElementById("intervalPills"),
+        togglePauseBtn: document.getElementById("togglePauseBtn"),
+        toggleSoundBtn: document.getElementById("toggleSoundBtn"),
+        copyObsTransparentBtn: document.getElementById("copyObsTransparentBtn"),
+        openClearModalBtn: document.getElementById("openClearModalBtn"),
+
+        countPendingBadge: document.getElementById("countPendingBadge"),
+        countApprovedBadge: document.getElementById("countApprovedBadge"),
+        countRejectedBadge: document.getElementById("countRejectedBadge"),
+
+        modCardsGrid: document.getElementById("modCardsGrid"),
+        modEmptyState: document.getElementById("modEmptyState"),
+        modEmptyTitle: document.getElementById("modEmptyTitle"),
+        modEmptyDesc: document.getElementById("modEmptyDesc"),
+
+        clearDialog: document.getElementById("clearQueueDialog"),
+        cancelClearBtn: document.getElementById("cancelClearBtn"),
+
+        zoomDialog: document.getElementById("photoZoomDialog"),
+        zoomBlurImg: document.getElementById("zoomBlurImg"),
+        zoomMainImg: document.getElementById("zoomMainImg"),
+        zoomCaption: document.getElementById("zoomCaption"),
+        closeZoomBtn: document.getElementById("closeZoomBtn"),
+
+        toast: document.getElementById("adminToast")
+      };
+
+      const state = {
+        activeTab: "pending",
+        allPets: [],
+        knownPendingIds: new Set(),
+        initialLoadDone: false,
+        soundEnabled: true,
+        settings: {
+          intervalSeconds: Live.config.defaultIntervalSeconds || 7,
+          acceptingSubmissions: true
+        },
+        unsubPets: null,
+        unsubSettings: null,
+        toastTimer: null
+      };
+
+      els.emailInput.value = Live.config.adminEmail || "admin@shihtzuz.com.br";
+
+      if (!Live.isFirebaseConfigured()) {
+        els.demoPassHint.hidden = false;
+        els.demoPassCode.textContent = Live.config.demoAdminPassword || "shihtzuz-live";
+        els.emailDetails.hidden = true;
+        els.adminDemoBanner.hidden = false;
+      }
+
+      function showToast(msg) {
+        clearTimeout(state.toastTimer);
+        els.toast.textContent = msg;
+        els.toast.hidden = false;
+        state.toastTimer = setTimeout(function () {
+          els.toast.hidden = true;
+        }, 2800);
+      }
+
+      function playNewPendingChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.25);
+        } catch (e) {
+          // ignora caso o navegador bloqueie áudio antes de interação
+        }
+      }
+
+      function renderToolbarSettings() {
+        const sec = state.settings.intervalSeconds;
+        els.intervalPills.querySelectorAll(".interval-pill").forEach(function (btn) {
+          const active = Number(btn.dataset.sec) === sec;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-checked", active ? "true" : "false");
+        });
+
+        if (state.settings.acceptingSubmissions) {
+          els.togglePauseBtn.className = "ctrl-btn ctrl-btn--live-on";
+          els.togglePauseBtn.textContent = "🟢 Recebendo fotos (Pausar)";
+        } else {
+          els.togglePauseBtn.className = "ctrl-btn ctrl-btn--paused";
+          els.togglePauseBtn.textContent = "⏸️ Envios pausados (Retomar)";
+        }
+      }
+
+      function renderCards() {
+        const pending = [];
+        const approved = [];
+        const rejected = [];
+
+        state.allPets.forEach(function (p) {
+          if (p.status === "approved") approved.push(p);
+          else if (p.status === "rejected") rejected.push(p);
+          else pending.push(p);
+        });
+
+        // Aprovados ordenados do mais recente aprovado para o mais antigo no painel
+        approved.sort(function (a, b) {
+          return (b.approvedAtMs || b.createdAtMs) - (a.approvedAtMs || a.createdAtMs);
+        });
+
+        els.countPendingBadge.textContent = String(pending.length);
+        els.countApprovedBadge.textContent = String(approved.length);
+        els.countRejectedBadge.textContent = String(rejected.length);
+
+        const listByTab = {
+          pending: pending,
+          approved: approved,
+          rejected: rejected
+        };
+        const visibleList = listByTab[state.activeTab] || [];
+
+        els.modCardsGrid.innerHTML = "";
+
+        if (visibleList.length === 0) {
+          els.modEmptyState.hidden = false;
+          if (state.activeTab === "pending") {
+            els.modEmptyTitle.textContent = "Nenhum envio pendente na fila";
+            els.modEmptyDesc.textContent = "Novas fotos enviadas pelos inscritos em shihtzuz.com.br/live aparecem aqui em tempo real.";
+          } else if (state.activeTab === "approved") {
+            els.modEmptyTitle.textContent = "Nenhum pet aprovado no ar ainda";
+            els.modEmptyDesc.textContent = "Enquanto esta aba estiver vazia, o OBS exibe a tela elegante de espera convidando os inscritos.";
+          } else {
+            els.modEmptyTitle.textContent = "Nenhum envio recusado";
+            els.modEmptyDesc.textContent = "Fotos recusadas durante a moderação ficam guardadas aqui caso queira revisar ou excluir.";
+          }
+          return;
+        }
+
+        els.modEmptyState.hidden = true;
+        const frag = document.createDocumentFragment();
+
+        visibleList.forEach(function (pet) {
+          const card = document.createElement("article");
+          card.className = "mod-card mod-card--" + pet.status;
+
+          const media = document.createElement("div");
+          media.className = "mod-card-media";
+          media.title = "Clique para ampliar a foto";
+
+          const blurImg = document.createElement("img");
+          blurImg.className = "framed-pet-blur";
+          blurImg.src = pet.photoData;
+          blurImg.alt = "";
+          blurImg.setAttribute("aria-hidden", "true");
+
+          const mainImg = document.createElement("img");
+          mainImg.className = "framed-pet-main";
+          mainImg.src = pet.photoData;
+          mainImg.alt = "Foto de " + pet.petName;
+
+          const statusChip = document.createElement("span");
+          statusChip.className = "mod-card-status-chip mod-card-status-chip--" + pet.status;
+          statusChip.textContent =
+            pet.status === "approved"
+              ? "No Ar"
+              : pet.status === "rejected"
+              ? "Recusado"
+              : "Pendente";
+
+          const timeChip = document.createElement("span");
+          timeChip.className = "mod-card-time";
+          timeChip.textContent = "🕒 " + Live.formatTimeHHMM(pet.createdAtMs);
+
+          media.appendChild(blurImg);
+          media.appendChild(mainImg);
+          media.appendChild(statusChip);
+          media.appendChild(timeChip);
+
+          media.addEventListener("click", function () {
+            els.zoomBlurImg.src = pet.photoData;
+            els.zoomMainImg.src = pet.photoData;
+            els.zoomCaption.textContent = "🐾 " + pet.petName + " — " + pet.tutorCity;
+            els.zoomDialog.hidden = false;
+          });
+
+          const body = document.createElement("div");
+          body.className = "mod-card-body";
+
+          const title = document.createElement("h3");
+          title.className = "mod-pet-name";
+          title.textContent = "🐾 " + pet.petName;
+
+          const tutor = document.createElement("p");
+          tutor.className = "mod-tutor-city";
+          tutor.textContent = "👤 " + pet.tutorCity;
+
+          body.appendChild(title);
+          body.appendChild(tutor);
+
+          if (pet.message) {
+            const msg = document.createElement("p");
+            msg.className = "mod-message";
+            msg.textContent = "“" + pet.message + "”";
+            body.appendChild(msg);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "mod-actions";
+
+          const approveBtn = document.createElement("button");
+          approveBtn.type = "button";
+          approveBtn.className = "mod-btn mod-btn--approve";
+          approveBtn.textContent = pet.status === "approved" ? "⚡ Priorizar" : "✅ Aprovar";
+          approveBtn.title =
+            pet.status === "approved"
+              ? "Atualiza prioridade para entrar na próxima troca do OBS"
+              : "Aprovar e colocar no carrossel da Live";
+          approveBtn.addEventListener("click", async function () {
+            approveBtn.disabled = true;
+            try {
+              await Live.setPetStatus(pet.id, "approved");
+              showToast("✅ " + pet.petName + " aprovado para a tela do OBS!");
+            } catch (err) {
+              showToast("⚠️ Erro ao aprovar: " + (err.message || ""));
+              approveBtn.disabled = false;
+            }
+          });
+
+          const rejectBtn = document.createElement("button");
+          rejectBtn.type = "button";
+          rejectBtn.className = "mod-btn mod-btn--reject";
+          rejectBtn.textContent = pet.status === "approved" ? "⏸️ Tirar do Ar" : "🚫 Recusar";
+          if (pet.status === "rejected") {
+            rejectBtn.disabled = true;
+            rejectBtn.style.opacity = "0.45";
+          }
+          rejectBtn.addEventListener("click", async function () {
+            rejectBtn.disabled = true;
+            try {
+              await Live.setPetStatus(pet.id, "rejected");
+              showToast("🚫 " + pet.petName + " movido para Recusados.");
+            } catch (err) {
+              showToast("⚠️ Erro ao recusar: " + (err.message || ""));
+              rejectBtn.disabled = false;
+            }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mod-btn mod-btn--delete";
+          delBtn.textContent = "🗑️";
+          delBtn.title = "Excluir permanentemente";
+          delBtn.setAttribute("aria-label", "Excluir envio de " + pet.petName);
+          delBtn.addEventListener("click", async function () {
+            delBtn.disabled = true;
+            try {
+              await Live.deletePet(pet.id);
+              showToast("🗑️ Envio de " + pet.petName + " excluído.");
+            } catch (err) {
+              showToast("⚠️ Erro ao excluir: " + (err.message || ""));
+              delBtn.disabled = false;
+            }
+          });
+
+          actions.appendChild(approveBtn);
+          actions.appendChild(rejectBtn);
+          actions.appendChild(delBtn);
+          body.appendChild(actions);
+
+          card.appendChild(media);
+          card.appendChild(body);
+          frag.appendChild(card);
+        });
+
+        els.modCardsGrid.appendChild(frag);
+      }
+
+      function startRealtimeSubscriptions() {
+        stopRealtimeSubscriptions();
+        state.initialLoadDone = false;
+
+        state.unsubSettings = Live.subscribeSettings(function (s) {
+          state.settings = s;
+          renderToolbarSettings();
+        });
+
+        state.unsubPets = Live.subscribeAllPetsAdmin(
+          function (pets) {
+            let hasBrandNewPending = false;
+            const nextPendingIds = new Set();
+
+            pets.forEach(function (p) {
+              if (p.status === "pending") {
+                nextPendingIds.add(p.id);
+                if (state.initialLoadDone && !state.knownPendingIds.has(p.id)) {
+                  hasBrandNewPending = true;
+                }
+              }
+            });
+
+            state.knownPendingIds = nextPendingIds;
+            state.initialLoadDone = true;
+            state.allPets = pets;
+            renderCards();
+
+            if (hasBrandNewPending) {
+              playNewPendingChime();
+              showToast("🐾 Nova foto pendente acabou de chegar!");
+            }
+          },
+          function (err) {
+            showToast("⚠️ Permissão negada ou erro de conexão: " + (err.message || ""));
+          }
+        );
+      }
+
+      function stopRealtimeSubscriptions() {
+        if (state.unsubPets) {
+          state.unsubPets();
+          state.unsubPets = null;
+        }
+        if (state.unsubSettings) {
+          state.unsubSettings();
+          state.unsubSettings = null;
+        }
+      }
+
+      Live.onAdminAuthChanged(function (user) {
+        if (user) {
+          els.loginGate.hidden = true;
+          els.dashboard.hidden = false;
+          els.logoutBtn.hidden = false;
+          startRealtimeSubscriptions();
+        } else {
+          stopRealtimeSubscriptions();
+          els.dashboard.hidden = true;
+          els.logoutBtn.hidden = true;
+          els.loginGate.hidden = false;
+        }
+      });
+
+      els.loginForm.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        els.loginErrorBanner.hidden = true;
+        els.loginSubmitBtn.disabled = true;
+        els.loginSubmitLabel.textContent = "Verificando senha...";
+
+        try {
+          await Live.signInAdmin(els.emailInput.value, els.passwordInput.value);
+          els.passwordInput.value = "";
+        } catch (err) {
+          els.loginErrorText.textContent = err.message || "Falha ao autenticar.";
+          els.loginErrorBanner.hidden = false;
+        } finally {
+          els.loginSubmitBtn.disabled = false;
+          els.loginSubmitLabel.textContent = "🔓 Acessar Painel de Moderação";
+        }
+      });
+
+      els.logoutBtn.addEventListener("click", async function () {
+        await Live.signOutAdmin();
+      });
+
+      // Abas Pendentes / Aprovados / Recusados
+      document.querySelectorAll(".admin-tab").forEach(function (tabBtn) {
+        tabBtn.addEventListener("click", function () {
+          state.activeTab = tabBtn.dataset.tab;
+          document.querySelectorAll(".admin-tab").forEach(function (b) {
+            const active = b === tabBtn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          renderCards();
+        });
+      });
+
+      // Seletor de tempo 5s..9s
+      els.intervalPills.addEventListener("click", async function (ev) {
+        const pill = ev.target.closest(".interval-pill");
+        if (!pill) return;
+        const sec = Number(pill.dataset.sec);
+        try {
+          await Live.updateSettings({ intervalSeconds: sec });
+          showToast("⏱️ Tempo do carrossel no OBS atualizado para " + sec + " segundos!");
+        } catch (err) {
+          showToast("⚠️ Erro ao salvar tempo: " + (err.message || ""));
+        }
+      });
+
+      // Pausar / retomar novas entradas
+      els.togglePauseBtn.addEventListener("click", async function () {
+        const nextVal = !state.settings.acceptingSubmissions;
+        try {
+          await Live.updateSettings({ acceptingSubmissions: nextVal });
+          showToast(
+            nextVal
+              ? "🟢 Envios de fotos liberados para os inscritos!"
+              : "⏸️ Novos envios pausados temporariamente."
+          );
+        } catch (err) {
+          showToast("⚠️ Erro ao alterar status da fila.");
+        }
+      });
+
+      // Som ON/OFF
+      els.toggleSoundBtn.addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        els.toggleSoundBtn.textContent = state.soundEnabled ? "🔔 Som: ON" : "🔕 Som: OFF";
+      });
+
+      // Copiar URL OBS Transparente
+      els.copyObsTransparentBtn.addEventListener("click", async function () {
+        const obsUrl = new URL("../tela/?bg=transparent", window.location.href).href;
+        try {
+          await navigator.clipboard.writeText(obsUrl);
+          showToast("🔗 Link OBS transparente copiado!");
+        } catch (e) {
+          window.prompt("Copie o link da Tela OBS com fundo transparente:", obsUrl);
+        }
+      });
+
+      // Popular 3 pets de exemplo no Modo Demonstração
+      if (els.seedDemoBtn) {
+        els.seedDemoBtn.addEventListener("click", function () {
+          const count = Live.seedDemoPets();
+          if (count > 0) {
+            showToast("✨ " + count + " pets de exemplo adicionados (vertical, horizontal e quadrado)!");
+          }
+        });
+      }
+
+      // Modal Limpar Fila
+      els.openClearModalBtn.addEventListener("click", function () {
+        els.clearDialog.hidden = false;
+      });
+      els.cancelClearBtn.addEventListener("click", function () {
+        els.clearDialog.hidden = true;
+      });
+      els.clearDialog.querySelectorAll("[data-clear]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const mode = btn.dataset.clear;
+          btn.disabled = true;
+          try {
+            const removed = await Live.clearPetsByFilter(mode);
+            els.clearDialog.hidden = true;
+            showToast("🧹 " + removed + " registro(s) removido(s) com sucesso.");
+          } catch (err) {
+            showToast("⚠️ Erro ao limpar fila: " + (err.message || ""));
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      // Fechar modal de zoom
+      els.closeZoomBtn.addEventListener("click", function () {
+        els.zoomDialog.hidden = true;
+      });
+      [els.clearDialog, els.zoomDialog].forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (ev) {
+          if (ev.target === backdrop) backdrop.hidden = true;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

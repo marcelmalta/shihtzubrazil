@@ -1,4 +1,6 @@
-# Regras de cache para Hostinger (Apache / LiteSpeed) — Shihtzuz
+# Regras de cache e rotas para Hostinger (Apache / LiteSpeed) — Shihtzuz
+DirectoryIndex index.html
+
 <IfModule mod_headers.c>
   <FilesMatch "\.(html|htm|js|css)$">
     Header set Cache-Control "no-cache, must-revalidate"

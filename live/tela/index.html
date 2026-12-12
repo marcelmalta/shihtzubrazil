@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="obs-html">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>Tela OBS Live 1920x1080 🔴🐾 — ShihTzu Brazil</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../../logo-shihtzuz.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../live.css?v=1">
+  <script>
+    // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var bg = (params.get("bg") || "").toLowerCase();
+      if (bg === "transparent" || bg === "transparente" || params.get("transparent") === "1") {
+        document.documentElement.classList.add("obs-transparent");
+      }
+    })();
+  </script>
+</head>
+<body class="obs-body">
+
+  <div class="obs-viewport">
+    <main id="obsStage" class="obs-stage" aria-live="polite">
+
+      <!-- 1. TELA DE ESPERA (Exibida quando ainda não há pets aprovados no ar) -->
+      <section id="obsWaitingView" class="obs-waiting">
+        <div class="obs-waiting-left">
+          <div class="obs-waiting-brand">
+            <img src="../../logo-shihtzuz.png" alt="Logo ShihTzu Brazil">
+            <div>
+              <div class="obs-channel-name" style="font-size:1.75rem;">ShihTzu Brazil</div>
+              <div class="obs-live-chip" style="margin-top:6px;">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>MURAL DOS INSCRITOS AO VIVO</span>
+              </div>
+            </div>
+          </div>
+
+          <h1 class="obs-waiting-title">Seu pet na tela da nossa Live! 🐾</h1>
+          <p class="obs-waiting-sub">Aponte a câmera do celular para o QR Code ao lado ou acesse o endereço abaixo para enviar a primeira foto de hoje:</p>
+
+          <div class="obs-waiting-url-pill">
+            <span aria-hidden="true">📸</span>
+            <span>shihtzuz.com.br/live</span>
+          </div>
+        </div>
+
+        <div class="obs-waiting-qr">
+          <div id="waitingQrContainer" class="obs-waiting-qr-svg" aria-hidden="true"></div>
+          <span>Escaneie e participe</span>
+        </div>
+      </section>
+
+      <!-- 2. CARROSSEL CONTÍNUO FULL HD (Exibido automaticamente quando há pets aprovados) -->
+      <section id="obsShowcaseView" class="obs-showcase" hidden>
+        <!-- Moldura padronizada: foto ampliada com blur ao fundo + foto inteira nítida centralizada -->
+        <div class="obs-frame-wrap">
+          <div class="obs-frame-inner">
+            <span id="obsPriorityRibbon" class="obs-priority-ribbon" hidden>✨ Novo na Live</span>
+            <img id="obsBlurImg" src="" alt="" class="obs-photo-blur" aria-hidden="true">
+            <div class="obs-photo-vignette" aria-hidden="true"></div>
+            <img id="obsMainImg" src="" alt="Foto do pet na Live" class="obs-photo-main">
+          </div>
+        </div>
+
+        <!-- Coluna lateral: Dados do Pet + Card fixo de QR Code -->
+        <div class="obs-side-panel">
+          <article class="obs-pet-card">
+            <header class="obs-channel-bar">
+              <div class="obs-channel-id">
+                <img src="../../logo-shihtzuz.png" alt="ShihTzu Brazil" class="obs-channel-logo">
+                <div>
+                  <div class="obs-channel-name">ShihTzu Brazil</div>
+                  <div class="obs-channel-tag">Pets dos Inscritos</div>
+                </div>
+              </div>
+
+              <div class="obs-live-chip">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>AO VIVO</span>
+              </div>
+            </header>
+
+            <div class="obs-pet-details">
+              <span class="obs-pet-label">🐾 Estrela da Live</span>
+              <h2 id="obsPetName" class="obs-pet-name"></h2>
+              <div class="obs-tutor-row">
+                <span aria-hidden="true">📍</span>
+                <span id="obsTutorCity"></span>
+              </div>
+              <div id="obsMessageBox" class="obs-message-box"></div>
+            </div>
+
+            <footer class="obs-queue-footer">
+              <span id="obsQueueCounter">Pet no ar</span>
+              <span id="obsTimerBadge">Troca automática</span>
+            </footer>
+
+            <div class="obs-progress-track" aria-hidden="true">
+              <div id="obsProgressBar" class="obs-progress-bar"></div>
+            </div>
+          </article>
+
+          <aside class="obs-cta-card" aria-label="Como enviar a foto do seu pet">
+            <div id="showcaseQrContainer" class="obs-qr-box" aria-hidden="true"></div>
+            <div class="obs-cta-copy">
+              <span class="obs-cta-kicker">Participe pelo celular</span>
+              <span class="obs-cta-title">Envie a foto do seu pet em:</span>
+              <span class="obs-cta-url">shihtzuz.com.br/live</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="../live-config.js?v=2"></script>
+  <script src="../live-service.js?v=2"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const Live = window.ShihtzuzLive;
+      const els = {
+        stage: document.getElementById("obsStage"),
+        waitingView: document.getElementById("obsWaitingView"),
+        showcaseView: document.getElementById("obsShowcaseView"),
+        waitingQrContainer: document.getElementById("waitingQrContainer"),
+        showcaseQrContainer: document.getElementById("showcaseQrContainer"),
+        priorityRibbon: document.getElementById("obsPriorityRibbon"),
+        blurImg: document.getElementById("obsBlurImg"),
+        mainImg: document.getElementById("obsMainImg"),
+        petName: document.getElementById("obsPetName"),
+        tutorCity: document.getElementById("obsTutorCity"),
+        messageBox: document.getElementById("obsMessageBox"),
+        queueCounter: document.getElementById("obsQueueCounter"),
+        timerBadge: document.getElementById("obsTimerBadge"),
+        progressBar: document.getElementById("obsProgressBar")
+      };
+
+      // Escala automática para caber em janelas menores de teste, mantendo 1:1 (scale=1) em 1920x1080 no OBS
+      function fitStageToViewport() {
+        const vw = window.innerWidth || 1920;
+        const vh = window.innerHeight || 1080;
+        const scale = Math.min(vw / 1920, vh / 1080);
+        els.stage.style.transform = Math.abs(scale - 1) < 0.005 ? "none" : "scale(" + scale.toFixed(4) + ")";
+      }
+      window.addEventListener("resize", fitStageToViewport);
+      fitStageToViewport();
+
+      // Renderiza QR Code vetorial nítido para https://shihtzuz.com.br/live
+      try {
+        const qrSvg = Live.renderQrSvg(Live.config.livePublicUrl || "https://shihtzuz.com.br/live", {
+          darkColor: "#14110e",
+          lightColor: "#ffffff",
+          margin: 2
+        });
+        els.waitingQrContainer.innerHTML = qrSvg;
+        els.showcaseQrContainer.innerHTML = qrSvg;
+      } catch (err) {
+        console.error("Erro ao renderizar QR Code:", err);
+      }
+
+      const state = {
+        approvedPets: [],
+        shownSignatures: new Set(),
+        currentPet: null,
+        currentSig: null,
+        loopIndex: -1,
+        intervalSeconds: Live.config.defaultIntervalSeconds || 7,
+        slideStartMs: 0,
+        isTransitioning: false,
+        rafId: null
+      };
+
+      function getPetSig(pet) {
+        return pet.id + ":" + String(pet.approvedAtMs || pet.createdAtMs || 0);
+      }
+
+      function preloadPhoto(src) {
+        return new Promise(function (resolve) {
+          if (!src) {
+            resolve();
+            return;
+          }
+          const im = new Image();
+          im.onload = function () {
+            resolve();
+          };
+          im.onerror = function () {
+            resolve();
+          };
+          im.src = src;
+        });
+      }
+
+      // Seleciona o próximo pet priorizando novos aprovados antes de repetir o loop
+      function pickNextPet() {
+        const list = state.approvedPets;
+        if (list.length === 0) return null;
+
+        // 1. Prioridade máxima: pets recém-aprovados (ou re-priorizados) ainda não exibidos
+        const unshown = list.filter(function (p) {
+          return !state.shownSignatures.has(getPetSig(p));
+        });
+
+        if (unshown.length > 0) {
+          // Ordem FIFO de aprovação para exibir cada novo aprovado na sequência
+          unshown.sort(function (a, b) {
+            return (a.approvedAtMs || a.createdAtMs) - (b.approvedAtMs || b.createdAtMs);
+          });
+          return { pet: unshown[0], isFirstAiring: true };
+        }
+
+        // 2. Todos já apareceram ao menos 1 vez -> gira o loop contínuo sem repetir o mesmo seguido
+        if (list.length === 1) {
+          state.loopIndex = 0;
+          return { pet: list[0], isFirstAiring: false };
+        }
+
+        let nextIdx = (state.loopIndex + 1) % list.length;
+        if (state.currentPet && list[nextIdx].id === state.currentPet.id) {
+          nextIdx = (nextIdx + 1) % list.length;
+        }
+        state.loopIndex = nextIdx;
+        return { pet: list[nextIdx], isFirstAiring: false };
+      }
+
+      function applyPetToDom(pet, isFirstAiring) {
+        const idxInList = state.approvedPets.findIndex(function (p) {
+          return p.id === pet.id;
+        });
+
+        els.blurImg.src = pet.photoData;
+        els.mainImg.src = pet.photoData;
+        els.mainImg.alt = "Foto de " + pet.petName;
+        els.petName.textContent = pet.petName;
+        els.tutorCity.textContent = pet.tutorCity;
+
+        if (pet.message && pet.message.trim() !== "") {
+          els.messageBox.textContent = "“" + pet.message.trim() + "”";
+        } else {
+          els.messageBox.textContent = "Participando ao vivo da transmissão do canal ShihTzu Brazil! 🐾";
+        }
+
+        els.priorityRibbon.hidden = !isFirstAiring;
+
+        const posLabel = idxInList >= 0 ? idxInList + 1 : 1;
+        els.queueCounter.textContent =
+          "🐾 " + posLabel + " de " + state.approvedPets.length + " na vitrine da Live";
+        els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por pet";
+      }
+
+      async function transitionToNext(immediate) {
+        if (state.isTransitioning) return;
+
+        if (state.approvedPets.length === 0) {
+          state.currentPet = null;
+          state.currentSig = null;
+          els.showcaseView.hidden = true;
+          els.waitingView.hidden = false;
+          els.progressBar.style.width = "0%";
+          return;
+        }
+
+        const pick = pickNextPet();
+        if (!pick) return;
+
+        // Se só há 1 pet aprovado e ele já está na tela, apenas reinicia o ciclo sem piscar a imagem
+        const nextSig = getPetSig(pick.pet);
+        if (
+          state.currentPet &&
+          state.approvedPets.length === 1 &&
+          state.currentSig === nextSig &&
+          !els.showcaseView.hidden
+        ) {
+          els.priorityRibbon.hidden = true;
+          els.queueCounter.textContent = "🐾 1 de 1 na vitrine da Live";
+          els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por pet";
+          state.slideStartMs = performance.now();
+          return;
+        }
+
+        state.isTransitioning = true;
+        await preloadPhoto(pick.pet.photoData);
+
+        const wasWaiting = els.showcaseView.hidden;
+        if (!wasWaiting && !immediate) {
+          els.showcaseView.classList.add("is-transitioning");
+          await new Promise(function (r) {
+            setTimeout(r, 480);
+          });
+        }
+
+        // Revalida caso a fila tenha sido esvaziada durante o fade
+        if (state.approvedPets.length === 0) {
+          state.currentPet = null;
+          state.currentSig = null;
+          els.showcaseView.classList.remove("is-transitioning");
+          els.showcaseView.hidden = true;
+          els.waitingView.hidden = false;
+          state.isTransitioning = false;
+          return;
+        }
+
+        state.currentPet = pick.pet;
+        state.currentSig = nextSig;
+        state.shownSignatures.add(nextSig);
+        const idx = state.approvedPets.findIndex(function (p) {
+          return p.id === pick.pet.id;
+        });
+        if (idx >= 0) state.loopIndex = idx;
+
+        applyPetToDom(pick.pet, pick.isFirstAiring);
+
+        els.waitingView.hidden = true;
+        els.showcaseView.hidden = false;
+
+        // Força reflow antes de remover classe de transição para fade-in suave
+        void els.showcaseView.offsetWidth;
+        els.showcaseView.classList.remove("is-transitioning");
+
+        state.slideStartMs = performance.now();
+        els.progressBar.style.width = "0%";
+        state.isTransitioning = false;
+      }
+
+      function tickLoop(now) {
+        if (state.currentPet && state.approvedPets.length > 0 && !state.isTransitioning) {
+          const durationMs = state.intervalSeconds * 1000;
+          const elapsed = Math.max(0, now - state.slideStartMs);
+          const pct = Math.min(100, (elapsed / durationMs) * 100);
+          els.progressBar.style.width = pct.toFixed(1) + "%";
+
+          if (elapsed >= durationMs) {
+            transitionToNext(false);
+          }
+        }
+        state.rafId = requestAnimationFrame(tickLoop);
+      }
+
+      state.rafId = requestAnimationFrame(tickLoop);
+
+      // Escuta alterações de tempo (5s a 9s) em tempo real do painel admin
+      Live.subscribeSettings(function (settings) {
+        state.intervalSeconds = settings.intervalSeconds || 7;
+        if (state.currentPet) {
+          els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por pet";
+        }
+      });
+
+      // Escuta pets aprovados em tempo real
+      Live.subscribeApprovedPets(function (approvedList) {
+        state.approvedPets = approvedList;
+
+        // Limpa assinaturas antigas de itens que saíram da fila (para que se forem re-aprovados voltem com prioridade)
+        const activeSigs = new Set(approvedList.map(getPetSig));
+        Array.from(state.shownSignatures).forEach(function (sig) {
+          if (!activeSigs.has(sig)) {
+            state.shownSignatures.delete(sig);
+          }
+        });
+
+        if (approvedList.length === 0) {
+          transitionToNext(true);
+          return;
+        }
+
+        // Se estava na tela de espera, entra no ar imediatamente
+        if (!state.currentPet) {
+          transitionToNext(true);
+          return;
+        }
+
+        // Se o pet atualmente na tela foi removido/excluído pelo moderador, troca imediatamente
+        const stillOnAir = approvedList.find(function (p) {
+          return p.id === state.currentPet.id;
+        });
+        if (!stillOnAir) {
+          transitionToNext(true);
+          return;
+        }
+
+        // Atualiza dados/contador do card atual sem interromper o tempo
+        state.currentPet = stillOnAir;
+        const idxInList = approvedList.findIndex(function (p) {
+          return p.id === stillOnAir.id;
+        });
+        els.queueCounter.textContent =
+          "🐾 " + (idxInList + 1) + " de " + approvedList.length + " na vitrine da Live";
+      });
+    })();
+  </script>
+</body>
+</html>

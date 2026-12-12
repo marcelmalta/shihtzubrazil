@@ -1,0 +1,1204 @@
+/**
+ * ============================================================================
+ * SERVIÇO COMPARTILHADO DA SEÇÃO LIVE — SHIHTZUZ / CANAL SHIHTZU BRAZIL
+ * ============================================================================
+ * - Sincronização em tempo real via Firebase Firestore (plano gratuito Spark)
+ * - Autenticação segura do moderador via Firebase Authentication (E-mail/Senha)
+ * - Fallback automático para Modo Demonstração Local (BroadcastChannel + localStorage)
+ *   enquanto as chaves do Firebase ainda não tiverem sido coladas em live-config.js
+ * - Compressão automática de fotos no navegador (Canvas WebP/JPEG ~80-170 KB)
+ * - Gerador vetorial nativo de QR Code (ISO/IEC 18004 SVG) sem depender de APIs externas
+ * ============================================================================
+ */
+(function () {
+  "use strict";
+
+  const CFG = Object.assign(
+    {
+      channelName: "ShihTzu Brazil",
+      siteDomain: "shihtzuz.com.br",
+      livePublicUrl: "https://shihtzuz.com.br/live",
+      storeUrl: "../",
+      adminEmail: "admin@shihtzuz.com.br",
+      demoAdminPassword: "shihtzuz-live",
+      cooldownSeconds: 180,
+      defaultIntervalSeconds: 7,
+      maxImageDimension: 1080,
+      targetImageQuality: 0.78,
+      maxPhotoDataChars: 420000,
+      firebaseConfig: {}
+    },
+    window.SHIHTZUZ_LIVE_CONFIG || {}
+  );
+
+  const STORAGE_KEYS = {
+    cooldown: "shihtzuz_live_last_submit_v1",
+    demoPets: "shihtzuz_live_demo_pets_v1",
+    demoSettings: "shihtzuz_live_demo_settings_v1",
+    demoAuth: "shihtzuz_live_demo_auth_v1"
+  };
+
+  const CHANNEL_NAME = "shihtzuz_live_sync_v1";
+  const FIREBASE_CDN_BASE = "https://www.gstatic.com/firebasejs/10.14.1";
+
+  function clampInterval(val) {
+    const n = Math.round(Number(val) || CFG.defaultIntervalSeconds || 7);
+    return Math.min(9, Math.max(5, n));
+  }
+
+  function isFirebaseConfigured() {
+    const fc = CFG.firebaseConfig || {};
+    const key = String(fc.apiKey || "").trim();
+    const pid = String(fc.projectId || "").trim();
+    if (!key || !pid) return false;
+    if (key.indexOf("COLE_") === 0 || pid.indexOf("COLE_") === 0) return false;
+    return true;
+  }
+
+  /* ==========================================================================
+     MODO DEMONSTRAÇÃO LOCAL (BroadcastChannel + localStorage)
+     ========================================================================== */
+  const demoBus = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+  const demoListeners = {
+    pets: new Set(),
+    settings: new Set(),
+    auth: new Set()
+  };
+
+  function readDemoSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.demoSettings);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          intervalSeconds: clampInterval(parsed.intervalSeconds),
+          acceptingSubmissions: parsed.acceptingSubmissions !== false,
+          updatedAtMs: Number(parsed.updatedAtMs) || Date.now()
+        };
+      }
+    } catch (e) {
+      // ignora erro de leitura
+    }
+    return {
+      intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
+      acceptingSubmissions: true,
+      updatedAtMs: Date.now()
+    };
+  }
+
+  function writeDemoSettings(next) {
+    const current = readDemoSettings();
+    const merged = {
+      intervalSeconds: next.intervalSeconds !== undefined ? clampInterval(next.intervalSeconds) : current.intervalSeconds,
+      acceptingSubmissions: next.acceptingSubmissions !== undefined ? Boolean(next.acceptingSubmissions) : current.acceptingSubmissions,
+      updatedAtMs: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEYS.demoSettings, JSON.stringify(merged));
+    notifyDemo("settings");
+    if (demoBus) demoBus.postMessage({ type: "settings" });
+    return merged;
+  }
+
+  function readDemoPets() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.demoPets);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (e) {
+      // ignora erro de leitura
+    }
+    return [];
+  }
+
+  function writeDemoPets(list) {
+    localStorage.setItem(STORAGE_KEYS.demoPets, JSON.stringify(list));
+    notifyDemo("pets");
+    if (demoBus) demoBus.postMessage({ type: "pets" });
+  }
+
+  function isDemoAdminLogged() {
+    try {
+      return sessionStorage.getItem(STORAGE_KEYS.demoAuth) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function notifyDemo(kind) {
+    if (kind === "settings" || kind === "all") {
+      const s = readDemoSettings();
+      demoListeners.settings.forEach(function (fn) {
+        fn(s);
+      });
+    }
+    if (kind === "pets" || kind === "all") {
+      const pets = readDemoPets();
+      demoListeners.pets.forEach(function (fn) {
+        fn(pets);
+      });
+    }
+    if (kind === "auth" || kind === "all") {
+      const authed = isDemoAdminLogged();
+      demoListeners.auth.forEach(function (fn) {
+        fn(authed ? { email: "demo@shihtzuz.com.br", isDemo: true } : null);
+      });
+    }
+  }
+
+  if (demoBus) {
+    demoBus.addEventListener("message", function (ev) {
+      const t = ev && ev.data && ev.data.type;
+      if (t === "pets" || t === "settings") {
+        notifyDemo(t);
+      }
+    });
+  }
+
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === STORAGE_KEYS.demoPets) notifyDemo("pets");
+    if (ev.key === STORAGE_KEYS.demoSettings) notifyDemo("settings");
+  });
+
+  /* ==========================================================================
+     CARREGAMENTO PREGUIÇOSO DO FIREBASE MODULAR (CDN OFICIAL GSTATIC)
+     ========================================================================== */
+  let fbPromise = null;
+
+  function loadFirebase() {
+    if (fbPromise) return fbPromise;
+    fbPromise = Promise.all([
+      import(FIREBASE_CDN_BASE + "/firebase-app.js"),
+      import(FIREBASE_CDN_BASE + "/firebase-firestore.js"),
+      import(FIREBASE_CDN_BASE + "/firebase-auth.js")
+    ]).then(function (mods) {
+      const appMod = mods[0];
+      const fsMod = mods[1];
+      const authMod = mods[2];
+
+      const app = appMod.getApps().length > 0
+        ? appMod.getApp()
+        : appMod.initializeApp(CFG.firebaseConfig);
+      const db = fsMod.getFirestore(app);
+      const auth = authMod.getAuth(app);
+
+      return { app: app, db: db, auth: auth, fs: fsMod, authMod: authMod };
+    });
+    return fbPromise;
+  }
+
+  /* ==========================================================================
+     COMPRESSÃO AUTOMÁTICA DE IMAGEM NO NAVEGADOR (CANVAS WEBP / JPEG)
+     ========================================================================== */
+  function loadImageElement(file) {
+    return new Promise(function (resolve, reject) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("Não foi possível ler este arquivo de imagem. Tente outra foto (JPG, PNG ou WebP)."));
+      };
+      img.src = url;
+    });
+  }
+
+  async function compressPetPhoto(file) {
+    if (!file || !file.type || file.type.indexOf("image/") !== 0) {
+      throw new Error("Selecione um arquivo de imagem válido do seu pet.");
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      throw new Error("A imagem original é muito grande (máx. 25 MB). Escolha outra foto.");
+    }
+
+    const img = await loadImageElement(file);
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    if (!srcW || !srcH) {
+      throw new Error("Dimensões da foto inválidas.");
+    }
+
+    let maxDim = CFG.maxImageDimension || 1080;
+    const qualities = [CFG.targetImageQuality || 0.78, 0.68, 0.58, 0.48];
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    for (let pass = 0; pass < 2; pass++) {
+      let targetW = srcW;
+      let targetH = srcH;
+      if (srcW > maxDim || srcH > maxDim) {
+        if (srcW >= srcH) {
+          targetW = maxDim;
+          targetH = Math.max(1, Math.round((srcH * maxDim) / srcW));
+        } else {
+          targetH = maxDim;
+          targetW = Math.max(1, Math.round((srcW * maxDim) / srcH));
+        }
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.fillStyle = "#14110e";
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      for (let qIdx = 0; qIdx < qualities.length; qIdx++) {
+        const q = qualities[qIdx];
+        let dataUrl = canvas.toDataURL("image/webp", q);
+        let mime = "image/webp";
+        if (dataUrl.indexOf("data:image/webp") !== 0) {
+          dataUrl = canvas.toDataURL("image/jpeg", q);
+          mime = "image/jpeg";
+        }
+
+        if (dataUrl.length <= CFG.maxPhotoDataChars) {
+          const approxBytes = Math.round((dataUrl.length * 3) / 4);
+          return {
+            dataUrl: dataUrl,
+            width: targetW,
+            height: targetH,
+            sizeKB: Math.max(1, Math.round(approxBytes / 1024)),
+            mimeType: mime
+          };
+        }
+      }
+
+      maxDim = 820;
+    }
+
+    throw new Error("Não foi possível comprimir a imagem o suficiente. Tente outra foto.");
+  }
+
+  /* ==========================================================================
+     ANTI-SPAM / COOLDOWN POR DISPOSITIVO
+     ========================================================================== */
+  function getRemainingCooldownSeconds() {
+    try {
+      const last = Number(localStorage.getItem(STORAGE_KEYS.cooldown) || 0);
+      if (!last) return 0;
+      const elapsed = Math.floor((Date.now() - last) / 1000);
+      const rem = (CFG.cooldownSeconds || 180) - elapsed;
+      return rem > 0 ? rem : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function recordSubmissionCooldown() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.cooldown, String(Date.now()));
+    } catch (e) {
+      // ignora em modo anônimo restrito
+    }
+  }
+
+  /* ==========================================================================
+     CONFIGURAÇÕES EM TEMPO REAL (TEMPO 5s-9s E PAUSA DE ENVIOS)
+     ========================================================================== */
+  function subscribeSettings(callback) {
+    if (!isFirebaseConfigured()) {
+      const fn = function (s) {
+        callback(s, { mode: "demo" });
+      };
+      demoListeners.settings.add(fn);
+      fn(readDemoSettings());
+      return function () {
+        demoListeners.settings.delete(fn);
+      };
+    }
+
+    let unsub = null;
+    let cancelled = false;
+
+    loadFirebase()
+      .then(function (fb) {
+        if (cancelled) return;
+        const ref = fb.fs.doc(fb.db, "live_config", "settings");
+        unsub = fb.fs.onSnapshot(
+          ref,
+          function (snap) {
+            if (snap.exists()) {
+              const d = snap.data() || {};
+              callback(
+                {
+                  intervalSeconds: clampInterval(d.intervalSeconds),
+                  acceptingSubmissions: d.acceptingSubmissions !== false,
+                  updatedAtMs: Number(d.updatedAtMs) || Date.now()
+                },
+                { mode: "firebase" }
+              );
+            } else {
+              callback(
+                {
+                  intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
+                  acceptingSubmissions: true,
+                  updatedAtMs: Date.now()
+                },
+                { mode: "firebase" }
+              );
+            }
+          },
+          function () {
+            callback(
+              {
+                intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
+                acceptingSubmissions: true,
+                updatedAtMs: Date.now()
+              },
+              { mode: "firebase" }
+            );
+          }
+        );
+      })
+      .catch(function (err) {
+        console.error("Erro ao conectar configurações Firebase:", err);
+      });
+
+    return function () {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
+  async function updateSettings(partial) {
+    if (!isFirebaseConfigured()) {
+      return writeDemoSettings(partial || {});
+    }
+    const fb = await loadFirebase();
+    const ref = fb.fs.doc(fb.db, "live_config", "settings");
+    const payload = { updatedAtMs: Date.now() };
+    if (partial.intervalSeconds !== undefined) {
+      payload.intervalSeconds = clampInterval(partial.intervalSeconds);
+    }
+    if (partial.acceptingSubmissions !== undefined) {
+      payload.acceptingSubmissions = Boolean(partial.acceptingSubmissions);
+    }
+    await fb.fs.setDoc(ref, payload, { merge: true });
+    return payload;
+  }
+
+  /* ==========================================================================
+     ENVIO, LISTAGEM EM TEMPO REAL E MODERAÇÃO DE PETS
+     ========================================================================== */
+  function sanitizeText(str, maxLen) {
+    return String(str || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  async function submitPet(input) {
+    const petName = sanitizeText(input.petName, 25);
+    const tutorCity = sanitizeText(input.tutorCity, 35);
+    const message = sanitizeText(input.message, 90);
+    const authorized = input.authorized === true;
+    const photoData = String(input.photoData || "");
+
+    if (!petName) throw new Error("Informe o nome do pet (máx. 25 caracteres).");
+    if (!tutorCity) throw new Error("Informe o nome do tutor e Cidade/UF (máx. 35 caracteres).");
+    if (!authorized) throw new Error("Marque a autorização de exibição para participar da Live.");
+    if (photoData.indexOf("data:image/") !== 0) throw new Error("Envie uma foto válida do seu pet.");
+    if (photoData.length > 450000) throw new Error("A imagem ficou acima do limite permitido. Tente outra foto.");
+
+    const now = Date.now();
+
+    if (!isFirebaseConfigured()) {
+      const settings = readDemoSettings();
+      if (!settings.acceptingSubmissions) {
+        throw new Error("O envio de novas fotos está temporariamente pausado pelo moderador.");
+      }
+      const list = readDemoPets();
+      const newPet = {
+        id: "demo-" + now + "-" + Math.random().toString(36).slice(2, 7),
+        petName: petName,
+        tutorCity: tutorCity,
+        message: message,
+        authorized: true,
+        photoData: photoData,
+        status: "pending",
+        createdAtMs: now,
+        approvedAtMs: null
+      };
+      list.unshift(newPet);
+      writeDemoPets(list);
+      recordSubmissionCooldown();
+      return newPet;
+    }
+
+    const fb = await loadFirebase();
+    const colRef = fb.fs.collection(fb.db, "live_pets");
+    const docData = {
+      petName: petName,
+      tutorCity: tutorCity,
+      message: message,
+      authorized: true,
+      photoData: photoData,
+      status: "pending",
+      createdAt: fb.fs.serverTimestamp(),
+      createdAtMs: now,
+      approvedAtMs: null
+    };
+    const docRef = await fb.fs.addDoc(colRef, docData);
+    recordSubmissionCooldown();
+    return Object.assign({ id: docRef.id }, docData);
+  }
+
+  function normalizePetDoc(id, d) {
+    let createdMs = Number(d.createdAtMs) || 0;
+    if (!createdMs && d.createdAt && typeof d.createdAt.toMillis === "function") {
+      createdMs = d.createdAt.toMillis();
+    }
+    return {
+      id: id,
+      petName: String(d.petName || "Pet"),
+      tutorCity: String(d.tutorCity || ""),
+      message: String(d.message || ""),
+      authorized: Boolean(d.authorized),
+      photoData: String(d.photoData || ""),
+      status: String(d.status || "pending"),
+      createdAtMs: createdMs || Date.now(),
+      approvedAtMs: Number(d.approvedAtMs) || null
+    };
+  }
+
+  // Usado pela Tela OBS (/live/tela) — lê apenas aprovados, sem exigir login no OBS
+  function subscribeApprovedPets(callback, onError) {
+    if (!isFirebaseConfigured()) {
+      const fn = function (allPets) {
+        const approved = allPets
+          .filter(function (p) {
+            return p.status === "approved";
+          })
+          .sort(function (a, b) {
+            return (a.approvedAtMs || a.createdAtMs) - (b.approvedAtMs || b.createdAtMs);
+          });
+        callback(approved, { mode: "demo" });
+      };
+      demoListeners.pets.add(fn);
+      fn(readDemoPets());
+      return function () {
+        demoListeners.pets.delete(fn);
+      };
+    }
+
+    let unsub = null;
+    let cancelled = false;
+
+    loadFirebase()
+      .then(function (fb) {
+        if (cancelled) return;
+        const q = fb.fs.query(
+          fb.fs.collection(fb.db, "live_pets"),
+          fb.fs.where("status", "==", "approved")
+        );
+        unsub = fb.fs.onSnapshot(
+          q,
+          function (snap) {
+            const list = [];
+            snap.forEach(function (docSnap) {
+              list.push(normalizePetDoc(docSnap.id, docSnap.data() || {}));
+            });
+            list.sort(function (a, b) {
+              return (a.approvedAtMs || a.createdAtMs) - (b.approvedAtMs || b.createdAtMs);
+            });
+            callback(list, { mode: "firebase" });
+          },
+          function (err) {
+            console.error("Erro ao sincronizar fila aprovada no OBS:", err);
+            if (onError) onError(err);
+          }
+        );
+      })
+      .catch(function (err) {
+        if (onError) onError(err);
+      });
+
+    return function () {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
+  // Usado pelo Painel de Moderação (/live/admin) — lê pendentes, aprovados e recusados
+  function subscribeAllPetsAdmin(callback, onError) {
+    if (!isFirebaseConfigured()) {
+      const fn = function (allPets) {
+        const sorted = allPets.slice().sort(function (a, b) {
+          return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+        });
+        callback(sorted, { mode: "demo" });
+      };
+      demoListeners.pets.add(fn);
+      fn(readDemoPets());
+      return function () {
+        demoListeners.pets.delete(fn);
+      };
+    }
+
+    let unsub = null;
+    let cancelled = false;
+
+    loadFirebase()
+      .then(function (fb) {
+        if (cancelled) return;
+        const colRef = fb.fs.collection(fb.db, "live_pets");
+        unsub = fb.fs.onSnapshot(
+          colRef,
+          function (snap) {
+            const list = [];
+            snap.forEach(function (docSnap) {
+              list.push(normalizePetDoc(docSnap.id, docSnap.data() || {}));
+            });
+            list.sort(function (a, b) {
+              return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+            });
+            callback(list, { mode: "firebase" });
+          },
+          function (err) {
+            console.error("Erro ao carregar fila completa no painel:", err);
+            if (onError) onError(err);
+          }
+        );
+      })
+      .catch(function (err) {
+        if (onError) onError(err);
+      });
+
+    return function () {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
+  async function setPetStatus(petId, newStatus) {
+    const now = Date.now();
+    if (!isFirebaseConfigured()) {
+      const list = readDemoPets().map(function (p) {
+        if (p.id !== petId) return p;
+        return Object.assign({}, p, {
+          status: newStatus,
+          approvedAtMs: newStatus === "approved" ? now : null
+        });
+      });
+      writeDemoPets(list);
+      return;
+    }
+
+    const fb = await loadFirebase();
+    const ref = fb.fs.doc(fb.db, "live_pets", petId);
+    await fb.fs.updateDoc(ref, {
+      status: newStatus,
+      approvedAtMs: newStatus === "approved" ? now : null
+    });
+  }
+
+  async function deletePet(petId) {
+    if (!isFirebaseConfigured()) {
+      const list = readDemoPets().filter(function (p) {
+        return p.id !== petId;
+      });
+      writeDemoPets(list);
+      return;
+    }
+
+    const fb = await loadFirebase();
+    await fb.fs.deleteDoc(fb.fs.doc(fb.db, "live_pets", petId));
+  }
+
+  async function clearPetsByFilter(filterMode) {
+    if (!isFirebaseConfigured()) {
+      const current = readDemoPets();
+      const remaining = filterMode === "all"
+        ? []
+        : current.filter(function (p) {
+            return p.status !== filterMode;
+          });
+      writeDemoPets(remaining);
+      return current.length - remaining.length;
+    }
+
+    const fb = await loadFirebase();
+    const colRef = fb.fs.collection(fb.db, "live_pets");
+    const q = filterMode === "all"
+      ? colRef
+      : fb.fs.query(colRef, fb.fs.where("status", "==", filterMode));
+    const snap = await fb.fs.getDocs(q);
+    const docs = [];
+    snap.forEach(function (d) {
+      docs.push(d.ref);
+    });
+
+    for (let i = 0; i < docs.length; i += 400) {
+      const batch = fb.fs.writeBatch(fb.db);
+      docs.slice(i, i + 400).forEach(function (ref) {
+        batch.delete(ref);
+      });
+      await batch.commit();
+    }
+    return docs.length;
+  }
+
+  /* ==========================================================================
+     GERADOR DE PETS DE EXEMPLO (PARA TESTAR O OBS E MODERAÇÃO EM 1 CLIQUE)
+     ========================================================================== */
+  function createSamplePetIllustration(opts) {
+    const c = document.createElement("canvas");
+    c.width = opts.w;
+    c.height = opts.h;
+    const ctx = c.getContext("2d");
+
+    const grad = ctx.createLinearGradient(0, 0, opts.w, opts.h);
+    grad.addColorStop(0, opts.bg1);
+    grad.addColorStop(1, opts.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, opts.w, opts.h);
+
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.beginPath();
+    ctx.arc(opts.w * 0.5, opts.h * 0.46, Math.min(opts.w, opts.h) * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ilustração estilizada de ShihTzu fofo para teste visual vertical/horizontal
+    const cx = opts.w * 0.5;
+    const cy = opts.h * 0.48;
+    const r = Math.min(opts.w, opts.h) * 0.22;
+
+    // Orelhinhas caídas
+    ctx.fillStyle = opts.earColor;
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.95, cy + r * 0.15, r * 0.42, r * 0.85, 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx + r * 0.95, cy + r * 0.15, r * 0.42, r * 0.85, -0.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rostinho peludo
+    ctx.fillStyle = opts.furColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Topetinho com lacinho dourado
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.95, r * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f0c14b";
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.18, cy - r * 0.72, r * 0.2, r * 0.12, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(cx + r * 0.18, cy - r * 0.72, r * 0.2, r * 0.12, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Olhinhos brilhantes
+    ctx.fillStyle = "#1c1510";
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.36, cy - r * 0.08, r * 0.15, 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.36, cy - r * 0.08, r * 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.4, cy - r * 0.13, r * 0.05, 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.32, cy - r * 0.13, r * 0.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Focinho e linguinha
+    ctx.fillStyle = "#2b2019";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 0.14, r * 0.16, r * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f47280";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 0.34, r * 0.11, r * 0.15, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legenda de proporção
+    ctx.fillStyle = "rgba(20,17,14,0.68)";
+    ctx.fillRect(0, opts.h - 66, opts.w, 66);
+    ctx.fillStyle = "#ffe27a";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(opts.badge, cx, opts.h - 26);
+
+    return c.toDataURL("image/jpeg", 0.84);
+  }
+
+  function seedDemoPets() {
+    if (isFirebaseConfigured()) return 0;
+    const now = Date.now();
+    const samples = [
+      {
+        id: "demo-sample-1-" + now,
+        petName: "Melzinha",
+        tutorCity: "Camila • Curitiba/PR",
+        message: "Assistindo a live do ShihTzu Brazil de lacinho novo no sofá!",
+        authorized: true,
+        photoData: createSamplePetIllustration({
+          w: 720,
+          h: 1080,
+          bg1: "#5b3b24",
+          bg2: "#241811",
+          furColor: "#fbf6ee",
+          earColor: "#b8844f",
+          badge: "Foto Vertical de Celular (9:16)"
+        }),
+        status: "approved",
+        createdAtMs: now - 120000,
+        approvedAtMs: now - 90000
+      },
+      {
+        id: "demo-sample-2-" + now,
+        petName: "Theo",
+        tutorCity: "Rafael • São Paulo/SP",
+        message: "Acabou de tomar banho e já veio acompanhar a live!",
+        authorized: true,
+        photoData: createSamplePetIllustration({
+          w: 1080,
+          h: 760,
+          bg1: "#2a3f54",
+          bg2: "#141d26",
+          furColor: "#efe4d2",
+          earColor: "#4a3728",
+          badge: "Foto Horizontal (16:11)"
+        }),
+        status: "approved",
+        createdAtMs: now - 80000,
+        approvedAtMs: now - 45000
+      },
+      {
+        id: "demo-sample-3-" + now,
+        petName: "Pipoca",
+        tutorCity: "Juliana • Belo Horizonte/MG",
+        message: "Manda um beijo pra Pipoca! Ela tem 3 aninhos e ama petisco.",
+        authorized: true,
+        photoData: createSamplePetIllustration({
+          w: 900,
+          h: 900,
+          bg1: "#4b2c4e",
+          bg2: "#1d1320",
+          furColor: "#fffaf2",
+          earColor: "#8c6239",
+          badge: "Foto Quadrada (1:1)"
+        }),
+        status: "pending",
+        createdAtMs: now - 15000,
+        approvedAtMs: null
+      }
+    ];
+
+    const existing = readDemoPets();
+    writeDemoPets(samples.concat(existing));
+    return samples.length;
+  }
+
+  /* ==========================================================================
+     AUTENTICAÇÃO DO PAINEL DE MODERAÇÃO (/live/admin)
+     ========================================================================== */
+  function onAdminAuthChanged(callback) {
+    if (!isFirebaseConfigured()) {
+      const fn = function (user) {
+        callback(user, { mode: "demo" });
+      };
+      demoListeners.auth.add(fn);
+      fn(isDemoAdminLogged() ? { email: "demo@shihtzuz.com.br", isDemo: true } : null);
+      return function () {
+        demoListeners.auth.delete(fn);
+      };
+    }
+
+    let unsub = null;
+    let cancelled = false;
+
+    loadFirebase()
+      .then(function (fb) {
+        if (cancelled) return;
+        unsub = fb.authMod.onAuthStateChanged(fb.auth, function (user) {
+          callback(user || null, { mode: "firebase" });
+        });
+      })
+      .catch(function () {
+        callback(null, { mode: "firebase" });
+      });
+
+    return function () {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
+  async function signInAdmin(emailInput, passwordInput) {
+    const pass = String(passwordInput || "");
+    if (!pass) {
+      throw new Error("Digite a senha de administrador.");
+    }
+
+    if (!isFirebaseConfigured()) {
+      if (pass !== String(CFG.demoAdminPassword || "shihtzuz-live")) {
+        throw new Error(
+          'Senha incorreta no Modo Demonstração. Use "' +
+            (CFG.demoAdminPassword || "shihtzuz-live") +
+            '" (ou configure o Firebase em live/live-config.js).'
+        );
+      }
+      sessionStorage.setItem(STORAGE_KEYS.demoAuth, "1");
+      notifyDemo("auth");
+      return { email: "demo@shihtzuz.com.br", isDemo: true };
+    }
+
+    const email = String(emailInput || CFG.adminEmail || "").trim();
+    if (!email) {
+      throw new Error("Informe o e-mail do administrador cadastrado no Firebase Auth.");
+    }
+
+    const fb = await loadFirebase();
+    try {
+      const cred = await fb.authMod.signInWithEmailAndPassword(fb.auth, email, pass);
+      return cred.user;
+    } catch (err) {
+      const code = (err && err.code) || "";
+      if (
+        code === "auth/invalid-credential" ||
+        code === "auth/wrong-password" ||
+        code === "auth/user-not-found"
+      ) {
+        throw new Error("E-mail ou senha de administrador incorretos.");
+      }
+      if (code === "auth/too-many-requests") {
+        throw new Error("Muitas tentativas seguidas. Aguarde alguns instantes e tente novamente.");
+      }
+      throw new Error("Falha ao autenticar no Firebase: " + (err.message || code));
+    }
+  }
+
+  async function signOutAdmin() {
+    if (!isFirebaseConfigured()) {
+      sessionStorage.removeItem(STORAGE_KEYS.demoAuth);
+      notifyDemo("auth");
+      return;
+    }
+    const fb = await loadFirebase();
+    await fb.authMod.signOut(fb.auth);
+  }
+
+  /* ==========================================================================
+     GERADOR NATIVO DE QR CODE VETORIAL (ISO/IEC 18004 — BYTE MODE, ECC LEVEL M)
+     Zero dependência externa • Funciona 100% offline dentro do OBS Studio
+     ========================================================================== */
+  const QR_VERSIONS_M = [
+    null,
+    { ver: 1, total: 26, dataBytes: 16, ecBytes: 10, blocks: 1, align: [] },
+    { ver: 2, total: 44, dataBytes: 28, ecBytes: 16, blocks: 1, align: [6, 18] },
+    { ver: 3, total: 70, dataBytes: 44, ecBytes: 26, blocks: 1, align: [6, 22] },
+    { ver: 4, total: 100, dataBytes: 64, ecBytes: 18, blocks: 2, align: [6, 26] },
+    { ver: 5, total: 134, dataBytes: 86, ecBytes: 24, blocks: 2, align: [6, 30] }
+  ];
+
+  const GF_EXP = new Uint8Array(512);
+  const GF_LOG = new Uint8Array(256);
+  (function initGalois() {
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      GF_EXP[i] = x;
+      GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) {
+      GF_EXP[i] = GF_EXP[i - 255];
+    }
+  })();
+
+  function gfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+  }
+
+  function rsGeneratorPoly(degree) {
+    let poly = [1];
+    for (let i = 0; i < degree; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      const root = GF_EXP[i];
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], root);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = rsGeneratorPoly(ecLen);
+    const rem = new Uint8Array(ecLen);
+    for (let i = 0; i < data.length; i++) {
+      const factor = data[i] ^ rem[0];
+      for (let j = 0; j < ecLen - 1; j++) {
+        rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], factor);
+      }
+      rem[ecLen - 1] = gfMul(gen[ecLen], factor);
+    }
+    return rem;
+  }
+
+  function encodeQrMatrix(text) {
+    const utf8 = new TextEncoder().encode(String(text || ""));
+    let spec = null;
+    for (let v = 1; v < QR_VERSIONS_M.length; v++) {
+      // Byte mode overhead: 4 bits mode + 8 bits length + 4 bits terminator = 2 bytes max
+      if (utf8.length + 2 <= QR_VERSIONS_M[v].dataBytes) {
+        spec = QR_VERSIONS_M[v];
+        break;
+      }
+    }
+    if (!spec) {
+      throw new Error("URL muito longa para o QR Code local.");
+    }
+
+    // Monta bitstream: modo Byte (0100) + tamanho (8 bits) + bytes + terminador
+    const bits = [];
+    function pushBits(val, len) {
+      for (let i = len - 1; i >= 0; i--) {
+        bits.push((val >>> i) & 1);
+      }
+    }
+    pushBits(0x4, 4);
+    pushBits(utf8.length, 8);
+    for (let i = 0; i < utf8.length; i++) {
+      pushBits(utf8[i], 8);
+    }
+
+    const maxBits = spec.dataBytes * 8;
+    const term = Math.min(4, maxBits - bits.length);
+    pushBits(0, term);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const dataCodewords = new Uint8Array(spec.dataBytes);
+    for (let i = 0; i < bits.length / 8; i++) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) {
+        b = (b << 1) | bits[i * 8 + j];
+      }
+      dataCodewords[i] = b;
+    }
+    const pads = [0xec, 0x11];
+    for (let i = bits.length / 8, p = 0; i < spec.dataBytes; i++, p++) {
+      dataCodewords[i] = pads[p % 2];
+    }
+
+    // Divide em blocos e gera Reed-Solomon ECC
+    const blockDataLen = spec.dataBytes / spec.blocks;
+    const dataBlocks = [];
+    const ecBlocks = [];
+    for (let b = 0; b < spec.blocks; b++) {
+      const slice = dataCodewords.slice(b * blockDataLen, (b + 1) * blockDataLen);
+      dataBlocks.push(slice);
+      ecBlocks.push(rsEncode(slice, spec.ecBytes));
+    }
+
+    const fullCodewords = [];
+    for (let i = 0; i < blockDataLen; i++) {
+      for (let b = 0; b < spec.blocks; b++) fullCodewords.push(dataBlocks[b][i]);
+    }
+    for (let i = 0; i < spec.ecBytes; i++) {
+      for (let b = 0; b < spec.blocks; b++) fullCodewords.push(ecBlocks[b][i]);
+    }
+
+    const size = spec.ver * 4 + 17;
+    const modules = Array.from({ length: size }, function () {
+      return new Uint8Array(size);
+    });
+    const isFunc = Array.from({ length: size }, function () {
+      return new Uint8Array(size);
+    });
+
+    function setFunc(r, c, dark) {
+      if (r < 0 || r >= size || c < 0 || c >= size) return;
+      modules[r][c] = dark ? 1 : 0;
+      isFunc[r][c] = 1;
+    }
+
+    function drawFinder(topR, leftC) {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+          const inInner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+          setFunc(topR + dr, leftC + dc, inOuter && (onBorder || inInner));
+        }
+      }
+    }
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      setFunc(6, i, i % 2 === 0);
+      setFunc(i, 6, i % 2 === 0);
+    }
+
+    // Alignment patterns
+    const ap = spec.align;
+    for (let i = 0; i < ap.length; i++) {
+      for (let j = 0; j < ap.length; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) {
+          continue;
+        }
+        const cr = ap[i];
+        const cc = ap[j];
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const dist = Math.max(Math.abs(dr), Math.abs(dc));
+            setFunc(cr + dr, cc + dc, dist !== 1);
+          }
+        }
+      }
+    }
+
+    // Reserva áreas de Format Info + Dark Module
+    for (let i = 0; i <= 8; i++) {
+      if (i !== 6) {
+        if (!isFunc[8][i]) setFunc(8, i, false);
+        if (!isFunc[i][8]) setFunc(i, 8, false);
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      if (!isFunc[8][size - 1 - i]) setFunc(8, size - 1 - i, false);
+      if (!isFunc[size - 1 - i][8]) setFunc(size - 1 - i, 8, false);
+    }
+    setFunc(size - 8, 8, true);
+
+    // Preenche bits de dados em zigue-zague
+    let bitIdx = 0;
+    const totalBits = fullCodewords.length * 8;
+    let upward = true;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) {
+        const r = upward ? size - 1 - vert : vert;
+        for (let j = 0; j < 2; j++) {
+          const c = right - j;
+          if (!isFunc[r][c]) {
+            let dark = false;
+            if (bitIdx < totalBits) {
+              dark = ((fullCodewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1) !== 0;
+              bitIdx++;
+            }
+            // Aplica máscara 0: (r + c) % 2 === 0
+            if ((r + c) % 2 === 0) dark = !dark;
+            modules[r][c] = dark ? 1 : 0;
+          }
+        }
+      }
+      upward = !upward;
+    }
+
+    // Escreve Format Info para ECC Level M (00) + Mask 0 (000) -> data = 0b00000
+    // BCH(15,5) com polinômio 0x537 XOR máscara padrão 0x5412 => 0x5412
+    const formatData = (0 << 3) | 0;
+    let rem = formatData << 10;
+    for (let i = 14; i >= 10; i--) {
+      if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+    }
+    const formatBits = ((formatData << 10) | rem) ^ 0x5412;
+
+    function getFmtBit(idx) {
+      return ((formatBits >>> idx) & 1) !== 0;
+    }
+
+    // Topo-esquerda (ISO/IEC 18004: bits 0..7 na coluna 8, bits 8..14 na linha 8)
+    for (let i = 0; i <= 5; i++) setFunc(i, 8, getFmtBit(i));
+    setFunc(7, 8, getFmtBit(6));
+    setFunc(8, 8, getFmtBit(7));
+    setFunc(8, 7, getFmtBit(8));
+    for (let i = 9; i < 15; i++) setFunc(8, 14 - i, getFmtBit(i));
+
+    // Canto inferior-esquerdo e superior-direito
+    for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, getFmtBit(i));
+    for (let i = 8; i < 15; i++) setFunc(size - 15 + i, 8, getFmtBit(i));
+
+    return { size: size, modules: modules };
+  }
+
+  function renderQrSvg(text, opts) {
+    const options = Object.assign(
+      {
+        darkColor: "#14110e",
+        lightColor: "#ffffff",
+        margin: 2
+      },
+      opts || {}
+    );
+    const qr = encodeQrMatrix(text);
+    const total = qr.size + options.margin * 2;
+    let path = "";
+    for (let r = 0; r < qr.size; r++) {
+      for (let c = 0; c < qr.size; c++) {
+        if (qr.modules[r][c]) {
+          const x = c + options.margin;
+          const y = r + options.margin;
+          path += "M" + x + "," + y + "h1v1h-1z";
+        }
+      }
+    }
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+      total +
+      " " +
+      total +
+      '" shape-rendering="crispEdges" role="img" aria-label="QR Code para ' +
+      String(text).replace(/"/g, "") +
+      '">' +
+      '<rect width="' +
+      total +
+      '" height="' +
+      total +
+      '" rx="2" fill="' +
+      options.lightColor +
+      '"/>' +
+      '<path d="' +
+      path +
+      '" fill="' +
+      options.darkColor +
+      '"/>' +
+      "</svg>"
+    );
+  }
+
+  function formatTimeHHMM(ms) {
+    if (!ms) return "--:--";
+    try {
+      return new Date(ms).toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch (e) {
+      return "--:--";
+    }
+  }
+
+  window.ShihtzuzLive = {
+    config: CFG,
+    isFirebaseConfigured: isFirebaseConfigured,
+    compressPetPhoto: compressPetPhoto,
+    getRemainingCooldownSeconds: getRemainingCooldownSeconds,
+    subscribeSettings: subscribeSettings,
+    updateSettings: updateSettings,
+    submitPet: submitPet,
+    subscribeApprovedPets: subscribeApprovedPets,
+    subscribeAllPetsAdmin: subscribeAllPetsAdmin,
+    setPetStatus: setPetStatus,
+    deletePet: deletePet,
+    clearPetsByFilter: clearPetsByFilter,
+    seedDemoPets: seedDemoPets,
+    onAdminAuthChanged: onAdminAuthChanged,
+    signInAdmin: signInAdmin,
+    signOutAdmin: signOutAdmin,
+    renderQrSvg: renderQrSvg,
+    formatTimeHHMM: formatTimeHHMM
+  };
+})();

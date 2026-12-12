@@ -178,11 +178,72 @@ button {
   gap: 5px;
 }
 
+.header-brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
 .brand {
   text-decoration: none;
   color: inherit;
   display: flex;
   flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+@keyframes headerLivePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 5px rgba(239, 68, 68, 0);
+  }
+}
+
+.header-live-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #ffe2e2;
+  text-decoration: none;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.18s var(--ease-out), border-color 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}
+
+.header-live-btn:hover {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #ff6b6b;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.header-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  animation: headerLivePulse 1.8s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.header-right-actions {
+  display: none;
   align-items: center;
   gap: 8px;
 }
@@ -3191,6 +3252,19 @@ button {
     grid-template-columns: auto minmax(320px, 1fr) auto;
     align-items: center;
     gap: 18px;
+  }
+
+  .header-live-btn--mobile {
+    display: none;
+  }
+
+  .header-right-actions {
+    display: inline-flex;
+  }
+
+  .header-live-btn--desktop {
+    padding: 6px 12px;
+    font-size: 0.75rem;
   }
 
   .header-badge {

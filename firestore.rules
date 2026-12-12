@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// Regras de segurança do Cloud Firestore — Seção LIVE (shihtzuz.com.br / ShihTzu Brazil)
+// Cole este conteúdo em: Firebase Console -> Firestore Database -> Regras (Rules) -> Publicar
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    // Configurações globais da Live (intervalo 5s-9s e pausa de envios)
+    match /live_config/{docId} {
+      // Público (celular dos inscritos e tela do OBS) pode apenas ler
+      allow read: if true;
+      // Somente o moderador autenticado pode alterar tempo ou pausar fila
+      allow write: if isAdmin();
+    }
+
+    // Fila de pets enviados para a Live
+    match /live_pets/{petId} {
+      // Tela do OBS lê apenas os pets APROVADOS; moderador autenticado lê todos (pendentes/aprovados/recusados)
+      allow read: if resource.data.status == 'approved' || isAdmin();
+
+      // Inscritos podem apenas CRIAR novos envios quando a fila não estiver pausada, com status 'pending' e campos validados
+      allow create: if isAdmin() || (
+        (!exists(/databases/$(database)/documents/live_config/settings)
+          || get(/databases/$(database)/documents/live_config/settings).data.acceptingSubmissions != false)
+        && request.resource.data.keys().hasOnly([
+          'petName',
+          'tutorCity',
+          'message',
+          'authorized',
+          'photoData',
+          'status',
+          'createdAt',
+          'createdAtMs',
+          'approvedAtMs'
+        ])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.authorized == true
+        && request.resource.data.petName is string
+        && request.resource.data.petName.size() >= 1
+        && request.resource.data.petName.size() <= 25
+        && request.resource.data.tutorCity is string
+        && request.resource.data.tutorCity.size() >= 1
+        && request.resource.data.tutorCity.size() <= 35
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 90
+        && request.resource.data.photoData is string
+        && request.resource.data.photoData.matches('^data:image/(webp|jpeg|png);base64,.*')
+        && request.resource.data.photoData.size() <= 450000
+        && request.resource.data.createdAtMs is number
+      );
+
+      // Somente o moderador autenticado pode aprovar, recusar ou excluir
+      allow update, delete: if isAdmin();
+    }
+  }
+}

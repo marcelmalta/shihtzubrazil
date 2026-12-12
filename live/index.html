@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live ShihTzu Brazil 🔴🐾 — Envie a Foto do Seu Pet | Shihtzuz</title>
+  <meta name="description" content="Participe da transmissão ao vivo do canal ShihTzu Brazil! Envie a foto do seu pet pelo celular para aparecer no telão da Live.">
+  <meta name="theme-color" content="#14110E">
+  <link rel="canonical" href="https://shihtzuz.com.br/live">
+  <link rel="icon" type="image/png" href="../logo-shihtzuz.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="live.css?v=1">
+</head>
+<body>
+
+  <!-- Cabeçalho com identidade Shihtzuz + atalho discreto para as ofertas da loja -->
+  <header class="live-header">
+    <div class="live-header-inner">
+      <a href="./" class="live-brand" aria-label="Live ShihTzu Brazil">
+        <img src="../logo-shihtzuz.png" alt="Logo Shihtzuz" class="live-brand-logo">
+        <div class="live-brand-text">
+          <div class="live-brand-title-row">
+            <h1 class="live-brand-title">ShihTzu Brazil</h1>
+            <span class="live-pill-badge">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>LIVE</span>
+            </span>
+          </div>
+          <span class="live-brand-sub">Mural ao vivo dos inscritos • shihtzuz.com.br</span>
+        </div>
+      </a>
+
+      <a href="../" class="store-cta-chip" aria-label="Ver ofertas da loja Shihtzuz">
+        <span aria-hidden="true">🛍️</span>
+        <span>Ver ofertas</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="submit-main">
+    <section class="submit-hero" aria-label="Convite da Live">
+      <div class="submit-hero-eyebrow">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Participação ao vivo no YouTube</span>
+      </div>
+      <h2>Coloque seu pet na tela da Live! 🐾</h2>
+      <p>Escolha uma foto bonita do seu pet, preencha os dados abaixo e acompanhe a transmissão do canal <strong>ShihTzu Brazil</strong>.</p>
+    </section>
+
+    <!-- Aviso de modo demonstração (visível apenas antes de configurar as chaves do Firebase) -->
+    <div id="demoNotice" class="status-banner status-banner--demo" hidden>
+      <span aria-hidden="true">🧪</span>
+      <span><strong>Modo Demonstração Local ativo:</strong> os envios sincronizam em tempo real entre as abas deste navegador. Configure o Firebase em <code>live/live-config.js</code> para receber fotos da internet.</span>
+    </div>
+
+    <!-- Aviso quando o moderador pausa temporariamente novas entradas -->
+    <div id="pausedBanner" class="status-banner status-banner--paused" role="status" hidden>
+      <span aria-hidden="true">⏸️</span>
+      <span><strong>Fila temporariamente pausada:</strong> o moderador pausou novos envios por alguns instantes para exibir os pets atuais. Aguarde o aviso na Live!</span>
+    </div>
+
+    <!-- Aviso de anti-spam / cooldown ativo -->
+    <div id="cooldownBanner" class="status-banner status-banner--paused" role="status" hidden>
+      <span aria-hidden="true">⏳</span>
+      <span id="cooldownBannerText">Você acabou de enviar uma foto! Aguarde alguns instantes para fazer um novo envio.</span>
+    </div>
+
+    <!-- Mensagem de erro de validação -->
+    <div id="errorBanner" class="status-banner status-banner--error" role="alert" hidden>
+      <span aria-hidden="true">⚠️</span>
+      <span id="errorBannerText"></span>
+    </div>
+
+    <!-- Card do Formulário -->
+    <section id="formCard" class="submit-card" aria-label="Formulário de envio do pet">
+      <form id="petLiveForm" class="live-form" novalidate>
+
+        <!-- Honeypot invisível anti-bot -->
+        <input type="text" id="websiteTrap" name="website" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <!-- 1. Foto do Pet com preview 4:3 + blur e compressão automática -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="petPhotoInput" class="field-label">Foto do Pet <span class="field-req">*</span></label>
+            <span class="field-counter" id="photoHintLabel">Vertical ou horizontal</span>
+          </div>
+
+          <div id="photoDropzone" class="photo-dropzone">
+            <input
+              type="file"
+              id="petPhotoInput"
+              class="photo-file-input"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/*"
+              required
+              aria-label="Selecionar foto do pet"
+            >
+            <div class="dropzone-icon" aria-hidden="true">📸</div>
+            <p class="dropzone-title">Toque para escolher ou tirar uma foto</p>
+            <p class="dropzone-hint">Otimização automática no celular • Sem cortar seu pet</p>
+          </div>
+
+          <div id="photoPreviewBox" class="photo-preview-box" hidden>
+            <div class="framed-pet-stage" aria-label="Prévia da foto como aparecerá na Live">
+              <img id="previewBlurImg" src="" alt="" class="framed-pet-blur" aria-hidden="true">
+              <img id="previewMainImg" src="" alt="Prévia da foto do seu pet" class="framed-pet-main">
+            </div>
+            <div class="preview-meta-bar">
+              <span id="previewSizeBadge" class="preview-badge">✓ Foto otimizada para a Live</span>
+              <button type="button" id="changePhotoBtn" class="btn-change-photo">Trocar foto</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Nome do Pet (obrigatório, máx. 25 caracteres) -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="petNameInput" class="field-label">Nome do Pet <span class="field-req">*</span></label>
+            <span id="petNameCounter" class="field-counter">0/25</span>
+          </div>
+          <input
+            type="text"
+            id="petNameInput"
+            class="field-input"
+            maxlength="25"
+            placeholder="Ex: Mel, Theo, Pipoca..."
+            required
+            autocomplete="off"
+          >
+        </div>
+
+        <!-- 3. Nome do Tutor e Cidade/UF (obrigatório, máx. 35 caracteres) -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="tutorCityInput" class="field-label">Seu Nome e Cidade/UF <span class="field-req">*</span></label>
+            <span id="tutorCityCounter" class="field-counter">0/35</span>
+          </div>
+          <input
+            type="text"
+            id="tutorCityInput"
+            class="field-input"
+            maxlength="35"
+            placeholder="Ex: Ana • Curitiba/PR"
+            required
+            autocomplete="name"
+          >
+        </div>
+
+        <!-- 4. Mensagem ou descrição curta (opcional, máx. 90 caracteres) -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="petMessageInput" class="field-label">Mensagem ou descrição curta <span style="font-weight:500;color:var(--ink-light)">(opcional)</span></label>
+            <span id="petMessageCounter" class="field-counter">0/90</span>
+          </div>
+          <textarea
+            id="petMessageInput"
+            class="field-textarea"
+            maxlength="90"
+            rows="2"
+            placeholder="Ex: Tem 2 aninhos, ama petisco e está assistindo a live no sofá!"
+          ></textarea>
+        </div>
+
+        <!-- 5. Checkbox obrigatório de autorização -->
+        <label class="consent-box" for="consentCheckbox">
+          <input type="checkbox" id="consentCheckbox" required>
+          <span class="consent-text">Autorizo a exibição da foto e dos dados do meu pet na live e redes do canal ShihTzu Brazil.</span>
+        </label>
+
+        <button type="submit" id="submitPetBtn" class="btn-primary-live">
+          <span id="submitBtnLabel">🐾 Enviar foto para a Live</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Tela de Sucesso Pós-Envio -->
+    <section id="successCard" class="success-card" role="status" aria-live="polite" hidden>
+      <div class="success-icon" aria-hidden="true">✓</div>
+      <h3 class="success-title">Foto enviada com sucesso! Aguarde a aprovação do moderador para aparecer na tela da Live.</h3>
+      <p class="success-sub">Fique de olho na transmissão do canal <strong>ShihTzu Brazil</strong> — assim que aprovada, a foto entra automaticamente no telão!</p>
+
+      <div class="success-pet-recap">
+        <div class="framed-pet-stage">
+          <img id="recapBlurImg" src="" alt="" class="framed-pet-blur" aria-hidden="true">
+          <img id="recapMainImg" src="" alt="Foto enviada do pet" class="framed-pet-main">
+        </div>
+        <div class="success-pet-recap-info">
+          <div id="recapPetName" class="success-pet-recap-name"></div>
+          <div id="recapTutorCity" class="success-pet-recap-tutor"></div>
+        </div>
+      </div>
+
+      <a href="../" class="btn-store-gold">
+        <span aria-hidden="true">🔥</span>
+        <span>Ver achadinhos e ofertas pet na loja Shihtzuz</span>
+      </a>
+
+      <button type="button" id="sendAnotherBtn" class="btn-secondary-outline">
+        Enviar outro pet
+      </button>
+    </section>
+  </main>
+
+  <footer class="live-footer">
+    <p>Canal <strong>ShihTzu Brazil</strong> • Quer economizar em produtos para o seu pet? <a href="../">Confira as ofertas comparadas em shihtzuz.com.br ↗</a></p>
+  </footer>
+
+  <script src="live-config.js?v=2"></script>
+  <script src="live-service.js?v=2"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const Live = window.ShihtzuzLive;
+      const els = {
+        demoNotice: document.getElementById("demoNotice"),
+        pausedBanner: document.getElementById("pausedBanner"),
+        cooldownBanner: document.getElementById("cooldownBanner"),
+        cooldownBannerText: document.getElementById("cooldownBannerText"),
+        errorBanner: document.getElementById("errorBanner"),
+        errorBannerText: document.getElementById("errorBannerText"),
+        formCard: document.getElementById("formCard"),
+        form: document.getElementById("petLiveForm"),
+        websiteTrap: document.getElementById("websiteTrap"),
+        photoDropzone: document.getElementById("photoDropzone"),
+        photoInput: document.getElementById("petPhotoInput"),
+        photoPreviewBox: document.getElementById("photoPreviewBox"),
+        previewBlurImg: document.getElementById("previewBlurImg"),
+        previewMainImg: document.getElementById("previewMainImg"),
+        previewSizeBadge: document.getElementById("previewSizeBadge"),
+        changePhotoBtn: document.getElementById("changePhotoBtn"),
+        petNameInput: document.getElementById("petNameInput"),
+        petNameCounter: document.getElementById("petNameCounter"),
+        tutorCityInput: document.getElementById("tutorCityInput"),
+        tutorCityCounter: document.getElementById("tutorCityCounter"),
+        petMessageInput: document.getElementById("petMessageInput"),
+        petMessageCounter: document.getElementById("petMessageCounter"),
+        consentCheckbox: document.getElementById("consentCheckbox"),
+        submitBtn: document.getElementById("submitPetBtn"),
+        submitBtnLabel: document.getElementById("submitBtnLabel"),
+        successCard: document.getElementById("successCard"),
+        recapBlurImg: document.getElementById("recapBlurImg"),
+        recapMainImg: document.getElementById("recapMainImg"),
+        recapPetName: document.getElementById("recapPetName"),
+        recapTutorCity: document.getElementById("recapTutorCity"),
+        sendAnotherBtn: document.getElementById("sendAnotherBtn")
+      };
+
+      const state = {
+        compressedPhoto: null,
+        isCompressing: false,
+        isSubmitting: false,
+        acceptingSubmissions: true,
+        cooldownTimerId: null
+      };
+
+      if (!Live.isFirebaseConfigured()) {
+        els.demoNotice.hidden = false;
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          els.errorBanner.hidden = true;
+          els.errorBannerText.textContent = "";
+          return;
+        }
+        els.errorBannerText.textContent = msg;
+        els.errorBanner.hidden = false;
+        els.errorBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function formatCooldown(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        if (m > 0) {
+          return m + "min " + String(s).padStart(2, "0") + "s";
+        }
+        return s + "s";
+      }
+
+      function syncSubmitAvailability() {
+        const rem = Live.getRemainingCooldownSeconds();
+        if (rem > 0) {
+          els.cooldownBanner.hidden = false;
+          els.cooldownBannerText.textContent =
+            "Limite anti-spam: aguarde " +
+            formatCooldown(rem) +
+            " para enviar outra foto deste dispositivo.";
+          els.sendAnotherBtn.textContent = "Novo envio liberado em " + formatCooldown(rem);
+          els.sendAnotherBtn.disabled = true;
+        } else {
+          els.cooldownBanner.hidden = true;
+          els.sendAnotherBtn.textContent = "Enviar outro pet";
+          els.sendAnotherBtn.disabled = false;
+        }
+
+        els.pausedBanner.hidden = state.acceptingSubmissions;
+
+        const blocked =
+          !state.acceptingSubmissions ||
+          rem > 0 ||
+          state.isCompressing ||
+          state.isSubmitting;
+        els.submitBtn.disabled = blocked;
+
+        if (!state.isSubmitting && !state.isCompressing) {
+          if (!state.acceptingSubmissions) {
+            els.submitBtnLabel.textContent = "⏸️ Envios temporariamente pausados";
+          } else if (rem > 0) {
+            els.submitBtnLabel.textContent = "⏳ Aguarde " + formatCooldown(rem);
+          } else {
+            els.submitBtnLabel.textContent = "🐾 Enviar foto para a Live";
+          }
+        }
+      }
+
+      state.cooldownTimerId = setInterval(syncSubmitAvailability, 1000);
+
+      Live.subscribeSettings(function (settings) {
+        state.acceptingSubmissions = settings.acceptingSubmissions !== false;
+        syncSubmitAvailability();
+      });
+
+      function bindCounter(inputEl, counterEl, max) {
+        function update() {
+          const len = inputEl.value.length;
+          counterEl.textContent = len + "/" + max;
+          counterEl.classList.toggle("is-near", len >= Math.floor(max * 0.85));
+        }
+        inputEl.addEventListener("input", update);
+        update();
+      }
+
+      bindCounter(els.petNameInput, els.petNameCounter, 25);
+      bindCounter(els.tutorCityInput, els.tutorCityCounter, 35);
+      bindCounter(els.petMessageInput, els.petMessageCounter, 90);
+
+      async function handleFileSelected(file) {
+        if (!file) return;
+        showError("");
+        state.isCompressing = true;
+        els.submitBtnLabel.textContent = "✨ Otimizando foto...";
+        syncSubmitAvailability();
+
+        try {
+          const result = await Live.compressPetPhoto(file);
+          state.compressedPhoto = result;
+          els.previewBlurImg.src = result.dataUrl;
+          els.previewMainImg.src = result.dataUrl;
+          els.previewSizeBadge.textContent =
+            "✓ Foto pronta para a TV (" + result.sizeKB + " KB)";
+          els.photoDropzone.hidden = true;
+          els.photoPreviewBox.hidden = false;
+        } catch (err) {
+          state.compressedPhoto = null;
+          els.photoInput.value = "";
+          showError(err.message || "Não foi possível processar esta foto.");
+        } finally {
+          state.isCompressing = false;
+          syncSubmitAvailability();
+        }
+      }
+
+      els.photoInput.addEventListener("change", function () {
+        const f = els.photoInput.files && els.photoInput.files[0];
+        if (f) handleFileSelected(f);
+      });
+
+      ["dragenter", "dragover"].forEach(function (evName) {
+        els.photoDropzone.addEventListener(evName, function (ev) {
+          ev.preventDefault();
+          els.photoDropzone.classList.add("is-dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (evName) {
+        els.photoDropzone.addEventListener(evName, function (ev) {
+          ev.preventDefault();
+          els.photoDropzone.classList.remove("is-dragover");
+        });
+      });
+
+      els.photoDropzone.addEventListener("drop", function (ev) {
+        const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) handleFileSelected(f);
+      });
+
+      els.changePhotoBtn.addEventListener("click", function () {
+        state.compressedPhoto = null;
+        els.photoInput.value = "";
+        els.photoPreviewBox.hidden = true;
+        els.photoDropzone.hidden = false;
+        els.photoInput.click();
+      });
+
+      els.form.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        showError("");
+
+        // Honeypot anti-bot silencioso
+        if (els.websiteTrap.value.trim() !== "") {
+          return;
+        }
+
+        if (!state.acceptingSubmissions) {
+          showError("O envio de novas fotos está pausado pelo moderador no momento.");
+          return;
+        }
+
+        const rem = Live.getRemainingCooldownSeconds();
+        if (rem > 0) {
+          showError("Aguarde " + formatCooldown(rem) + " antes de enviar outra foto.");
+          return;
+        }
+
+        if (!state.compressedPhoto || !state.compressedPhoto.dataUrl) {
+          showError("Escolha uma foto do seu pet antes de enviar.");
+          return;
+        }
+
+        const petName = els.petNameInput.value.trim();
+        if (!petName) {
+          showError("Digite o nome do seu pet (máx. 25 caracteres).");
+          els.petNameInput.focus();
+          return;
+        }
+
+        const tutorCity = els.tutorCityInput.value.trim();
+        if (!tutorCity) {
+          showError("Digite seu nome e Cidade/UF (máx. 35 caracteres).");
+          els.tutorCityInput.focus();
+          return;
+        }
+
+        if (!els.consentCheckbox.checked) {
+          showError("Marque a caixa autorizando a exibição da foto na Live do canal ShihTzu Brazil.");
+          els.consentCheckbox.focus();
+          return;
+        }
+
+        state.isSubmitting = true;
+        els.submitBtnLabel.textContent = "🚀 Enviando para a Live...";
+        syncSubmitAvailability();
+
+        try {
+          const saved = await Live.submitPet({
+            petName: petName,
+            tutorCity: tutorCity,
+            message: els.petMessageInput.value.trim(),
+            authorized: true,
+            photoData: state.compressedPhoto.dataUrl
+          });
+
+          els.recapBlurImg.src = saved.photoData;
+          els.recapMainImg.src = saved.photoData;
+          els.recapPetName.textContent = "🐾 " + saved.petName;
+          els.recapTutorCity.textContent = saved.tutorCity;
+
+          els.formCard.hidden = true;
+          els.successCard.hidden = false;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+          showError(err.message || "Erro ao enviar sua foto. Verifique sua conexão e tente novamente.");
+        } finally {
+          state.isSubmitting = false;
+          syncSubmitAvailability();
+        }
+      });
+
+      els.sendAnotherBtn.addEventListener("click", function () {
+        if (Live.getRemainingCooldownSeconds() > 0) return;
+        state.compressedPhoto = null;
+        els.form.reset();
+        els.photoPreviewBox.hidden = true;
+        els.photoDropzone.hidden = false;
+        els.petNameCounter.textContent = "0/25";
+        els.tutorCityCounter.textContent = "0/35";
+        els.petMessageCounter.textContent = "0/90";
+        els.successCard.hidden = true;
+        els.formCard.hidden = false;
+      });
+
+      syncSubmitAvailability();
+    })();
+  </script>
+</body>
+</html>

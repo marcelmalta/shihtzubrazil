@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -26,7 +26,8 @@
   <header class="site-header">
     <div class="container">
       <div class="header-row">
-        <a href="./" class="brand" id="brandHome" aria-label="Voltar ao início da Shihtzuz">
+        <div class="header-brand-bar">
+          <a href="./" class="brand" id="brandHome" aria-label="Voltar ao início da Shihtzuz">
           <img src="logo-shihtzuz.png" alt="Logo Shihtzuz" class="brand-logo">
           <div class="brand-text">
             <h1 class="brand-title">Shihtzuz</h1>
@@ -61,7 +62,12 @@
               </span>
             </div>
           </div>
-        </a>
+          </a>
+          <a href="live/" class="header-live-btn header-live-btn--mobile" aria-label="Participar da Live ShihTzu Brazil">
+            <span class="header-live-dot" aria-hidden="true"></span>
+            <span>LIVE</span>
+          </a>
+        </div>
 
         <div class="search-area">
           <div class="search-box" role="search">
@@ -91,9 +97,15 @@
           </div>
         </div>
 
-        <div class="header-badge" aria-label="Ofertas selecionadas">
-          <span class="header-badge-dot" aria-hidden="true"></span>
-          <span id="totalDealsBadge">Achadinhos selecionados</span>
+        <div class="header-right-actions">
+          <a href="live/" class="header-live-btn header-live-btn--desktop" title="Enviar foto do seu pet para a Live do canal ShihTzu Brazil">
+            <span class="header-live-dot" aria-hidden="true"></span>
+            <span>LIVE</span>
+          </a>
+          <div class="header-badge" aria-label="Ofertas selecionadas">
+            <span class="header-badge-dot" aria-hidden="true"></span>
+            <span id="totalDealsBadge">Achadinhos selecionados</span>
+          </div>
         </div>
       </div>
     </div>
@@ -197,7 +209,7 @@
     <div class="container">
       <div class="footer-brand">
         <img src="logo-shihtzuz.png" alt="" class="footer-logo" aria-hidden="true">
-        <p><strong>Shihtzuz</strong> (<a href="https://shihtzuz.com.br" class="footer-domain-link">shihtzuz.com.br</a>) — Achadinhos e comparador de ofertas pet na Shopee, Mercado Livre e Amazon.</p>
+        <p><strong>Shihtzuz</strong> (<a href="https://shihtzuz.com.br" class="footer-domain-link">shihtzuz.com.br</a>) — Achadinhos e comparador de ofertas pet na Shopee, Mercado Livre e Amazon • <a href="live/" class="footer-domain-link">🔴 Live ShihTzu Brazil</a></p>
       </div>
       <p>Preços, frete e disponibilidade podem variar — confira sempre o valor final na loja.</p>
     </div>
