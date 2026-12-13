@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=12">
+  <link rel="stylesheet" href="../live.css?v=13">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -82,8 +82,17 @@
           </div>
         </div>
 
-        <!-- Coluna lateral: Dados do Pet + Card fixo de QR Code -->
+        <!-- Coluna lateral: Card fixo de QR Code no topo (permanente, nunca pisca) + Dados do Pet abaixo -->
         <div class="obs-side-panel">
+          <aside class="obs-cta-card" aria-label="Como enviar a foto do seu pet">
+            <div id="showcaseQrContainer" class="obs-qr-box" aria-hidden="true"></div>
+            <div class="obs-cta-copy">
+              <span class="obs-cta-kicker">📸 Envie seu pet ao vivo pelo celular</span>
+              <span class="obs-cta-title">Aponte a câmera ou acesse:</span>
+              <span class="obs-cta-url">shihtzuz.com.br/live</span>
+            </div>
+          </aside>
+
           <article class="obs-pet-card">
             <header class="obs-channel-bar">
               <div class="obs-channel-id">
@@ -126,23 +135,14 @@
               <div id="obsProgressBar" class="obs-progress-bar"></div>
             </div>
           </article>
-
-          <aside class="obs-cta-card" aria-label="Como enviar a foto do seu pet">
-            <div id="showcaseQrContainer" class="obs-qr-box" aria-hidden="true"></div>
-            <div class="obs-cta-copy">
-              <span class="obs-cta-kicker">Caramelos, resgatados, gatos e todas as raças</span>
-              <span class="obs-cta-title">Envie a foto do seu pet em:</span>
-              <span class="obs-cta-url">shihtzuz.com.br/live</span>
-            </div>
-          </aside>
         </div>
       </section>
 
     </main>
   </div>
 
-  <script src="../live-config.js?v=12"></script>
-  <script src="../live-service.js?v=12"></script>
+  <script src="../live-config.js?v=13"></script>
+  <script src="../live-service.js?v=13"></script>
   <script>
     (function () {
       "use strict";
