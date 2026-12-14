@@ -24,6 +24,7 @@ header('X-Content-Type-Options: nosniff');
 const FIREBASE_WEB_API_KEY = 'AIzaSyDfkQIY15dxYVsiIHeMi4Bqe21JGqBEc7M';
 const ALLOWED_ADMIN_EMAILS = ['cacanutricortes@gmail.com'];
 const MAX_RAW_VIDEO_BYTES = 30 * 1024 * 1024; // 30 MB teto bruto
+const MAX_UPLOADS_PER_IP_24H = 5;             // Limite anti-spam: máx. 5 envios por IP/dispositivo em 24h
 const MAX_READY_VIDEOS_KEEP = 120;            // Limite automático de espaço em disco
 const RAW_TTL_SECONDS = 3 * 3600;             // 3 horas para limpeza de brutos órfãos
 
@@ -373,6 +374,47 @@ function buildPublicBaseUrl(): string {
     return $scheme . '://' . $host . $dir;
 }
 
+function getClientIpHash(): string {
+    $ip = trim((string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'));
+    return hash('sha256', 'shihtzuz_live_ip_' . $ip);
+}
+
+function checkIpUploadQuotaAllowed(string $rawDir): bool {
+    $file = $rawDir . '/.ip_limits.json';
+    $now = time();
+    $window = 86400;
+    $all = is_file($file) ? (json_decode((string)@file_get_contents($file), true) ?: []) : [];
+    $ipKey = getClientIpHash();
+    $history = array_values(array_filter(
+        is_array($all[$ipKey] ?? null) ? $all[$ipKey] : [],
+        static fn($ts): bool => is_int($ts) && ($now - $ts) < $window
+    ));
+    return count($history) < MAX_UPLOADS_PER_IP_24H;
+}
+
+function recordIpUploadCompleted(string $rawDir): void {
+    $file = $rawDir . '/.ip_limits.json';
+    $now = time();
+    $window = 86400;
+    $all = is_file($file) ? (json_decode((string)@file_get_contents($file), true) ?: []) : [];
+    // Limpa entradas expiradas (>24h) de todos os IPs para o arquivo ficar minúsculo
+    foreach ($all as $k => $arr) {
+        if (!is_array($arr)) {
+            unset($all[$k]);
+            continue;
+        }
+        $kept = array_values(array_filter($arr, static fn($ts): bool => is_int($ts) && ($now - $ts) < $window));
+        if (empty($kept)) {
+            unset($all[$k]);
+        } else {
+            $all[$k] = $kept;
+        }
+    }
+    $ipKey = getClientIpHash();
+    $all[$ipKey] = array_merge($all[$ipKey] ?? [], [$now]);
+    @file_put_contents($file, json_encode($all));
+}
+
 ensureDirectories($rawDir, $readyDir);
 
 $action = trim((string)($_GET['action'] ?? 'ping'));
@@ -457,6 +499,13 @@ if ($action === 'init_upload') {
         respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
     }
     cleanupStorage($rawDir, $readyDir);
+
+    if (!checkIpUploadQuotaAllowed($rawDir)) {
+        respondJson(429, [
+            'ok' => false,
+            'error' => 'Limite atingido: máximo de ' . MAX_UPLOADS_PER_IP_24H . ' envios por dispositivo/conexão na live de hoje.',
+        ]);
+    }
 
     $body = readJsonBody();
     $ext = strtolower(trim((string)($body['ext'] ?? 'mp4')));
@@ -609,6 +658,7 @@ if ($action === 'register_job') {
     ];
     @file_put_contents($rawDir . '/' . $uploadId . '.job.json', json_encode($job, JSON_UNESCAPED_UNICODE));
     @unlink($metaFile);
+    recordIpUploadCompleted($rawDir);
 
     respondJson(200, ['ok' => true, 'queued' => true, 'ready' => false, 'uploadId' => $uploadId]);
 }

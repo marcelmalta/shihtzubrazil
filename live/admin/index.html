@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=15">
+  <link rel="stylesheet" href="../live.css?v=16">
 </head>
 <body>
 
@@ -139,6 +139,10 @@
 
         <button type="button" id="copyObsTransparentBtn" class="ctrl-btn" title="Copiar link do OBS com fundo transparente">
           🔗 Copiar URL OBS Transparente
+        </button>
+
+        <button type="button" id="resetLocalQuotaBtn" class="ctrl-btn" title="Zera o limite de 5 envios/dia apenas neste navegador caso você precise fazer testes">
+          🔓 Zerar limite 5/5 deste PC
         </button>
 
         <button type="button" id="openClearModalBtn" class="ctrl-btn ctrl-btn--danger">
@@ -392,8 +396,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=15"></script>
-  <script src="../live-service.js?v=15"></script>
+  <script src="../live-config.js?v=16"></script>
+  <script src="../live-service.js?v=16"></script>
   <script>
     (function () {
       "use strict";
@@ -422,6 +426,7 @@
         togglePauseBtn: document.getElementById("togglePauseBtn"),
         toggleSoundBtn: document.getElementById("toggleSoundBtn"),
         copyObsTransparentBtn: document.getElementById("copyObsTransparentBtn"),
+        resetLocalQuotaBtn: document.getElementById("resetLocalQuotaBtn"),
         openClearModalBtn: document.getElementById("openClearModalBtn"),
         youtubeLiveUrlInput: document.getElementById("youtubeLiveUrlInput"),
         saveYoutubeUrlBtn: document.getElementById("saveYoutubeUrlBtn"),
@@ -972,46 +977,25 @@
           } catch (e) {}
         }
 
-        // 2. Pareamento 0-clique com o Bot Local caso esteja aberto neste PC (127.0.0.1:18765)
-        let localReachable = false;
-        let localEncoder = "";
-        if (state.cachedBotKey) {
-          try {
-            const lr = await fetch("http://127.0.0.1:18765/sync-auth", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                botKey: state.cachedBotKey,
-                apiUrl: apiUrl,
-                idToken: idToken
-              })
-            });
-            const lj = await lr.json().catch(function () { return null; });
-            if (lr.ok && lj && lj.ok) {
-              localReachable = true;
-              localEncoder = String(lj.encoder || "nvenc").toUpperCase();
-            }
-          } catch (e) {}
-        }
-
-        // 3. Consulta heartbeat na Hostinger (funciona mesmo moderando pelo celular!)
+        // 2. Consulta heartbeat seguro 100% via HTTPS na própria Hostinger (sem conexões locais = zero aviso no celular)
         let remoteOnline = false;
         let remoteQueued = 0;
+        let remoteEncoder = "";
         try {
           const sr = await fetch(apiUrl + "?action=bot_status");
           const sj = await sr.json().catch(function () { return null; });
           if (sr.ok && sj && sj.ok) {
             remoteOnline = Boolean(sj.botOnline);
             remoteQueued = Number(sj.queuedCount) || 0;
-            if (!localEncoder && sj.encoder) localEncoder = String(sj.encoder).toUpperCase();
+            if (sj.encoder) remoteEncoder = String(sj.encoder).toUpperCase();
           }
         } catch (e) {}
 
-        if (localReachable || remoteOnline) {
+        if (remoteOnline) {
           els.videoBotStatusBadge.className = "bot-status-badge is-connected";
           const qLabel = remoteQueued > 0 ? " • Tratando " + remoteQueued : "";
           els.videoBotStatusBadge.textContent =
-            "🟢 Bot GPU PC: Ativo (" + (localEncoder || "NVENC") + qLabel + ")";
+            "🟢 Bot GPU PC: Ativo (" + (remoteEncoder || "NVENC") + qLabel + ")";
         } else {
           els.videoBotStatusBadge.className = "bot-status-badge is-connected";
           els.videoBotStatusBadge.textContent =
@@ -1209,6 +1193,12 @@
       els.toggleSoundBtn.addEventListener("click", function () {
         state.soundEnabled = !state.soundEnabled;
         els.toggleSoundBtn.textContent = state.soundEnabled ? "🔔 Som: ON" : "🔕 Som: OFF";
+      });
+
+      // Zerar limite local 5/5 apenas neste PC do moderador para testes
+      els.resetLocalQuotaBtn.addEventListener("click", function () {
+        Live.resetDeviceSubmissionLimit();
+        showToast("🔓 Limite local de 5 envios e tempo de espera zerados neste navegador!");
       });
 
       // Copiar URL OBS Transparente

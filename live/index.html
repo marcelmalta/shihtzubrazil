@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=15">
+  <link rel="stylesheet" href="live.css?v=16">
 </head>
 <body>
 
@@ -319,8 +319,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../">🛍️ Ofertas pet em shihtzuz.com.br ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=15"></script>
-  <script src="live-service.js?v=15"></script>
+  <script src="live-config.js?v=16"></script>
+  <script src="live-service.js?v=16"></script>
   <script>
     (function () {
       "use strict";
@@ -411,18 +411,34 @@
       }
 
       function syncSubmitAvailability() {
+        const remQuota = Live.getRemainingDeviceSubmissions();
+        const maxQuota = Live.getMaxSubmissionsPerDevice();
         const rem = Live.getRemainingCooldownSeconds();
-        if (rem > 0) {
+
+        if (remQuota <= 0) {
+          els.cooldownBanner.hidden = false;
+          els.cooldownBannerText.textContent =
+            "Limite atingido: este dispositivo já enviou o máximo de " +
+            maxQuota +
+            " participações permitidas hoje. Obrigado por participar da Live! 🐾";
+          els.sendAnotherBtn.textContent = "Limite de " + maxQuota + " envios atingido neste aparelho";
+          els.sendAnotherBtn.disabled = true;
+        } else if (rem > 0) {
           els.cooldownBanner.hidden = false;
           els.cooldownBannerText.textContent =
             "Limite anti-spam: aguarde " +
             formatCooldown(rem) +
-            " para enviar outra foto deste dispositivo.";
+            " para o próximo envio (" +
+            remQuota +
+            " restante" +
+            (remQuota > 1 ? "s" : "") +
+            " hoje).";
           els.sendAnotherBtn.textContent = "Novo envio liberado em " + formatCooldown(rem);
           els.sendAnotherBtn.disabled = true;
         } else {
           els.cooldownBanner.hidden = true;
-          els.sendAnotherBtn.textContent = "Enviar outro pet";
+          els.sendAnotherBtn.textContent =
+            "Enviar outro pet (" + remQuota + " de " + maxQuota + " disponíveis)";
           els.sendAnotherBtn.disabled = false;
         }
 
@@ -430,6 +446,7 @@
 
         const blocked =
           !state.acceptingSubmissions ||
+          remQuota <= 0 ||
           rem > 0 ||
           state.isCompressing ||
           state.isSubmitting;
@@ -438,6 +455,8 @@
         if (!state.isSubmitting && !state.isCompressing) {
           if (!state.acceptingSubmissions) {
             els.submitBtnLabel.textContent = "⏸️ Envios temporariamente pausados";
+          } else if (remQuota <= 0) {
+            els.submitBtnLabel.textContent = "🔒 Limite de " + maxQuota + " envios atingido hoje";
           } else if (rem > 0) {
             els.submitBtnLabel.textContent = "⏳ Aguarde " + formatCooldown(rem);
           } else {
@@ -647,6 +666,15 @@
           return;
         }
 
+        if (Live.getRemainingDeviceSubmissions() <= 0) {
+          showError(
+            "Este dispositivo já atingiu o limite máximo de " +
+              Live.getMaxSubmissionsPerDevice() +
+              " envios permitidos na live de hoje."
+          );
+          return;
+        }
+
         const rem = Live.getRemainingCooldownSeconds();
         if (rem > 0) {
           showError("Aguarde " + formatCooldown(rem) + " antes de enviar outra foto.");
@@ -772,7 +800,7 @@
       });
 
       els.sendAnotherBtn.addEventListener("click", function () {
-        if (Live.getRemainingCooldownSeconds() > 0) return;
+        if (Live.getRemainingCooldownSeconds() > 0 || Live.getRemainingDeviceSubmissions() <= 0) return;
         revokeActiveVideoPreview();
         state.compressedPhoto = null;
         els.form.reset();

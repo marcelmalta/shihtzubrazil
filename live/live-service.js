@@ -24,6 +24,7 @@
       adminEmail: "cacanutricortes@gmail.com",
       demoAdminPassword: "shihtzuz-live",
       cooldownSeconds: 180,
+      maxSubmissionsPerDevice: 5,
       defaultIntervalSeconds: 12,
       maxVideoUploadMB: 28,
       maxVideoDurationSec: 30,
@@ -37,6 +38,7 @@
 
   const STORAGE_KEYS = {
     cooldown: "shihtzuz_live_last_submit_v1",
+    deviceHistory: "shihtzuz_live_device_submits_v1",
     demoPets: "shihtzuz_live_demo_pets_v1",
     demoAlerts: "shihtzuz_live_demo_alerts_v1",
     demoSettings: "shihtzuz_live_demo_settings_v1",
@@ -636,8 +638,60 @@
   }
 
   /* ==========================================================================
-     ANTI-SPAM / COOLDOWN POR DISPOSITIVO
+     ANTI-SPAM: COOLDOWN + LIMITE MÁXIMO DE 5 ENVIOS POR DISPOSITIVO (JANELA 24H)
      ========================================================================== */
+  const DEVICE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+  function readCookieCount() {
+    try {
+      const m = document.cookie.match(/(?:^|;\s*)sz_live_cnt=(\d+)/);
+      return m ? Math.max(0, Number(m[1]) || 0) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function writeCookieCount(cnt) {
+    try {
+      document.cookie = "sz_live_cnt=" + Math.max(0, Number(cnt) || 0) + "; path=/; max-age=86400; SameSite=Lax";
+    } catch (e) {}
+  }
+
+  function getDeviceSubmissionsInWindow() {
+    const now = Date.now();
+    let list = [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.deviceHistory);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          list = parsed
+            .map(function (t) { return Number(t) || 0; })
+            .filter(function (t) { return t > 0 && now - t < DEVICE_WINDOW_MS; });
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.deviceHistory, JSON.stringify(list));
+    } catch (e) {}
+    return Math.max(list.length, readCookieCount());
+  }
+
+  function getMaxSubmissionsPerDevice() {
+    return Math.max(1, Math.round(Number(CFG.maxSubmissionsPerDevice) || 5));
+  }
+
+  function getRemainingDeviceSubmissions() {
+    const used = getDeviceSubmissionsInWindow();
+    return Math.max(0, getMaxSubmissionsPerDevice() - used);
+  }
+
+  function resetDeviceSubmissionLimit() {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.deviceHistory);
+      localStorage.removeItem(STORAGE_KEYS.cooldown);
+    } catch (e) {}
+    writeCookieCount(0);
+  }
+
   function getRemainingCooldownSeconds() {
     try {
       const last = Number(localStorage.getItem(STORAGE_KEYS.cooldown) || 0);
@@ -651,10 +705,24 @@
   }
 
   function recordSubmissionCooldown() {
+    const now = Date.now();
     try {
-      localStorage.setItem(STORAGE_KEYS.cooldown, String(Date.now()));
+      localStorage.setItem(STORAGE_KEYS.cooldown, String(now));
+      let list = [];
+      const raw = localStorage.getItem(STORAGE_KEYS.deviceHistory);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          list = parsed
+            .map(function (t) { return Number(t) || 0; })
+            .filter(function (t) { return t > 0 && now - t < DEVICE_WINDOW_MS; });
+        }
+      }
+      list.push(now);
+      localStorage.setItem(STORAGE_KEYS.deviceHistory, JSON.stringify(list));
+      writeCookieCount(Math.max(list.length, readCookieCount() + 1));
     } catch (e) {
-      // ignora em modo anônimo restrito
+      writeCookieCount(readCookieCount() + 1);
     }
   }
 
@@ -887,6 +955,13 @@
   }
 
   async function submitPet(input) {
+    if (getRemainingDeviceSubmissions() <= 0) {
+      throw new Error(
+        "Limite atingido: cada dispositivo pode enviar no máximo " +
+          getMaxSubmissionsPerDevice() +
+          " participações na live de hoje."
+      );
+    }
     const petName = sanitizeText(input.petName, 25);
     const tutorCity = sanitizeText(input.tutorCity, 35);
     const social = normalizeSocialHandle(input.socialNetwork, input.socialHandle);
@@ -2008,6 +2083,9 @@
     updatePetVideoMeta: updatePetVideoMeta,
     deleteServerVideoFiles: deleteServerVideoFiles,
     getRemainingCooldownSeconds: getRemainingCooldownSeconds,
+    getMaxSubmissionsPerDevice: getMaxSubmissionsPerDevice,
+    getRemainingDeviceSubmissions: getRemainingDeviceSubmissions,
+    resetDeviceSubmissionLimit: resetDeviceSubmissionLimit,
     subscribeSettings: subscribeSettings,
     updateSettings: updateSettings,
     submitPet: submitPet,

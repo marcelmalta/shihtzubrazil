@@ -39,6 +39,7 @@ window.SHIHTZUZ_LIVE_CONFIG = {
 
   // Limites e padrões do sistema
   cooldownSeconds: 180,          // Anti-spam: 3 minutos entre envios no mesmo aparelho
+  maxSubmissionsPerDevice: 5,    // Anti-spam: máximo de 5 envios por dispositivo em 24h
   defaultIntervalSeconds: 12,    // Tempo fixo padrão de fotos no OBS (ajustável no painel: 5s a 15s)
   maxVideoUploadMB: 28,          // Tamanho máximo bruto do vídeo enviado pelo seguidor (MB)
   maxVideoDurationSec: 30,       // Duração máxima exibida na tela da Live por vídeo (Melhores Momentos até 30s)

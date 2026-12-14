@@ -19,7 +19,6 @@ BOT LOCAL DE VÍDEOS DA LIVE — SHIHTZUZ / CANAL SHIHTZU BRAZIL (c:\shihtzuz)
 from __future__ import annotations
 
 import argparse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 import os
@@ -649,98 +648,11 @@ def _process_single_job(job: dict, api_url: str, bot_key: str, encoder: str, id_
         _runtime_state["lastJob"] = f"{pet_name} ({meta['durationSec']}s • {meta['sizeMB']} MB)"
 
 
-class _LocalPairHandler(BaseHTTPRequestHandler):
-    """Ponte local (127.0.0.1:18765) para pareamento automático 0-clique com /live/admin."""
-
-    def log_message(self, format: str, *args) -> None:
-        return
-
-    def _send_cors(self) -> None:
-        origin = self.headers.get("Origin") or "*"
-        self.send_header("Access-Control-Allow-Origin", origin)
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Private-Network", "true")
-
-    def do_OPTIONS(self) -> None:
-        self.send_response(204)
-        self._send_cors()
-        self.end_headers()
-
-    def do_GET(self) -> None:
-        if self.path.startswith("/status"):
-            with _state_lock:
-                snap = {
-                    "ok": True,
-                    "paired": bool(_runtime_state.get("botKey")),
-                    "encoder": _runtime_state.get("encoder"),
-                    "hasGemini": _runtime_state.get("hasGemini"),
-                    "maxDurationSec": MAX_LIVE_DURATION_SEC,
-                    "processedCount": _runtime_state.get("processedCount", 0),
-                    "lastJob": _runtime_state.get("lastJob", ""),
-                    "status": _runtime_state.get("status", ""),
-                }
-            body = json.dumps(snap).encode("utf-8")
-            self.send_response(200)
-            self._send_cors()
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
-        self.send_response(404)
-        self._send_cors()
-        self.end_headers()
-
-    def do_POST(self) -> None:
-        if self.path.startswith("/sync-auth"):
-            length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(min(length, 65536)).decode("utf-8", errors="replace")
-            try:
-                data = json.loads(raw)
-            except Exception:
-                data = {}
-
-            changed = False
-            with _state_lock:
-                bk = str(data.get("botKey") or "").strip()
-                if bk and len(bk) == 64:
-                    if _runtime_state.get("botKey") != bk:
-                        changed = True
-                    _runtime_state["botKey"] = bk
-                    _runtime_state["status"] = "monitorando"
-                au = str(data.get("apiUrl") or "").strip()
-                if au.startswith("http"):
-                    _runtime_state["apiUrl"] = au
-                idt = str(data.get("idToken") or "").strip()
-                if idt:
-                    _runtime_state["firebaseIdToken"] = idt
-
-            if changed:
-                _save_config()
-                print("[LIVE BOT] 🔑 Pareado automaticamente com o painel /live/admin!")
-
-            resp = json.dumps({"ok": True, "encoder": _runtime_state.get("encoder")}).encode("utf-8")
-            self.send_response(200)
-            self._send_cors()
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(resp)))
-            self.end_headers()
-            self.wfile.write(resp)
-            return
-
-        self.send_response(404)
-        self._send_cors()
-        self.end_headers()
-
-
-def _check_self_reload(server: ThreadingHTTPServer) -> None:
+def _check_self_reload() -> None:
     """Recarrega o script automaticamente caso live_video_bot.py seja atualizado no disco."""
     try:
         if SCRIPT_PATH.exists() and SCRIPT_PATH.stat().st_mtime > SCRIPT_BOOT_MTIME + 1.0:
             print("\n[LIVE BOT] 🔄 Nova versão detectada em disco! Recarregando automaticamente...")
-            server.shutdown()
-            server.server_close()
             os.execv(sys.executable, [sys.executable, str(SCRIPT_PATH), *sys.argv[1:]])
     except Exception:
         pass
@@ -765,26 +677,30 @@ def main() -> None:
             _runtime_state["status"] = "monitorando"
             _save_config()
 
-    server = ThreadingHTTPServer(("127.0.0.1", LOCAL_PAIR_PORT), _LocalPairHandler)
-    t_srv = threading.Thread(target=server.serve_forever, daemon=True)
-    t_srv.start()
-
     modo_corte = "IA Gemini Multimodal + FFmpeg" if has_gemini else "Detector de Ação FFmpeg (0 custo IA)"
     print("=" * 76)
     print(" 🐾🔴 BOT DE VÍDEOS DA LIVE — SHIHTZU BRAZIL (Melhores Momentos até 30s!)")
-    print(f" 🚀 GPU: {encoder.upper()} | Edição 30s: {modo_corte}")
+    print(f" 🚀 GPU: {encoder.upper()} | Edição 30s: {modo_corte} | 100% HTTPS (Zero portas abertas)")
     print("=" * 76)
 
     with _state_lock:
         has_key = bool(_runtime_state.get("botKey"))
     if not has_key:
-        print(" ⏳ Aguardando abertura do painel https://shihtzuz.com.br/live/admin ...")
+        print(" 🔑 Primeira configuração neste PC: abra https://shihtzuz.com.br/live/admin,")
+        print("    clique em '🔑 Copiar Chave do Bot' e cole abaixo:")
+        pasted = input("    Chave do Bot (64 caracteres): ").strip()
+        if len(pasted) == 64:
+            with _state_lock:
+                _runtime_state["botKey"] = pasted
+                _runtime_state["status"] = "monitorando"
+            _save_config()
+            print(" ✅ Chave salva com segurança em .bot_config.json!")
     else:
         print(" 🟢 Monitorando fila de vídeos da Live em tempo real (máx. 30s por vídeo)...")
 
     while True:
         try:
-            _check_self_reload(server)
+            _check_self_reload()
             with _state_lock:
                 api_url = str(_runtime_state.get("apiUrl") or DEFAULT_API_URL)
                 bot_key = str(_runtime_state.get("botKey") or "")
