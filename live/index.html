@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=17">
+  <link rel="stylesheet" href="live.css?v=18">
 </head>
 <body>
 
@@ -102,37 +102,68 @@
         <!-- Honeypot invisível anti-bot -->
         <input type="text" id="websiteTrap" name="website" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <!-- 1. Fotos (até 3) ou Vídeo do Pet com preview 4:3 + montagem animada automática -->
+        <!-- 1. Fotos (até 3 quadros visuais) ou Vídeo do Pet com preview 4:3 + montagem animada automática -->
         <div class="field-group">
           <div class="field-label-row">
-            <label for="petPhotoInput" class="field-label">Fotos (até 3) ou Vídeo do Pet <span class="field-req">*</span></label>
-            <span class="field-counter" id="photoHintLabel">Até 3 fotos (vira vídeo!) ou 1 vídeo</span>
+            <span class="field-label">Fotos (até 3) ou Vídeo do Pet <span class="field-req">*</span></span>
+            <span class="field-counter" id="photoHintLabel">Escolha Fotos ou Vídeo abaixo</span>
           </div>
 
-          <div id="photoDropzone" class="photo-dropzone">
+          <div id="mediaModeTabs" class="media-mode-tabs" role="tablist" aria-label="Tipo de mídia do pet">
+            <button type="button" class="media-mode-tab is-active" data-media-mode="photos" role="tab" aria-selected="true">
+              <span>📸 Até 3 Fotos (Vira Vídeo)</span>
+            </button>
+            <button type="button" class="media-mode-tab" data-media-mode="video" role="tab" aria-selected="false">
+              <span>🎬 Enviar 1 Vídeo</span>
+            </button>
+          </div>
+
+          <!-- Modo A: 3 Quadros Dedicados de Fotos (funciona selecionando 3 juntas OU 1 por 1!) -->
+          <div id="photosModePanel">
             <input
               type="file"
               id="petPhotoInput"
-              class="photo-file-input"
-              accept="image/jpeg,image/png,image/webp,image/heic,image/*,video/mp4,video/quicktime,video/webm,video/*"
+              accept="image/jpeg,image/png,image/webp,image/*"
               multiple
-              required
-              aria-label="Selecionar até 3 fotos ou 1 vídeo do pet"
+              hidden
             >
-            <div class="dropzone-icon" aria-hidden="true">📸</div>
-            <p class="dropzone-title">Toque para escolher até 3 Fotos ou 1 Vídeo do seu pet</p>
-            <p class="dropzone-hint">Com até 3 fotos o servidor cria um vídeo animado automático • Vídeos até 28 MB (melhores 30s)</p>
+            <div id="threePhotoSlots" class="three-photo-slots" aria-label="Quadros para até 3 fotos do pet">
+              <div class="photo-slot-card" data-slot="0" role="button" tabindex="0" aria-label="Escolher 1ª foto do pet">
+                <span class="photo-slot-icon" aria-hidden="true">📸</span>
+                <span class="photo-slot-title">1ª Foto *</span>
+                <span class="photo-slot-sub">Toque p/ escolher</span>
+              </div>
+              <div class="photo-slot-card is-optional-empty" data-slot="1" role="button" tabindex="0" aria-label="Adicionar 2ª foto opcional">
+                <span class="photo-slot-icon" aria-hidden="true">➕</span>
+                <span class="photo-slot-title">2ª Foto</span>
+                <span class="photo-slot-sub">Adicionar</span>
+              </div>
+              <div class="photo-slot-card is-optional-empty" data-slot="2" role="button" tabindex="0" aria-label="Adicionar 3ª foto opcional">
+                <span class="photo-slot-icon" aria-hidden="true">➕</span>
+                <span class="photo-slot-title">3ª Foto</span>
+                <span class="photo-slot-sub">Adicionar</span>
+              </div>
+            </div>
+            <p class="photo-slots-tip">💡 Toque em cada quadro acima para colocar <strong>1, 2 ou 3 fotos</strong> (ou marque até 3 de uma vez na galeria) — o servidor monta o vídeo animado automaticamente!</p>
           </div>
 
-          <input
-            type="file"
-            id="extraPhotosInput"
-            accept="image/jpeg,image/png,image/webp,image/heic,image/*"
-            multiple
-            hidden
-          >
+          <!-- Modo B: Upload de 1 Vídeo -->
+          <div id="videoModePanel" hidden>
+            <div id="videoDropzone" class="photo-dropzone">
+              <input
+                type="file"
+                id="petVideoInput"
+                class="photo-file-input"
+                accept="video/mp4,video/quicktime,video/webm,video/*"
+                aria-label="Selecionar 1 vídeo do pet"
+              >
+              <div class="dropzone-icon" aria-hidden="true">🎬</div>
+              <p class="dropzone-title">Toque para escolher 1 Vídeo do seu pet</p>
+              <p class="dropzone-hint">Vídeo de até 28 MB • Se passar de 30s, nosso sistema edita os melhores momentos!</p>
+            </div>
+          </div>
 
-          <div id="photoPreviewBox" class="photo-preview-box" hidden>
+          <div id="photoPreviewBox" class="photo-preview-box" style="margin-top:10px;" hidden>
             <div id="previewStageFrame" class="framed-pet-stage stage-anim--realeza" aria-label="Prévia de como aparecerá na Live">
               <img id="previewBlurImg" src="" alt="" class="framed-pet-blur" aria-hidden="true">
               <img id="previewMainImg" src="" alt="Prévia da foto do seu pet" class="framed-pet-main">
@@ -145,11 +176,9 @@
               </div>
             </div>
 
-            <div id="previewThumbsRow" class="preview-thumbs-row" hidden></div>
-
             <div class="preview-meta-bar">
               <span id="previewSizeBadge" class="preview-badge">✓ Mídia pronta para a Live</span>
-              <button type="button" id="changePhotoBtn" class="btn-change-photo">Trocar mídia</button>
+              <button type="button" id="changePhotoBtn" class="btn-change-photo">Limpar / trocar</button>
             </div>
 
             <!-- Seletor de 3 Montagens Animadas (para quando o inscrito envia 1 a 3 Fotos) -->
@@ -346,8 +375,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../">🛍️ Ofertas pet em shihtzuz.com.br ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=17"></script>
-  <script src="live-service.js?v=17"></script>
+  <script src="live-config.js?v=18"></script>
+  <script src="live-service.js?v=18"></script>
   <script>
     (function () {
       "use strict";
@@ -363,14 +392,17 @@
         formCard: document.getElementById("formCard"),
         form: document.getElementById("petLiveForm"),
         websiteTrap: document.getElementById("websiteTrap"),
-        photoDropzone: document.getElementById("photoDropzone"),
+        mediaModeTabs: document.getElementById("mediaModeTabs"),
+        photosModePanel: document.getElementById("photosModePanel"),
+        threePhotoSlots: document.getElementById("threePhotoSlots"),
         photoInput: document.getElementById("petPhotoInput"),
-        extraPhotosInput: document.getElementById("extraPhotosInput"),
+        videoModePanel: document.getElementById("videoModePanel"),
+        videoDropzone: document.getElementById("videoDropzone"),
+        videoInput: document.getElementById("petVideoInput"),
         photoPreviewBox: document.getElementById("photoPreviewBox"),
         previewStageFrame: document.getElementById("previewStageFrame"),
         previewAnimOverlay: document.getElementById("previewAnimOverlay"),
         previewAnimStamp: document.getElementById("previewAnimStamp"),
-        previewThumbsRow: document.getElementById("previewThumbsRow"),
         photoAnimPickerBox: document.getElementById("photoAnimPickerBox"),
         photoAnimPills: document.getElementById("photoAnimPills"),
         previewBlurImg: document.getElementById("previewBlurImg"),
@@ -406,6 +438,8 @@
       };
 
       const state = {
+        mediaMode: "photos",
+        targetPhotoSlot: 0,
         selectedSocialNet: "instagram",
         selectedPhotoAnim: "realeza",
         compressedPhoto: null,
@@ -622,8 +656,8 @@
         els.previewBlurImg.src = item.dataUrl;
         els.previewMainImg.src = item.dataUrl;
         updatePhotoAnimUI();
-        els.previewThumbsRow.querySelectorAll(".preview-thumb-item").forEach(function (btn, bIdx) {
-          btn.classList.toggle("is-active", bIdx === safeIdx);
+        els.threePhotoSlots.querySelectorAll(".photo-slot-card").forEach(function (card, cIdx) {
+          card.classList.toggle("is-active-preview", cIdx === safeIdx && cIdx < state.compressedPhotos.length);
         });
       }
 
@@ -632,76 +666,141 @@
         if (state.compressedPhotos.length > 1) {
           state.previewCycleTimer = setInterval(function () {
             showPreviewPhotoAtIndex(state.activePreviewPhotoIdx + 1);
-          }, 2600);
+          }, 2500);
         }
       }
 
-      function renderPhotoThumbsStrip() {
+      function renderThreePhotoSlots() {
         const list = state.compressedPhotos;
-        if (!list.length) {
-          els.previewThumbsRow.hidden = true;
-          els.previewThumbsRow.innerHTML = "";
-          return;
-        }
-        els.previewThumbsRow.innerHTML = "";
-        list.forEach(function (p, idx) {
-          const thumbBtn = document.createElement("div");
-          thumbBtn.className = "preview-thumb-item" + (idx === state.activePreviewPhotoIdx ? " is-active" : "");
-          thumbBtn.setAttribute("role", "button");
-          thumbBtn.setAttribute("tabindex", "0");
-          thumbBtn.title = "Ver foto " + (idx + 1);
+        els.threePhotoSlots.innerHTML = "";
+        for (let slot = 0; slot < 3; slot++) {
+          const item = list[slot] || null;
+          const card = document.createElement("div");
+          card.setAttribute("data-slot", String(slot));
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
 
-          const img = document.createElement("img");
-          img.src = p.dataUrl;
-          img.alt = "Foto " + (idx + 1);
+          if (item) {
+            card.className =
+              "photo-slot-card is-filled" + (slot === state.activePreviewPhotoIdx ? " is-active-preview" : "");
+            card.title = "Toque para trocar a " + (slot + 1) + "ª foto";
 
-          const num = document.createElement("span");
-          num.className = "preview-thumb-num";
-          num.textContent = (idx + 1) + "/" + list.length;
+            const img = document.createElement("img");
+            img.className = "photo-slot-img";
+            img.src = item.dataUrl;
+            img.alt = (slot + 1) + "ª foto do pet";
 
-          thumbBtn.appendChild(img);
-          thumbBtn.appendChild(num);
+            const badge = document.createElement("span");
+            badge.className = "photo-slot-badge";
+            badge.textContent = (slot + 1) + "ª Foto ✓";
 
-          if (list.length > 1) {
             const remBtn = document.createElement("button");
             remBtn.type = "button";
-            remBtn.className = "preview-thumb-remove";
+            remBtn.className = "photo-slot-remove";
             remBtn.textContent = "×";
-            remBtn.title = "Remover foto " + (idx + 1);
+            remBtn.title = "Remover " + (slot + 1) + "ª foto";
+            remBtn.setAttribute("aria-label", "Remover " + (slot + 1) + "ª foto");
             remBtn.addEventListener("click", function (ev) {
               ev.stopPropagation();
-              removePhotoAtIndex(idx);
+              removePhotoAtIndex(slot);
             });
-            thumbBtn.appendChild(remBtn);
+
+            card.appendChild(img);
+            card.appendChild(badge);
+            card.appendChild(remBtn);
+          } else {
+            card.className = "photo-slot-card" + (slot > 0 ? " is-optional-empty" : "");
+            card.title = slot === 0 ? "Escolher 1ª foto do pet" : "Adicionar " + (slot + 1) + "ª foto na montagem";
+
+            const icon = document.createElement("span");
+            icon.className = "photo-slot-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = slot === 0 ? "📸" : "➕";
+
+            const title = document.createElement("span");
+            title.className = "photo-slot-title";
+            title.textContent = slot === 0 ? "1ª Foto *" : (slot + 1) + "ª Foto";
+
+            const sub = document.createElement("span");
+            sub.className = "photo-slot-sub";
+            sub.textContent = slot === 0 ? "Toque p/ escolher" : "Adicionar";
+
+            card.appendChild(icon);
+            card.appendChild(title);
+            card.appendChild(sub);
           }
 
-          thumbBtn.addEventListener("click", function () {
-            showPreviewPhotoAtIndex(idx);
-            startPreviewCycleIfNeeded();
+          card.addEventListener("click", function () {
+            if (state.isCompressing || state.isSubmitting) return;
+            state.targetPhotoSlot = slot;
+            els.photoInput.value = "";
+            els.photoInput.click();
           });
-          els.previewThumbsRow.appendChild(thumbBtn);
+          card.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              card.click();
+            }
+          });
+
+          els.threePhotoSlots.appendChild(card);
+        }
+      }
+
+      function setMediaMode(mode) {
+        const nextMode = mode === "video" ? "video" : "photos";
+        state.mediaMode = nextMode;
+        els.mediaModeTabs.querySelectorAll(".media-mode-tab").forEach(function (btn) {
+          const active = btn.getAttribute("data-media-mode") === nextMode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
         });
 
-        if (list.length < 3) {
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = "btn-add-more-photo";
-          addBtn.textContent = "➕ Adicionar + foto (" + list.length + "/3)";
-          addBtn.addEventListener("click", function () {
-            els.extraPhotosInput.value = "";
-            els.extraPhotosInput.click();
-          });
-          els.previewThumbsRow.appendChild(addBtn);
+        if (nextMode === "photos") {
+          els.photosModePanel.hidden = false;
+          els.videoModePanel.hidden = true;
+          if (state.compressedPhoto && state.compressedPhoto.mediaType === "video") {
+            revokeActiveVideoPreview();
+            state.compressedPhoto = null;
+            els.videoInput.value = "";
+          }
+          renderThreePhotoSlots();
+          els.photoPreviewBox.hidden = state.compressedPhotos.length === 0;
+          els.changePhotoBtn.textContent = "Limpar fotos";
+        } else {
+          els.photosModePanel.hidden = true;
+          els.videoModePanel.hidden = false;
+          stopPreviewCycleTimer();
+          const hasVid = Boolean(state.compressedPhoto && state.compressedPhoto.mediaType === "video");
+          els.videoDropzone.hidden = hasVid;
+          els.photoPreviewBox.hidden = !hasVid;
+          els.changePhotoBtn.textContent = "Trocar vídeo";
         }
-
-        els.previewThumbsRow.hidden = false;
+        syncSubmitAvailability();
       }
+
+      els.mediaModeTabs.addEventListener("click", function (ev) {
+        const btn = ev.target.closest(".media-mode-tab");
+        if (!btn) return;
+        setMediaMode(btn.getAttribute("data-media-mode"));
+      });
 
       async function rebuildPhotoMontageFromFiles(filesArray) {
         const cleanFiles = filesArray.slice(0, 3);
-        if (!cleanFiles.length) return;
         showError("");
         revokeActiveVideoPreview();
+
+        if (!cleanFiles.length) {
+          state.selectedPhotoFiles = [];
+          state.compressedPhotos = [];
+          state.compressedPhoto = null;
+          state.activePreviewPhotoIdx = 0;
+          renderThreePhotoSlots();
+          els.photoPreviewBox.hidden = true;
+          syncSubmitAvailability();
+          return;
+        }
+
         state.isCompressing = true;
         els.submitBtnLabel.textContent =
           cleanFiles.length > 1
@@ -723,8 +822,9 @@
           els.previewMainVideo.hidden = true;
           els.previewAnimOverlay.hidden = false;
           els.photoAnimPickerBox.hidden = false;
+          els.changePhotoBtn.textContent = "Limpar fotos";
 
-          renderPhotoThumbsStrip();
+          renderThreePhotoSlots();
           showPreviewPhotoAtIndex(0);
           startPreviewCycleIfNeeded();
 
@@ -734,16 +834,11 @@
           els.previewSizeBadge.textContent =
             results.length > 1
               ? "🎬 Vídeo animado com " + results.length + " fotos pronto (" + totalKB + " KB)"
-              : "✓ Foto pronta para a TV (" + totalKB + " KB • adicione até 3!)";
+              : "✓ 1ª foto pronta (" + totalKB + " KB) — toque em + 2ª Foto ou + 3ª Foto acima se quiser!";
 
-          els.photoDropzone.hidden = true;
           els.photoPreviewBox.hidden = false;
         } catch (err) {
-          if (!state.compressedPhotos.length) {
-            state.compressedPhoto = null;
-            state.selectedPhotoFiles = [];
-            els.photoInput.value = "";
-          }
+          renderThreePhotoSlots();
           showError(err.message || "Não foi possível processar as fotos selecionadas.");
         } finally {
           state.isCompressing = false;
@@ -755,53 +850,58 @@
         if (idx < 0 || idx >= state.selectedPhotoFiles.length) return;
         const nextFiles = state.selectedPhotoFiles.slice();
         nextFiles.splice(idx, 1);
-        if (nextFiles.length === 0) return;
         rebuildPhotoMontageFromFiles(nextFiles);
       }
 
-      async function handleFilesSelected(fileList) {
+      async function handleVideoFileSelected(videoFile) {
+        if (!videoFile) return;
+        showError("");
+        setMediaMode("video");
+        revokeActiveVideoPreview();
+        state.selectedPhotoFiles = [];
+        state.compressedPhotos = [];
+        state.isCompressing = true;
+        els.submitBtnLabel.textContent = "🎬 Preparando prévia do vídeo...";
+        syncSubmitAvailability();
+
+        try {
+          const vPrep = await Live.preparePetVideo(videoFile);
+          state.compressedPhoto = vPrep;
+          els.previewBlurImg.src = vPrep.dataUrl;
+          els.previewMainImg.src = vPrep.dataUrl;
+          els.previewMainImg.hidden = true;
+          els.previewMainVideo.src = vPrep.previewUrl;
+          els.previewMainVideo.hidden = false;
+          els.previewAnimOverlay.hidden = true;
+          els.photoAnimPickerBox.hidden = true;
+          els.changePhotoBtn.textContent = "Trocar vídeo";
+          els.previewMainVideo.play().catch(function () {});
+          const trimNote = vPrep.rawDurationSec > 30 ? " • Bot editará os melhores 30s!" : "";
+          els.previewSizeBadge.textContent =
+            "🎬 Vídeo pronto (" + vPrep.rawDurationSec + "s • " + vPrep.sizeMB + " MB" + trimNote + ")";
+          els.videoDropzone.hidden = true;
+          els.photoPreviewBox.hidden = false;
+        } catch (err) {
+          state.compressedPhoto = null;
+          els.videoInput.value = "";
+          els.videoDropzone.hidden = false;
+          showError(err.message || "Não foi possível processar este vídeo.");
+        } finally {
+          state.isCompressing = false;
+          syncSubmitAvailability();
+        }
+      }
+
+      async function handlePhotoSlotSelection(fileList) {
         const files = Array.from(fileList || []);
         if (!files.length) return;
         showError("");
 
-        const videoFile = files.find(function (f) {
+        const accidentalVideo = files.find(function (f) {
           return (f.type && f.type.indexOf("video/") === 0) || /\.(mp4|mov|webm|m4v)$/i.test(String(f.name || ""));
         });
-
-        if (videoFile) {
-          revokeActiveVideoPreview();
-          state.selectedPhotoFiles = [];
-          state.compressedPhotos = [];
-          els.previewThumbsRow.hidden = true;
-          els.previewThumbsRow.innerHTML = "";
-          state.isCompressing = true;
-          els.submitBtnLabel.textContent = "🎬 Preparando prévia do vídeo...";
-          syncSubmitAvailability();
-
-          try {
-            const vPrep = await Live.preparePetVideo(videoFile);
-            state.compressedPhoto = vPrep;
-            els.previewBlurImg.src = vPrep.dataUrl;
-            els.previewMainImg.src = vPrep.dataUrl;
-            els.previewMainImg.hidden = true;
-            els.previewMainVideo.src = vPrep.previewUrl;
-            els.previewMainVideo.hidden = false;
-            els.previewAnimOverlay.hidden = true;
-            els.photoAnimPickerBox.hidden = true;
-            els.previewMainVideo.play().catch(function () {});
-            const trimNote = vPrep.rawDurationSec > 30 ? " • Bot editará os melhores 30s!" : "";
-            els.previewSizeBadge.textContent =
-              "🎬 Vídeo pronto (" + vPrep.rawDurationSec + "s • " + vPrep.sizeMB + " MB" + trimNote + ")";
-            els.photoDropzone.hidden = true;
-            els.photoPreviewBox.hidden = false;
-          } catch (err) {
-            state.compressedPhoto = null;
-            els.photoInput.value = "";
-            showError(err.message || "Não foi possível processar este vídeo.");
-          } finally {
-            state.isCompressing = false;
-            syncSubmitAvailability();
-          }
+        if (accidentalVideo) {
+          await handleVideoFileSelected(accidentalVideo);
           return;
         }
 
@@ -809,50 +909,66 @@
           return (f.type && f.type.indexOf("image/") === 0) || /\.(jpe?g|png|webp|heic|heif)$/i.test(String(f.name || ""));
         });
         if (!imageFiles.length) {
-          showError("Selecione até 3 fotos (JPG, PNG, WebP) ou 1 vídeo (MP4, MOV) do seu pet.");
+          showError("Selecione arquivos de imagem válidos (JPG, PNG ou WebP).");
           return;
         }
-        if (imageFiles.length > 3) {
-          showError("Você selecionou " + imageFiles.length + " fotos — usamos as 3 primeiras para montar o vídeo animado!");
+
+        let nextFiles = state.selectedPhotoFiles.slice();
+        const slot = state.targetPhotoSlot;
+
+        if (imageFiles.length === 1) {
+          if (slot >= 0 && slot < nextFiles.length) {
+            nextFiles[slot] = imageFiles[0];
+          } else if (nextFiles.length < 3) {
+            nextFiles.push(imageFiles[0]);
+          } else {
+            nextFiles[2] = imageFiles[0];
+          }
+        } else {
+          if (nextFiles.length === 0) {
+            nextFiles = imageFiles.slice(0, 3);
+          } else {
+            const insertAt = Math.min(slot, nextFiles.length);
+            for (let k = 0; k < imageFiles.length && insertAt + k < 3; k++) {
+              nextFiles[insertAt + k] = imageFiles[k];
+            }
+          }
+          if (imageFiles.length > 3) {
+            showError("Você selecionou " + imageFiles.length + " fotos — usamos as 3 primeiras na montagem!");
+          }
         }
-        await rebuildPhotoMontageFromFiles(imageFiles.slice(0, 3));
+
+        await rebuildPhotoMontageFromFiles(nextFiles.slice(0, 3));
       }
 
       els.photoInput.addEventListener("change", function () {
         if (els.photoInput.files && els.photoInput.files.length > 0) {
-          handleFilesSelected(els.photoInput.files);
+          handlePhotoSlotSelection(els.photoInput.files);
         }
       });
 
-      els.extraPhotosInput.addEventListener("change", function () {
-        const added = Array.from(els.extraPhotosInput.files || []).filter(function (f) {
-          return (f.type && f.type.indexOf("image/") === 0) || /\.(jpe?g|png|webp|heic|heif)$/i.test(String(f.name || ""));
-        });
-        if (!added.length) return;
-        const combined = state.selectedPhotoFiles.concat(added);
-        if (combined.length > 3) {
-          showError("Máximo de 3 fotos por envio — mantivemos as 3 primeiras na montagem!");
-        }
-        rebuildPhotoMontageFromFiles(combined.slice(0, 3));
+      els.videoInput.addEventListener("change", function () {
+        const vf = els.videoInput.files && els.videoInput.files[0];
+        if (vf) handleVideoFileSelected(vf);
       });
 
       ["dragenter", "dragover"].forEach(function (evName) {
-        els.photoDropzone.addEventListener(evName, function (ev) {
+        els.videoDropzone.addEventListener(evName, function (ev) {
           ev.preventDefault();
-          els.photoDropzone.classList.add("is-dragover");
+          els.videoDropzone.classList.add("is-dragover");
         });
       });
 
       ["dragleave", "drop"].forEach(function (evName) {
-        els.photoDropzone.addEventListener(evName, function (ev) {
+        els.videoDropzone.addEventListener(evName, function (ev) {
           ev.preventDefault();
-          els.photoDropzone.classList.remove("is-dragover");
+          els.videoDropzone.classList.remove("is-dragover");
         });
       });
 
-      els.photoDropzone.addEventListener("drop", function (ev) {
-        const dropped = ev.dataTransfer && ev.dataTransfer.files;
-        if (dropped && dropped.length > 0) handleFilesSelected(dropped);
+      els.videoDropzone.addEventListener("drop", function (ev) {
+        const dropped = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (dropped) handleVideoFileSelected(dropped);
       });
 
       els.changePhotoBtn.addEventListener("click", function () {
@@ -860,13 +976,19 @@
         state.compressedPhoto = null;
         state.selectedPhotoFiles = [];
         state.compressedPhotos = [];
-        els.previewThumbsRow.hidden = true;
-        els.previewThumbsRow.innerHTML = "";
         els.photoInput.value = "";
+        els.videoInput.value = "";
         els.photoPreviewBox.hidden = true;
-        els.photoDropzone.hidden = false;
-        els.photoInput.click();
+        if (state.mediaMode === "video") {
+          els.videoDropzone.hidden = false;
+          els.videoInput.click();
+        } else {
+          renderThreePhotoSlots();
+        }
+        syncSubmitAvailability();
       });
+
+      renderThreePhotoSlots();
 
       els.form.addEventListener("submit", async function (ev) {
         ev.preventDefault();
@@ -1031,11 +1153,12 @@
         state.compressedPhoto = null;
         state.selectedPhotoFiles = [];
         state.compressedPhotos = [];
-        els.previewThumbsRow.hidden = true;
-        els.previewThumbsRow.innerHTML = "";
         els.form.reset();
+        els.photoInput.value = "";
+        els.videoInput.value = "";
         els.photoPreviewBox.hidden = true;
-        els.photoDropzone.hidden = false;
+        els.videoDropzone.hidden = false;
+        setMediaMode("photos");
         els.petNameCounter.textContent = "0/25";
         els.tutorCityCounter.textContent = "0/35";
         els.socialHandleCounter.textContent = "0/30";
