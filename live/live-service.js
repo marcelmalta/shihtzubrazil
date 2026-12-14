@@ -26,7 +26,7 @@
       cooldownSeconds: 180,
       defaultIntervalSeconds: 12,
       maxVideoUploadMB: 28,
-      maxVideoDurationSec: 60,
+      maxVideoDurationSec: 30,
       maxImageDimension: 1080,
       targetImageQuality: 0.78,
       maxPhotoDataChars: 420000,
@@ -371,50 +371,91 @@
       vid.setAttribute("playsinline", "");
 
       let settled = false;
+      let fallbackShotTimer = null;
+
+      function buildFallbackPosterDataUrl() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 800;
+        canvas.height = 600;
+        const ctx = canvas.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 800, 600);
+        grad.addColorStop(0, "#241b13");
+        grad.addColorStop(1, "#120e0a");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 800, 600);
+        ctx.strokeStyle = "rgba(240, 193, 75, 0.7)";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(24, 24, 752, 552);
+        ctx.fillStyle = "#ffe27a";
+        ctx.font = "bold 42px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🎬 VÍDEO DO PET", 400, 290);
+        ctx.fillStyle = "#cfc5b4";
+        ctx.font = "600 24px sans-serif";
+        ctx.fillText("ShihTzu Brazil Live", 400, 345);
+        return canvas.toDataURL("image/jpeg", 0.78);
+      }
+
       const failTimer = setTimeout(function () {
         if (settled) return;
         settled = true;
-        URL.revokeObjectURL(objUrl);
-        reject(new Error("Não foi possível abrir este vídeo no celular. Prefira formato MP4 ou MOV."));
-      }, 15000);
+        clearTimeout(fallbackShotTimer);
+        resolve({
+          mediaType: "video",
+          file: file,
+          ext: ext,
+          previewUrl: objUrl,
+          dataUrl: buildFallbackPosterDataUrl(),
+          width: 720,
+          height: 720,
+          sizeMB: Number((file.size / (1024 * 1024)).toFixed(1)),
+          rawDurationSec: 20,
+          durationSec: 20
+        });
+      }, 4500);
 
       function capturePoster() {
         if (settled) return;
+        clearTimeout(fallbackShotTimer);
         try {
           const vw = vid.videoWidth || 720;
           const vh = vid.videoHeight || 720;
-          const rawDur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 15;
-          if (rawDur > 150) {
+          const rawDur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 20;
+          if (rawDur > 180) {
             settled = true;
             clearTimeout(failTimer);
             URL.revokeObjectURL(objUrl);
-            reject(new Error("Este vídeo tem mais de 2 minutos e meio. Escolha um vídeo de até 1 minuto!"));
+            reject(new Error("Este vídeo tem mais de 3 minutos. Escolha um vídeo mais curto (até 1 minuto)!"));
             return;
           }
 
-          const maxDim = 920;
-          let tw = vw;
-          let th = vh;
-          if (vw > maxDim || vh > maxDim) {
-            if (vw >= vh) {
-              tw = maxDim;
-              th = Math.max(1, Math.round((vh * maxDim) / vw));
-            } else {
-              th = maxDim;
-              tw = Math.max(1, Math.round((vw * maxDim) / vh));
+          let posterDataUrl = "";
+          if (vid.readyState >= 2 && vw > 0 && vh > 0) {
+            const maxDim = 920;
+            let tw = vw;
+            let th = vh;
+            if (vw > maxDim || vh > maxDim) {
+              if (vw >= vh) {
+                tw = maxDim;
+                th = Math.max(1, Math.round((vh * maxDim) / vw));
+              } else {
+                th = maxDim;
+                tw = Math.max(1, Math.round((vw * maxDim) / vh));
+              }
             }
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = tw;
-          canvas.height = th;
-          const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#14110e";
-          ctx.fillRect(0, 0, tw, th);
-          ctx.drawImage(vid, 0, 0, tw, th);
-
-          let posterDataUrl = canvas.toDataURL("image/webp", 0.74);
-          if (posterDataUrl.indexOf("data:image/webp") !== 0 || posterDataUrl.length > CFG.maxPhotoDataChars) {
-            posterDataUrl = canvas.toDataURL("image/jpeg", 0.7);
+            const canvas = document.createElement("canvas");
+            canvas.width = tw;
+            canvas.height = th;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#14110e";
+            ctx.fillRect(0, 0, tw, th);
+            ctx.drawImage(vid, 0, 0, tw, th);
+            posterDataUrl = canvas.toDataURL("image/webp", 0.74);
+            if (posterDataUrl.indexOf("data:image/webp") !== 0 || posterDataUrl.length > CFG.maxPhotoDataChars) {
+              posterDataUrl = canvas.toDataURL("image/jpeg", 0.7);
+            }
+          } else {
+            posterDataUrl = buildFallbackPosterDataUrl();
           }
 
           settled = true;
@@ -425,8 +466,8 @@
             ext: ext,
             previewUrl: objUrl,
             dataUrl: posterDataUrl,
-            width: tw,
-            height: th,
+            width: vw,
+            height: vh,
             sizeMB: Number((file.size / (1024 * 1024)).toFixed(1)),
             rawDurationSec: Math.max(1, Math.round(rawDur)),
             durationSec: Math.min(Number(CFG.maxVideoDurationSec) || 60, Math.max(2, Math.round(rawDur)))
@@ -434,8 +475,18 @@
         } catch (err) {
           settled = true;
           clearTimeout(failTimer);
-          URL.revokeObjectURL(objUrl);
-          reject(new Error("Falha ao gerar prévia do vídeo. Tente outro vídeo MP4."));
+          resolve({
+            mediaType: "video",
+            file: file,
+            ext: ext,
+            previewUrl: objUrl,
+            dataUrl: buildFallbackPosterDataUrl(),
+            width: 720,
+            height: 720,
+            sizeMB: Number((file.size / (1024 * 1024)).toFixed(1)),
+            rawDurationSec: 20,
+            durationSec: 20
+          });
         }
       }
 
@@ -443,13 +494,18 @@
         if (settled) return;
         settled = true;
         clearTimeout(failTimer);
+        clearTimeout(fallbackShotTimer);
         URL.revokeObjectURL(objUrl);
-        reject(new Error("Formato de vídeo não suportado neste navegador. Tente um vídeo MP4."));
+        reject(new Error("Formato de vídeo inválido. Escolha um arquivo MP4, MOV ou WebM."));
+      };
+
+      vid.onloadedmetadata = function () {
+        fallbackShotTimer = setTimeout(capturePoster, 1400);
       };
 
       vid.onloadeddata = function () {
         const d = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 2;
-        const seekTo = Math.min(0.6, Math.max(0.05, d * 0.15));
+        const seekTo = Math.min(0.5, Math.max(0.05, d * 0.12));
         try {
           vid.currentTime = seekTo;
         } catch (e) {
@@ -847,7 +903,7 @@
     const videoUploadId = mediaType === "video" ? sanitizeText(input.videoUploadId || "", 40) : "";
     const videoDurationSec =
       mediaType === "video"
-        ? Math.min(60, Math.max(1, Math.round(Number(input.videoDurationSec) || 15)))
+        ? Math.min(30, Math.max(1, Math.round(Number(input.videoDurationSec) || 15)))
         : 0;
 
     if (!petName) throw new Error("Informe o nome do pet (máx. 25 caracteres).");
@@ -898,6 +954,14 @@
 
     const fb = await loadFirebase();
     const colRef = fb.fs.collection(fb.db, "live_pets");
+    const readyDirectUrl =
+      mediaType === "video" &&
+      input.videoUrl &&
+      /^https:\/\/(www\.)?shihtzuz\.com\.br\/live\/videos_ready\/pet_[a-f0-9]{32}\.(mp4|webm|mov)$/i.test(
+        String(input.videoUrl)
+      )
+        ? String(input.videoUrl)
+        : "";
     const docData = {
       petName: petName,
       tutorCity: tutorCity,
@@ -909,10 +973,11 @@
       message: message,
       authorized: true,
       photoData: photoData,
+      photoAnimStyle: photoAnimStyle,
       mediaType: mediaType,
-      videoStatus: mediaType === "video" ? "processing" : "none",
+      videoStatus: mediaType === "video" ? (readyDirectUrl ? "ready" : "processing") : "none",
       videoUploadId: videoUploadId,
-      videoUrl: "",
+      videoUrl: readyDirectUrl,
       videoDurationSec: videoDurationSec,
       videoMuted: false,
       status: "pending",

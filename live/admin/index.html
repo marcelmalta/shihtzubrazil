@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=14">
+  <link rel="stylesheet" href="../live.css?v=15">
 </head>
 <body>
 
@@ -115,7 +115,7 @@
     <!-- Barra de Controles Rápidos no Topo -->
     <section class="admin-toolbar" aria-label="Controles rápidos da transmissão">
       <div class="toolbar-group">
-        <span class="toolbar-label">⏱️ Tempo de fotos no OBS (vídeos = tempo real até 60s):</span>
+        <span class="toolbar-label">⏱️ Tempo de fotos no OBS (vídeos = melhores momentos até 30s):</span>
         <div class="interval-pills" id="intervalPills" role="radiogroup" aria-label="Tempo de exibição por foto">
           <button type="button" class="interval-pill" data-sec="5">5s</button>
           <button type="button" class="interval-pill" data-sec="6">6s</button>
@@ -392,8 +392,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=14"></script>
-  <script src="../live-service.js?v=14"></script>
+  <script src="../live-config.js?v=15"></script>
+  <script src="../live-service.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -849,27 +849,52 @@
           approveBtn.type = "button";
           approveBtn.className = "mod-btn mod-btn--approve";
           if (isVidProcessing) {
-            approveBtn.textContent = "⚙️ Tratando...";
-            approveBtn.disabled = true;
-            approveBtn.style.opacity = "0.6";
-            approveBtn.title = "Aguardando o Bot Local terminar a otimização do vídeo antes de liberar aprovação";
+            approveBtn.textContent = "⚡ Liberar Vídeo";
+            approveBtn.title = "Destrava o vídeo imediatamente pela nuvem caso o Bot do PC esteja fechado";
+            approveBtn.addEventListener("click", async function () {
+              approveBtn.disabled = true;
+              approveBtn.textContent = "⏳ Liberando...";
+              try {
+                const apiUrl = new URL("../video-api.php", window.location.href).href;
+                const r = await fetch(
+                  apiUrl + "?action=ensure_ready&force=1&upload_id=" + encodeURIComponent(pet.videoUploadId || "")
+                );
+                const j = await r.json().catch(function () { return null; });
+                if (r.ok && j && j.ready && j.videoUrl) {
+                  await Live.updatePetVideoMeta(pet.id, {
+                    videoStatus: "ready",
+                    videoUrl: j.videoUrl,
+                    videoDurationSec: j.durationSec || pet.videoDurationSec || 15
+                  });
+                  showToast("🎬 Vídeo liberado e pronto para revisar/aprovar!");
+                } else {
+                  showToast("⚠️ " + ((j && j.error) || "Ainda processando; tente em alguns segundos."));
+                  approveBtn.disabled = false;
+                  approveBtn.textContent = "⚡ Liberar Vídeo";
+                }
+              } catch (err) {
+                showToast("⚠️ Erro ao liberar vídeo: " + (err.message || ""));
+                approveBtn.disabled = false;
+                approveBtn.textContent = "⚡ Liberar Vídeo";
+              }
+            });
           } else {
             approveBtn.textContent = pet.status === "approved" ? "⚡ Priorizar" : "✅ Aprovar";
             approveBtn.title =
               pet.status === "approved"
                 ? "Atualiza prioridade para entrar na próxima troca do OBS"
                 : "Aprovar e colocar no carrossel da Live";
+            approveBtn.addEventListener("click", async function () {
+              approveBtn.disabled = true;
+              try {
+                await Live.setPetStatus(pet.id, "approved");
+                showToast("✅ " + pet.petName + " aprovado para a tela do OBS!");
+              } catch (err) {
+                showToast("⚠️ Erro ao aprovar: " + (err.message || ""));
+                approveBtn.disabled = false;
+              }
+            });
           }
-          approveBtn.addEventListener("click", async function () {
-            approveBtn.disabled = true;
-            try {
-              await Live.setPetStatus(pet.id, "approved");
-              showToast("✅ " + pet.petName + " aprovado para a tela do OBS!");
-            } catch (err) {
-              showToast("⚠️ Erro ao aprovar: " + (err.message || ""));
-              approveBtn.disabled = false;
-            }
-          });
 
           const rejectBtn = document.createElement("button");
           rejectBtn.type = "button";
@@ -986,24 +1011,22 @@
           els.videoBotStatusBadge.className = "bot-status-badge is-connected";
           const qLabel = remoteQueued > 0 ? " • Tratando " + remoteQueued : "";
           els.videoBotStatusBadge.textContent =
-            "🟢 Bot Vídeo PC: Ativo (" + (localEncoder || "NVENC") + qLabel + ")";
+            "🟢 Bot GPU PC: Ativo (" + (localEncoder || "NVENC") + qLabel + ")";
         } else {
-          els.videoBotStatusBadge.className = "bot-status-badge";
+          els.videoBotStatusBadge.className = "bot-status-badge is-connected";
           els.videoBotStatusBadge.textContent =
-            remoteQueued > 0
-              ? "🟡 " + remoteQueued + " vídeo(s) aguardando Bot PC (abra INICIAR-BOT-VIDEO-LIVE.bat)"
-              : "⚪ Bot Vídeo PC: Offline (abra INICIAR-BOT-VIDEO-LIVE.bat p/ vídeos)";
+            "🟢 Modo Nuvem Automático (Bot GPU PC opcional)";
         }
 
-        // 4. Sincroniza vídeos já finalizados pelo Bot na Hostinger -> Firestore
+        // 4. Sincroniza vídeos já finalizados (pelo Bot GPU ou Modo Nuvem Automático da Hostinger) -> Firestore
         const waitingVideos = state.allPets.filter(function (p) {
           return p.mediaType === "video" && p.videoStatus !== "ready" && /^[a-f0-9]{32}$/.test(p.videoUploadId || "");
         });
         for (let i = 0; i < waitingVideos.length; i++) {
           const vp = waitingVideos[i];
           try {
-            const infoUrl = new URL("../videos_ready/pet_" + vp.videoUploadId + ".json?t=" + Date.now(), window.location.href).href;
-            const ir = await fetch(infoUrl, { cache: "no-store" });
+            const ensureUrl = apiUrl + "?action=ensure_ready&upload_id=" + encodeURIComponent(vp.videoUploadId);
+            const ir = await fetch(ensureUrl, { cache: "no-store" });
             if (ir.ok) {
               const ij = await ir.json().catch(function () { return null; });
               if (ij && ij.ready && ij.videoUrl) {
@@ -1013,7 +1036,7 @@
                   videoDurationSec: ij.durationSec || vp.videoDurationSec || 15
                 });
                 playNewPendingChime();
-                showToast("🎬 Vídeo de " + vp.petName + " tratado e pronto para aprovar!");
+                showToast("🎬 Vídeo de " + vp.petName + " pronto para revisar e aprovar!");
               }
             }
           } catch (e) {}

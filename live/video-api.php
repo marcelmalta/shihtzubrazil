@@ -103,21 +103,142 @@ function cleanupStorage(string $rawDir, string $readyDir): void {
         }
     }
 
-    // 2. Mantém no máximo os 120 vídeos otimizados mais recentes na Hostinger
-    $mp4Files = @glob($readyDir . '/pet_*.mp4') ?: [];
-    if (count($mp4Files) > MAX_READY_VIDEOS_KEEP) {
-        usort($mp4Files, static function (string $a, string $b): int {
+    // 2. Mantém no máximo os 80 vídeos otimizados mais recentes na Hostinger
+    $mediaFiles = array_merge(
+        @glob($readyDir . '/pet_*.mp4') ?: [],
+        @glob($readyDir . '/pet_*.webm') ?: [],
+        @glob($readyDir . '/pet_*.mov') ?: []
+    );
+    if (count($mediaFiles) > 80) {
+        usort($mediaFiles, static function (string $a, string $b): int {
             return (@filemtime($b) ?: 0) <=> (@filemtime($a) ?: 0);
         });
-        $toDelete = array_slice($mp4Files, MAX_READY_VIDEOS_KEEP);
-        foreach ($toDelete as $mp4Path) {
-            @unlink($mp4Path);
-            $jsonTwin = preg_replace('/\.mp4$/', '.json', $mp4Path);
+        $toDelete = array_slice($mediaFiles, 80);
+        foreach ($toDelete as $mPath) {
+            @unlink($mPath);
+            $jsonTwin = preg_replace('/\.(mp4|webm|mov)$/', '.json', $mPath);
             if ($jsonTwin && is_file($jsonTwin)) {
                 @unlink($jsonTwin);
             }
         }
     }
+}
+
+function isPcBotCurrentlyOnline(string $rawDir): bool {
+    $hbFile = $rawDir . '/.bot_heartbeat.json';
+    if (!is_file($hbFile)) {
+        return false;
+    }
+    $hb = json_decode((string)@file_get_contents($hbFile), true);
+    $lastSeen = (int)($hb['lastSeenAt'] ?? 0);
+    return $lastSeen > 0 && (time() - $lastSeen) <= 22;
+}
+
+function promoteRawJobDirectly(string $rawDir, string $readyDir, array $job): ?array {
+    $uploadId = trim((string)($job['uploadId'] ?? ''));
+    if (!preg_match('/^[a-f0-9]{32}$/', $uploadId)) {
+        return null;
+    }
+    $rawFileName = basename((string)($job['rawFileName'] ?? ''));
+    $rawPath = $rawDir . '/' . $rawFileName;
+    if ($rawFileName === '' || !is_file($rawPath)) {
+        return null;
+    }
+
+    $ext = strtolower((string)($job['ext'] ?? 'mp4'));
+    $playExt = ($ext === 'webm') ? 'webm' : 'mp4';
+    $destFile = $readyDir . '/pet_' . $uploadId . '.' . $playExt;
+
+    // Se o servidor Linux da Hostinger tiver FFmpeg liberado, já compacta em 720p ali mesmo!
+    $transcodedByServer = false;
+    if (function_exists('exec')) {
+        $ffOut = [];
+        $ffRc = 1;
+        @exec('command -v ffmpeg 2>/dev/null', $ffOut, $ffRc);
+        if ($ffRc === 0 && !empty($ffOut[0])) {
+            $ffBin = escapeshellcmd(trim($ffOut[0]));
+            $tmpMp4 = $readyDir . '/pet_' . $uploadId . '.srv.mp4';
+            $cmd = $ffBin
+                . ' -y -loglevel error -i ' . escapeshellarg($rawPath)
+                . ' -t 30 -vf "scale=\'min(1280,iw)\':\'min(1280,ih)\':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p"'
+                . ' -c:v libx264 -preset veryfast -crf 26 -maxrate 1400k -bufsize 2800k'
+                . ' -c:a aac -b:a 128k -movflags +faststart '
+                . escapeshellarg($tmpMp4) . ' 2>/dev/null';
+            $trRc = 1;
+            $trOut = [];
+            @exec($cmd, $trOut, $trRc);
+            if ($trRc === 0 && is_file($tmpMp4) && filesize($tmpMp4) > 1024) {
+                $playExt = 'mp4';
+                $destFile = $readyDir . '/pet_' . $uploadId . '.mp4';
+                @rename($tmpMp4, $destFile);
+                $transcodedByServer = true;
+            } else {
+                @unlink($tmpMp4);
+            }
+        }
+    }
+
+    if (!$transcodedByServer) {
+        if (!@rename($rawPath, $destFile)) {
+            if (!@copy($rawPath, $destFile)) {
+                return null;
+            }
+            @unlink($rawPath);
+        }
+    } else {
+        @unlink($rawPath);
+    }
+
+    @unlink($rawDir . '/' . $uploadId . '.job.json');
+    @unlink($rawDir . '/' . $uploadId . '.meta.json');
+
+    clearstatcache(true, $destFile);
+    $finalBytes = (int)(@filesize($destFile) ?: 0);
+    $durHint = round(max(2.0, min(30.0, (float)($job['durationHintSec'] ?? 15.0))), 1);
+    $videoUrl = buildPublicBaseUrl() . '/videos_ready/pet_' . $uploadId . '.' . $playExt;
+
+    $readyInfo = [
+        'ready' => true,
+        'uploadId' => $uploadId,
+        'petId' => (string)($job['petId'] ?? ''),
+        'videoUrl' => $videoUrl,
+        'durationSec' => $durHint,
+        'sizeMB' => round($finalBytes / (1024 * 1024), 2),
+        'width' => 720,
+        'height' => 720,
+        'hasAudio' => true,
+        'mode' => $transcodedByServer ? 'server_ffmpeg' : 'direct_cloud',
+        'processedAt' => time(),
+    ];
+    @file_put_contents(
+        $readyDir . '/pet_' . $uploadId . '.json',
+        json_encode($readyInfo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+    );
+
+    cleanupStorage($rawDir, $readyDir);
+    return $readyInfo;
+}
+
+function autoPromoteStaleOrOfflineJobs(string $rawDir, string $readyDir, bool $forceAll = false): int {
+    $botOnline = isPcBotCurrentlyOnline($rawDir);
+    $now = time();
+    $promoted = 0;
+    $jobFiles = @glob($rawDir . '/*.job.json') ?: [];
+    foreach ($jobFiles as $jf) {
+        $job = json_decode((string)@file_get_contents($jf), true);
+        if (!is_array($job)) {
+            @unlink($jf);
+            continue;
+        }
+        $age = $now - (int)($job['createdAt'] ?? $now);
+        // Dá prioridade total ao Bot GPU do PC (75s quando online, ou 35s caso você esteja abrindo o .bat)
+        if ($forceAll || (!$botOnline && $age >= 35) || ($botOnline && $age >= 75)) {
+            if (promoteRawJobDirectly($rawDir, $readyDir, $job) !== null) {
+                $promoted++;
+            }
+        }
+    }
+    return $promoted;
 }
 
 function readJsonBody(): array {
@@ -227,9 +348,9 @@ function isValidVideoMagicBytes(string $chunk): bool {
     if (strlen($chunk) < 12) {
         return false;
     }
-    // ISO Base Media / MP4 / QuickTime MOV / M4V / 3GP ('ftyp', 'moov', 'wide', 'mdat')
+    // ISO Base Media / MP4 / QuickTime MOV / M4V / 3GP
     $boxType = substr($chunk, 4, 4);
-    if (in_array($boxType, ['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip'], true)) {
+    if (in_array($boxType, ['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip', 'styp', 'pdin', 'pnot', 'uuid', 'pict'], true)) {
         return true;
     }
     // WebM / Matroska EBML header: 0x1A 0x45 0xDF 0xA3
@@ -261,12 +382,13 @@ if ($action === 'ping') {
     respondJson(200, [
         'ok' => true,
         'maxUploadMB' => 28,
-        'maxDurationSec' => 60,
+        'maxDurationSec' => 30,
     ]);
 }
 
-// 1. Status em tempo real do Bot Local do PC (para exibir badge verde no /live/admin)
+// 1. Status em tempo real do Bot Local do PC (e auto-destravamento caso o Bot PC esteja fechado!)
 if ($action === 'bot_status') {
+    autoPromoteStaleOrOfflineJobs($rawDir, $readyDir, false);
     $hbFile = $rawDir . '/.bot_heartbeat.json';
     $lastSeen = 0;
     $encoder = 'cpu';
@@ -284,6 +406,49 @@ if ($action === 'bot_status') {
         'encoder' => $encoder,
         'queuedCount' => count($jobs),
     ]);
+}
+
+// 1b. Consulta individual de vídeo pelo Admin (destrava na hora se o Bot PC estiver offline ou >15s)
+if ($action === 'ensure_ready') {
+    $uploadId = trim((string)($_GET['upload_id'] ?? ''));
+    $force = ((int)($_GET['force'] ?? 0)) === 1;
+    if (!preg_match('/^[a-f0-9]{32}$/', $uploadId)) {
+        respondJson(400, ['ok' => false, 'error' => 'upload_id inválido.']);
+    }
+    $readyJsonPath = $readyDir . '/pet_' . $uploadId . '.json';
+    if (is_file($readyJsonPath)) {
+        $info = json_decode((string)@file_get_contents($readyJsonPath), true) ?: [];
+        respondJson(200, array_merge(['ok' => true], $info));
+    }
+    $jobFile = $rawDir . '/' . $uploadId . '.job.json';
+    if (is_file($jobFile)) {
+        $job = json_decode((string)@file_get_contents($jobFile), true) ?: [];
+        $age = time() - (int)($job['createdAt'] ?? time());
+        if ($force || (!isPcBotCurrentlyOnline($rawDir) && $age >= 35) || $age >= 75) {
+            $promoted = promoteRawJobDirectly($rawDir, $readyDir, $job);
+            if ($promoted !== null) {
+                respondJson(200, array_merge(['ok' => true], $promoted));
+            }
+        }
+        respondJson(200, ['ok' => true, 'ready' => false, 'queued' => true, 'ageSec' => $age]);
+    }
+    // Caso tenha apenas .meta.json órfão mas o arquivo bruto completo já esteja lá
+    $metaFile = $rawDir . '/' . $uploadId . '.meta.json';
+    if (is_file($metaFile)) {
+        $meta = json_decode((string)@file_get_contents($metaFile), true) ?: [];
+        if (!empty($meta['uploaded']) && !empty($meta['rawFileName'])) {
+            $promoted = promoteRawJobDirectly($rawDir, $readyDir, [
+                'uploadId' => $uploadId,
+                'rawFileName' => (string)$meta['rawFileName'],
+                'ext' => (string)($meta['ext'] ?? 'mp4'),
+                'durationHintSec' => 20.0,
+            ]);
+            if ($promoted !== null) {
+                respondJson(200, array_merge(['ok' => true], $promoted));
+            }
+        }
+    }
+    respondJson(404, ['ok' => false, 'ready' => false, 'error' => 'Vídeo não encontrado no servidor.']);
 }
 
 // 2. Iniciar upload em blocos (evita bloqueio de tamanho no celular/4G)
@@ -445,7 +610,7 @@ if ($action === 'register_job') {
     @file_put_contents($rawDir . '/' . $uploadId . '.job.json', json_encode($job, JSON_UNESCAPED_UNICODE));
     @unlink($metaFile);
 
-    respondJson(200, ['ok' => true, 'queued' => true, 'uploadId' => $uploadId]);
+    respondJson(200, ['ok' => true, 'queued' => true, 'ready' => false, 'uploadId' => $uploadId]);
 }
 
 // 5. Emitir/obter chave secreta do Bot Local (somente Admin Google 2FA autenticado)
@@ -585,7 +750,7 @@ if ($action === 'upload_ready_chunk') {
         @unlink($rawDir . '/' . $uploadId . '.meta.json');
     }
 
-    $durationSec = round(max(1.0, min(65.0, (float)($_GET['duration_sec'] ?? 15.0))), 1);
+    $durationSec = round(max(1.0, min(30.5, (float)($_GET['duration_sec'] ?? 15.0))), 1);
     $width = max(0, (int)($_GET['width'] ?? 720));
     $height = max(0, (int)($_GET['height'] ?? 720));
     $hasAudio = ((int)($_GET['has_audio'] ?? 1)) === 1;
@@ -647,6 +812,8 @@ if ($action === 'delete_video') {
             @glob($rawDir . '/' . $uid . '.*') ?: [],
             [
                 $readyDir . '/pet_' . $uid . '.mp4',
+                $readyDir . '/pet_' . $uid . '.webm',
+                $readyDir . '/pet_' . $uid . '.mov',
                 $readyDir . '/pet_' . $uid . '.mp4.part',
                 $readyDir . '/pet_' . $uid . '.json',
             ]

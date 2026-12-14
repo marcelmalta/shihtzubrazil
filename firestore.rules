@@ -97,7 +97,7 @@ service cloud.firestore {
           request.resource.data.mediaType in ['photo', 'video']
         ))
         && (!('videoStatus' in request.resource.data) || (
-          request.resource.data.videoStatus in ['none', 'processing']
+          request.resource.data.videoStatus in ['none', 'processing', 'ready']
         ))
         && (!('videoUploadId' in request.resource.data) || (
           request.resource.data.videoUploadId is string
@@ -105,7 +105,10 @@ service cloud.firestore {
         ))
         && (!('videoUrl' in request.resource.data) || (
           request.resource.data.videoUrl is string
-          && request.resource.data.videoUrl == ''
+          && (
+            request.resource.data.videoUrl == ''
+            || request.resource.data.videoUrl.matches('^https://(www\\.)?shihtzuz\\.com\\.br/live/videos_ready/pet_[a-f0-9]{32}\\.(mp4|webm|mov)$')
+          )
         ))
         && (!('videoDurationSec' in request.resource.data) || (
           request.resource.data.videoDurationSec is number

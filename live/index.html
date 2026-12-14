@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=14">
+  <link rel="stylesheet" href="live.css?v=15">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
         <span>Participação ao vivo no YouTube</span>
       </div>
       <h2>Todos os pets são bem-vindos na nossa Live! 🐾💛</h2>
-      <p>Vira-latas caramelos, pets resgatados, gatos, Shih Tzus e animais de todas as raças têm lugar especial aqui! Envie uma <strong>foto</strong> ou um <strong>vídeo de até 1 minuto</strong> do seu pet para aparecer na live do canal <strong>ShihTzu Brazil</strong>.</p>
+      <p>Vira-latas caramelos, pets resgatados, gatos, Shih Tzus e animais de todas as raças têm lugar especial aqui! Envie uma <strong>foto</strong> ou um <strong>vídeo</strong> do seu pet (se passar de 30s, nosso sistema edita os melhores momentos automaticamente!).</p>
     </section>
 
     <!-- Aviso de modo demonstração (visível apenas antes de configurar as chaves do Firebase) -->
@@ -90,7 +90,7 @@
         <div class="field-group">
           <div class="field-label-row">
             <label for="petPhotoInput" class="field-label">Foto ou Vídeo do Pet <span class="field-req">*</span></label>
-            <span class="field-counter" id="photoHintLabel">Foto ou Vídeo (até 1 min / 28 MB)</span>
+            <span class="field-counter" id="photoHintLabel">Foto ou Vídeo (melhores 30s / máx. 28 MB)</span>
           </div>
 
           <div id="photoDropzone" class="photo-dropzone">
@@ -104,7 +104,7 @@
             >
             <div class="dropzone-icon" aria-hidden="true">📸</div>
             <p class="dropzone-title">Toque para escolher Foto ou Vídeo do seu pet</p>
-            <p class="dropzone-hint">Fotos ou vídeos de até 1 min (máx. 28 MB) • Sem cortar seu pet</p>
+            <p class="dropzone-hint">Fotos ou vídeos até 28 MB • Cortes automáticos de melhores momentos em até 30s</p>
           </div>
 
           <div id="photoPreviewBox" class="photo-preview-box" hidden>
@@ -319,8 +319,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../">🛍️ Ofertas pet em shihtzuz.com.br ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=14"></script>
-  <script src="live-service.js?v=14"></script>
+  <script src="live-config.js?v=15"></script>
+  <script src="live-service.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -571,9 +571,9 @@
             els.previewAnimOverlay.hidden = true;
             els.photoAnimPickerBox.hidden = true;
             els.previewMainVideo.play().catch(function () {});
-            const trimNote = vPrep.rawDurationSec > 60 ? " • primeiros 60s" : "";
+            const trimNote = vPrep.rawDurationSec > 30 ? " • Bot editará os melhores 30s!" : "";
             els.previewSizeBadge.textContent =
-              "🎬 Vídeo pronto (" + vPrep.durationSec + "s • " + vPrep.sizeMB + " MB" + trimNote + ")";
+              "🎬 Vídeo pronto (" + vPrep.rawDurationSec + "s • " + vPrep.sizeMB + " MB" + trimNote + ")";
           } else {
             const result = await Live.compressPetPhoto(file);
             result.mediaType = "photo";
@@ -687,13 +687,24 @@
 
         try {
           let uploadedVideoId = "";
+          let instantReadyUrl = "";
           if (isVideoMode) {
             if (Live.isFirebaseConfigured()) {
               const upRes = await Live.uploadRawVideoChunks(state.compressedPhoto, function (pct) {
                 els.submitBtnLabel.textContent = "📤 Enviando vídeo (" + pct + "%)...";
               });
               uploadedVideoId = upRes.uploadId;
-              els.submitBtnLabel.textContent = "🎬 Entrando na fila de tratamento...";
+              els.submitBtnLabel.textContent = "🎬 Finalizando envio...";
+              const regRes = await Live.registerVideoProcessingJob({
+                uploadId: uploadedVideoId,
+                petId: "pending_" + Date.now(),
+                petName: petName,
+                tutorCity: tutorCity,
+                durationHintSec: state.compressedPhoto.durationSec
+              });
+              if (regRes && regRes.ready && regRes.videoUrl) {
+                instantReadyUrl = regRes.videoUrl;
+              }
             }
           }
 
@@ -711,19 +722,10 @@
             photoAnimStyle: isVideoMode ? "" : state.selectedPhotoAnim,
             mediaType: isVideoMode ? "video" : "photo",
             videoUploadId: uploadedVideoId,
+            videoUrl: instantReadyUrl,
             videoDurationSec: isVideoMode ? state.compressedPhoto.durationSec : 0,
             demoVideoUrl: !Live.isFirebaseConfigured() && isVideoMode ? state.compressedPhoto.previewUrl : ""
           });
-
-          if (isVideoMode && uploadedVideoId && Live.isFirebaseConfigured()) {
-            await Live.registerVideoProcessingJob({
-              uploadId: uploadedVideoId,
-              petId: saved.id,
-              petName: petName,
-              tutorCity: tutorCity,
-              durationHintSec: state.compressedPhoto.durationSec
-            });
-          }
 
           if (isVideoMode) {
             els.successHeadline.textContent =
