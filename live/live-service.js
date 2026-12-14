@@ -24,7 +24,9 @@
       adminEmail: "cacanutricortes@gmail.com",
       demoAdminPassword: "shihtzuz-live",
       cooldownSeconds: 180,
-      defaultIntervalSeconds: 7,
+      defaultIntervalSeconds: 12,
+      maxVideoUploadMB: 28,
+      maxVideoDurationSec: 60,
       maxImageDimension: 1080,
       targetImageQuality: 0.78,
       maxPhotoDataChars: 420000,
@@ -80,43 +82,48 @@
     return fallback;
   }
 
+  const DEFAULT_TICKER_TEXT =
+    "📸 Envie FOTO ou VÍDEO do seu pet grátis em shihtzuz.com.br/live • 👑 Seja Membro do Canal e ganhe selos exclusivos • 🛍️ Ofertas e achadinhos pet em shihtzuz.com.br";
+
+  function normalizeSettingsObj(d) {
+    const src = d || {};
+    const rawTarget = Math.round(Number(src.goalTarget));
+    const rawManual = Math.round(Number(src.goalManualCurrent));
+    return {
+      intervalSeconds: clampInterval(src.intervalSeconds),
+      acceptingSubmissions: src.acceptingSubmissions !== false,
+      youtubeLiveUrl: sanitizeYoutubeUrl(src.youtubeLiveUrl),
+      youtubeOAuthClientId: String(src.youtubeOAuthClientId || CFG.youtubeOAuthClientId || "").trim(),
+      ttsEnabled: src.ttsEnabled !== false,
+      motionEnabled: src.motionEnabled !== false,
+      goalEnabled: src.goalEnabled !== false,
+      goalTitle: sanitizeText(src.goalTitle || "🎯 Meta da Live: Pets no Telão", 48) || "🎯 Meta da Live: Pets no Telão",
+      goalTarget: rawTarget >= 1 && rawTarget <= 5000 ? rawTarget : 15,
+      goalManualCurrent: rawManual >= 0 && rawManual <= 5000 ? rawManual : 0,
+      tickerEnabled: src.tickerEnabled !== false,
+      tickerCustomText: sanitizeText(
+        src.tickerCustomText !== undefined ? src.tickerCustomText : DEFAULT_TICKER_TEXT,
+        240
+      ),
+      updatedAtMs: Number(src.updatedAtMs) || Date.now()
+    };
+  }
+
   function readDemoSettings() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.demoSettings);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          intervalSeconds: clampInterval(parsed.intervalSeconds),
-          acceptingSubmissions: parsed.acceptingSubmissions !== false,
-          youtubeLiveUrl: sanitizeYoutubeUrl(parsed.youtubeLiveUrl),
-          youtubeOAuthClientId: String(parsed.youtubeOAuthClientId || CFG.youtubeOAuthClientId || "").trim(),
-          ttsEnabled: parsed.ttsEnabled !== false,
-          updatedAtMs: Number(parsed.updatedAtMs) || Date.now()
-        };
+        return normalizeSettingsObj(JSON.parse(raw));
       }
     } catch (e) {
       // ignora erro de leitura
     }
-    return {
-      intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
-      acceptingSubmissions: true,
-      youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
-      youtubeOAuthClientId: String(CFG.youtubeOAuthClientId || "").trim(),
-      ttsEnabled: true,
-      updatedAtMs: Date.now()
-    };
+    return normalizeSettingsObj({});
   }
 
   function writeDemoSettings(next) {
     const current = readDemoSettings();
-    const merged = {
-      intervalSeconds: next.intervalSeconds !== undefined ? clampInterval(next.intervalSeconds) : current.intervalSeconds,
-      acceptingSubmissions: next.acceptingSubmissions !== undefined ? Boolean(next.acceptingSubmissions) : current.acceptingSubmissions,
-      youtubeLiveUrl: next.youtubeLiveUrl !== undefined ? sanitizeYoutubeUrl(next.youtubeLiveUrl) : current.youtubeLiveUrl,
-      youtubeOAuthClientId: next.youtubeOAuthClientId !== undefined ? String(next.youtubeOAuthClientId || "").trim() : current.youtubeOAuthClientId,
-      ttsEnabled: next.ttsEnabled !== undefined ? Boolean(next.ttsEnabled) : current.ttsEnabled,
-      updatedAtMs: Date.now()
-    };
+    const merged = normalizeSettingsObj(Object.assign({}, current, next || {}, { updatedAtMs: Date.now() }));
     localStorage.setItem(STORAGE_KEYS.demoSettings, JSON.stringify(merged));
     notifyDemo("settings");
     if (demoBus) demoBus.postMessage({ type: "settings" });
@@ -311,6 +318,268 @@
   }
 
   /* ==========================================================================
+     PREPARO, CAPA (THUMBNAIL) E UPLOAD EM BLOCOS DE VÍDEOS DO PET (ATÉ 1 MIN)
+     ========================================================================== */
+  function resolveVideoApiUrl() {
+    try {
+      const path = window.location.pathname || "/live/";
+      if (path.indexOf("/live/admin") >= 0 || path.indexOf("/live/tela") >= 0) {
+        return "../video-api.php";
+      }
+      if (path.indexOf("/live") >= 0) {
+        return "./video-api.php";
+      }
+      return "./live/video-api.php";
+    } catch (e) {
+      return "./video-api.php";
+    }
+  }
+
+  function preparePetVideo(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) {
+        reject(new Error("Selecione um arquivo de vídeo válido."));
+        return;
+      }
+      const maxMB = Number(CFG.maxVideoUploadMB) || 28;
+      if (file.size > maxMB * 1024 * 1024) {
+        const curMB = (file.size / (1024 * 1024)).toFixed(1);
+        reject(
+          new Error(
+            "Este vídeo tem " +
+              curMB +
+              " MB (limite máximo de " +
+              maxMB +
+              " MB). Envie um vídeo de até 1 minuto ou escolha uma foto."
+          )
+        );
+        return;
+      }
+
+      const nameLower = String(file.name || "").toLowerCase();
+      const mimeLower = String(file.type || "").toLowerCase();
+      let ext = "mp4";
+      if (nameLower.endsWith(".mov") || mimeLower.indexOf("quicktime") >= 0) ext = "mov";
+      else if (nameLower.endsWith(".webm") || mimeLower.indexOf("webm") >= 0) ext = "webm";
+      else if (nameLower.endsWith(".m4v")) ext = "m4v";
+
+      const objUrl = URL.createObjectURL(file);
+      const vid = document.createElement("video");
+      vid.preload = "auto";
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+
+      let settled = false;
+      const failTimer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(objUrl);
+        reject(new Error("Não foi possível abrir este vídeo no celular. Prefira formato MP4 ou MOV."));
+      }, 15000);
+
+      function capturePoster() {
+        if (settled) return;
+        try {
+          const vw = vid.videoWidth || 720;
+          const vh = vid.videoHeight || 720;
+          const rawDur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 15;
+          if (rawDur > 150) {
+            settled = true;
+            clearTimeout(failTimer);
+            URL.revokeObjectURL(objUrl);
+            reject(new Error("Este vídeo tem mais de 2 minutos e meio. Escolha um vídeo de até 1 minuto!"));
+            return;
+          }
+
+          const maxDim = 920;
+          let tw = vw;
+          let th = vh;
+          if (vw > maxDim || vh > maxDim) {
+            if (vw >= vh) {
+              tw = maxDim;
+              th = Math.max(1, Math.round((vh * maxDim) / vw));
+            } else {
+              th = maxDim;
+              tw = Math.max(1, Math.round((vw * maxDim) / vh));
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = tw;
+          canvas.height = th;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#14110e";
+          ctx.fillRect(0, 0, tw, th);
+          ctx.drawImage(vid, 0, 0, tw, th);
+
+          let posterDataUrl = canvas.toDataURL("image/webp", 0.74);
+          if (posterDataUrl.indexOf("data:image/webp") !== 0 || posterDataUrl.length > CFG.maxPhotoDataChars) {
+            posterDataUrl = canvas.toDataURL("image/jpeg", 0.7);
+          }
+
+          settled = true;
+          clearTimeout(failTimer);
+          resolve({
+            mediaType: "video",
+            file: file,
+            ext: ext,
+            previewUrl: objUrl,
+            dataUrl: posterDataUrl,
+            width: tw,
+            height: th,
+            sizeMB: Number((file.size / (1024 * 1024)).toFixed(1)),
+            rawDurationSec: Math.max(1, Math.round(rawDur)),
+            durationSec: Math.min(Number(CFG.maxVideoDurationSec) || 60, Math.max(2, Math.round(rawDur)))
+          });
+        } catch (err) {
+          settled = true;
+          clearTimeout(failTimer);
+          URL.revokeObjectURL(objUrl);
+          reject(new Error("Falha ao gerar prévia do vídeo. Tente outro vídeo MP4."));
+        }
+      }
+
+      vid.onerror = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(failTimer);
+        URL.revokeObjectURL(objUrl);
+        reject(new Error("Formato de vídeo não suportado neste navegador. Tente um vídeo MP4."));
+      };
+
+      vid.onloadeddata = function () {
+        const d = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 2;
+        const seekTo = Math.min(0.6, Math.max(0.05, d * 0.15));
+        try {
+          vid.currentTime = seekTo;
+        } catch (e) {
+          capturePoster();
+        }
+      };
+
+      vid.onseeked = function () {
+        capturePoster();
+      };
+
+      vid.src = objUrl;
+      vid.load();
+    });
+  }
+
+  async function uploadRawVideoChunks(videoPrep, onProgress) {
+    const file = videoPrep && videoPrep.file;
+    if (!file) throw new Error("Arquivo de vídeo ausente.");
+
+    const apiUrl = resolveVideoApiUrl();
+    const chunkSize = 1800000; // ~1.8 MB por bloco
+    const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+
+    const initRes = await fetch(apiUrl + "?action=init_upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ext: videoPrep.ext || "mp4",
+        totalBytes: file.size,
+        totalChunks: totalChunks
+      })
+    });
+    const initJson = await initRes.json().catch(function () {
+      return null;
+    });
+    if (!initRes.ok || !initJson || !initJson.ok || !initJson.uploadId) {
+      throw new Error(
+        (initJson && initJson.error) ||
+          "Servidor de vídeos indisponível no momento. Verifique sua conexão ou envie uma foto."
+      );
+    }
+
+    const uploadId = initJson.uploadId;
+    for (let idx = 0; idx < totalChunks; idx++) {
+      const start = idx * chunkSize;
+      const end = Math.min(file.size, start + chunkSize);
+      const slice = file.slice(start, end);
+
+      const q =
+        "?action=upload_chunk&upload_id=" +
+        encodeURIComponent(uploadId) +
+        "&chunk_index=" +
+        idx +
+        "&total_chunks=" +
+        totalChunks;
+
+      const chunkRes = await fetch(apiUrl + q, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: slice
+      });
+      const chunkJson = await chunkRes.json().catch(function () {
+        return null;
+      });
+      if (!chunkRes.ok || !chunkJson || !chunkJson.ok) {
+        throw new Error((chunkJson && chunkJson.error) || "Falha ao enviar parte do vídeo. Tente novamente.");
+      }
+
+      if (typeof onProgress === "function") {
+        onProgress(Math.min(100, Math.round(((idx + 1) / totalChunks) * 100)));
+      }
+    }
+
+    return { uploadId: uploadId };
+  }
+
+  async function registerVideoProcessingJob(params) {
+    const apiUrl = resolveVideoApiUrl();
+    const res = await fetch(apiUrl + "?action=register_job", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uploadId: params.uploadId,
+        petId: params.petId,
+        petName: params.petName || "Pet",
+        tutorCity: params.tutorCity || "",
+        durationHintSec: params.durationHintSec || 15
+      })
+    });
+    const data = await res.json().catch(function () {
+      return null;
+    });
+    if (!res.ok || !data || !data.ok) {
+      throw new Error((data && data.error) || "Falha ao registrar vídeo na fila do Bot.");
+    }
+    return data;
+  }
+
+  async function getAdminIdToken(forceRefresh) {
+    if (!isFirebaseConfigured()) return "";
+    const fb = await loadFirebase();
+    const u = fb.auth && fb.auth.currentUser;
+    if (!u) return "";
+    return u.getIdToken(Boolean(forceRefresh));
+  }
+
+  async function deleteServerVideoFiles(uploadIds) {
+    const ids = (Array.isArray(uploadIds) ? uploadIds : [uploadIds])
+      .map(function (x) {
+        return String(x || "").trim();
+      })
+      .filter(function (x) {
+        return /^[a-f0-9]{32}$/.test(x);
+      });
+    if (ids.length === 0) return;
+    try {
+      const idToken = await getAdminIdToken(false);
+      await fetch(resolveVideoApiUrl() + "?action=delete_video", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: idToken ? "Bearer " + idToken : ""
+        },
+        body: JSON.stringify({ uploadIds: ids })
+      });
+    } catch (e) {}
+  }
+
+  /* ==========================================================================
      ANTI-SPAM / COOLDOWN POR DISPOSITIVO
      ========================================================================== */
   function getRemainingCooldownSeconds() {
@@ -359,44 +628,13 @@
           ref,
           function (snap) {
             if (snap.exists()) {
-              const d = snap.data() || {};
-              callback(
-                {
-                  intervalSeconds: clampInterval(d.intervalSeconds),
-                  acceptingSubmissions: d.acceptingSubmissions !== false,
-                  youtubeLiveUrl: sanitizeYoutubeUrl(d.youtubeLiveUrl),
-                  youtubeOAuthClientId: String(d.youtubeOAuthClientId || CFG.youtubeOAuthClientId || "").trim(),
-                  ttsEnabled: d.ttsEnabled !== false,
-                  updatedAtMs: Number(d.updatedAtMs) || Date.now()
-                },
-                { mode: "firebase" }
-              );
+              callback(normalizeSettingsObj(snap.data() || {}), { mode: "firebase" });
             } else {
-              callback(
-                {
-                  intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
-                  acceptingSubmissions: true,
-                  youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
-                  youtubeOAuthClientId: String(CFG.youtubeOAuthClientId || "").trim(),
-                  ttsEnabled: true,
-                  updatedAtMs: Date.now()
-                },
-                { mode: "firebase" }
-              );
+              callback(normalizeSettingsObj({}), { mode: "firebase" });
             }
           },
           function () {
-            callback(
-              {
-                intervalSeconds: clampInterval(CFG.defaultIntervalSeconds),
-                acceptingSubmissions: true,
-                youtubeLiveUrl: sanitizeYoutubeUrl(CFG.youtubeLiveUrl),
-                youtubeOAuthClientId: String(CFG.youtubeOAuthClientId || "").trim(),
-                ttsEnabled: true,
-                updatedAtMs: Date.now()
-              },
-              { mode: "firebase" }
-            );
+            callback(normalizeSettingsObj({}), { mode: "firebase" });
           }
         );
       })
@@ -431,6 +669,29 @@
     }
     if (partial.ttsEnabled !== undefined) {
       payload.ttsEnabled = Boolean(partial.ttsEnabled);
+    }
+    if (partial.motionEnabled !== undefined) {
+      payload.motionEnabled = Boolean(partial.motionEnabled);
+    }
+    if (partial.goalEnabled !== undefined) {
+      payload.goalEnabled = Boolean(partial.goalEnabled);
+    }
+    if (partial.goalTitle !== undefined) {
+      payload.goalTitle = sanitizeText(partial.goalTitle, 48) || "🎯 Meta da Live: Pets no Telão";
+    }
+    if (partial.goalTarget !== undefined) {
+      const gt = Math.round(Number(partial.goalTarget) || 15);
+      payload.goalTarget = Math.min(5000, Math.max(1, gt));
+    }
+    if (partial.goalManualCurrent !== undefined) {
+      const gc = Math.round(Number(partial.goalManualCurrent) || 0);
+      payload.goalManualCurrent = Math.min(5000, Math.max(0, gc));
+    }
+    if (partial.tickerEnabled !== undefined) {
+      payload.tickerEnabled = Boolean(partial.tickerEnabled);
+    }
+    if (partial.tickerCustomText !== undefined) {
+      payload.tickerCustomText = sanitizeText(partial.tickerCustomText, 240);
     }
     await fb.fs.setDoc(ref, payload, { merge: true });
     return payload;
@@ -541,6 +802,27 @@
     }
   ];
 
+  const PHOTO_ANIM_STYLES = {
+    realeza: {
+      key: "realeza",
+      icon: "👑",
+      label: "👑 Realeza VIP",
+      stamp: "👑 Realeza da Live"
+    },
+    amor: {
+      key: "amor",
+      icon: "💖",
+      label: "💖 Chuva de Amor",
+      stamp: "💖 Xodó da Família"
+    },
+    festa: {
+      key: "festa",
+      icon: "🎉",
+      label: "🎉 Festa & Patinhas",
+      stamp: "🎉 Estrela da Festa"
+    }
+  };
+
   function sanitizeText(str, maxLen) {
     return String(str || "")
       .replace(/\s+/g, " ")
@@ -558,19 +840,31 @@
     const message = sanitizeText(input.message, 90);
     const authorized = input.authorized === true;
     const photoData = String(input.photoData || "");
+    const mediaType = input.mediaType === "video" ? "video" : "photo";
+    const rawAnim = String(input.photoAnimStyle || "realeza").trim().toLowerCase();
+    const photoAnimStyle =
+      mediaType === "photo" && PHOTO_ANIM_STYLES[rawAnim] ? rawAnim : (mediaType === "photo" ? "realeza" : "");
+    const videoUploadId = mediaType === "video" ? sanitizeText(input.videoUploadId || "", 40) : "";
+    const videoDurationSec =
+      mediaType === "video"
+        ? Math.min(60, Math.max(1, Math.round(Number(input.videoDurationSec) || 15)))
+        : 0;
 
     if (!petName) throw new Error("Informe o nome do pet (máx. 25 caracteres).");
     if (!tutorCity) throw new Error("Informe o nome do tutor e Cidade/UF (máx. 35 caracteres).");
     if (!authorized) throw new Error("Marque a autorização de exibição para participar da Live.");
-    if (photoData.indexOf("data:image/") !== 0) throw new Error("Envie uma foto válida do seu pet.");
+    if (photoData.indexOf("data:image/") !== 0) throw new Error("Envie uma foto ou vídeo válido do seu pet.");
     if (photoData.length > 450000) throw new Error("A imagem ficou acima do limite permitido. Tente outra foto.");
+    if (mediaType === "video" && !videoUploadId && isFirebaseConfigured()) {
+      throw new Error("O upload do vídeo ainda não foi concluído.");
+    }
 
     const now = Date.now();
 
     if (!isFirebaseConfigured()) {
       const settings = readDemoSettings();
       if (!settings.acceptingSubmissions) {
-        throw new Error("O envio de novas fotos está temporariamente pausado pelo moderador.");
+        throw new Error("O envio de novas fotos e vídeos está temporariamente pausado pelo moderador.");
       }
       const list = readDemoPets();
       const newPet = {
@@ -585,6 +879,13 @@
         message: message,
         authorized: true,
         photoData: photoData,
+        photoAnimStyle: photoAnimStyle,
+        mediaType: mediaType,
+        videoStatus: mediaType === "video" ? (input.demoVideoUrl ? "ready" : "processing") : "none",
+        videoUploadId: videoUploadId,
+        videoUrl: String(input.demoVideoUrl || ""),
+        videoDurationSec: videoDurationSec,
+        videoMuted: false,
         status: "pending",
         createdAtMs: now,
         approvedAtMs: null
@@ -608,6 +909,12 @@
       message: message,
       authorized: true,
       photoData: photoData,
+      mediaType: mediaType,
+      videoStatus: mediaType === "video" ? "processing" : "none",
+      videoUploadId: videoUploadId,
+      videoUrl: "",
+      videoDurationSec: videoDurationSec,
+      videoMuted: false,
       status: "pending",
       createdAt: fb.fs.serverTimestamp(),
       createdAtMs: now,
@@ -624,6 +931,8 @@
       createdMs = d.createdAt.toMillis();
     }
     const socialNet = SOCIAL_NETWORKS[d.socialNetwork] ? String(d.socialNetwork) : (d.socialHandle ? "outra" : "");
+    const mType = d.mediaType === "video" ? "video" : "photo";
+    const pAnim = PHOTO_ANIM_STYLES[d.photoAnimStyle] ? String(d.photoAnimStyle) : "";
     return {
       id: id,
       petName: String(d.petName || "Pet"),
@@ -636,6 +945,13 @@
       message: String(d.message || ""),
       authorized: Boolean(d.authorized),
       photoData: String(d.photoData || ""),
+      photoAnimStyle: pAnim,
+      mediaType: mType,
+      videoStatus: mType === "video" ? String(d.videoStatus || (d.videoUrl ? "ready" : "processing")) : "none",
+      videoUploadId: String(d.videoUploadId || ""),
+      videoUrl: String(d.videoUrl || ""),
+      videoDurationSec: Math.min(65, Math.max(0, Number(d.videoDurationSec) || 0)),
+      videoMuted: Boolean(d.videoMuted),
       status: String(d.status || "pending"),
       createdAtMs: createdMs || Date.now(),
       approvedAtMs: Number(d.approvedAtMs) || null
@@ -773,7 +1089,29 @@
     });
   }
 
-  async function deletePet(petId) {
+  async function updatePetVideoMeta(petId, partial) {
+    if (!petId || !partial) return;
+    if (!isFirebaseConfigured()) {
+      const list = readDemoPets().map(function (p) {
+        if (p.id !== petId) return p;
+        return Object.assign({}, p, partial);
+      });
+      writeDemoPets(list);
+      return;
+    }
+    const fb = await loadFirebase();
+    const ref = fb.fs.doc(fb.db, "live_pets", petId);
+    const payload = {};
+    if (partial.videoMuted !== undefined) payload.videoMuted = Boolean(partial.videoMuted);
+    if (partial.videoStatus !== undefined) payload.videoStatus = String(partial.videoStatus);
+    if (partial.videoUrl !== undefined) payload.videoUrl = String(partial.videoUrl);
+    if (partial.videoDurationSec !== undefined) {
+      payload.videoDurationSec = Math.min(65, Math.max(1, Number(partial.videoDurationSec) || 15));
+    }
+    await fb.fs.updateDoc(ref, payload);
+  }
+
+  async function deletePet(petId, videoUploadId) {
     if (!isFirebaseConfigured()) {
       const list = readDemoPets().filter(function (p) {
         return p.id !== petId;
@@ -784,6 +1122,9 @@
 
     const fb = await loadFirebase();
     await fb.fs.deleteDoc(fb.fs.doc(fb.db, "live_pets", petId));
+    if (videoUploadId) {
+      deleteServerVideoFiles([videoUploadId]);
+    }
   }
 
   async function clearPetsByFilter(filterMode) {
@@ -805,8 +1146,13 @@
       : fb.fs.query(colRef, fb.fs.where("status", "==", filterMode));
     const snap = await fb.fs.getDocs(q);
     const docs = [];
+    const videoUploadIds = [];
     snap.forEach(function (d) {
       docs.push(d.ref);
+      const data = d.data() || {};
+      if (data.videoUploadId) {
+        videoUploadIds.push(String(data.videoUploadId));
+      }
     });
 
     for (let i = 0; i < docs.length; i += 400) {
@@ -815,6 +1161,9 @@
         batch.delete(ref);
       });
       await batch.commit();
+    }
+    if (videoUploadIds.length > 0) {
+      deleteServerVideoFiles(videoUploadIds);
     }
     return docs.length;
   }
@@ -1443,7 +1792,7 @@
      ALERTAS EM TEMPO REAL NO OBS (NOVOS INSCRITOS, SUPER CHAT, MEMBROS E PIX)
      ========================================================================== */
   async function triggerLiveAlert(input) {
-    const allowedTypes = ["subscriber", "superchat", "pix", "member"];
+    const allowedTypes = ["subscriber", "superchat", "pix", "member", "reaction"];
     const type = allowedTypes.indexOf(input.type) >= 0 ? input.type : "superchat";
     const modAuthor = moderateAlertText(input.authorName || "Inscrito do Canal", 45);
     const authorName = modAuthor.hadBlockedContent ? "Apoiador do Canal" : (modAuthor.text || "Inscrito do Canal");
@@ -1580,11 +1929,19 @@
   window.ShihtzuzLive = {
     config: CFG,
     socialNetworks: SOCIAL_NETWORKS,
+    photoAnimStyles: PHOTO_ANIM_STYLES,
     petCuriosities: PET_CURIOSITIES,
     getSocialMeta: getSocialMeta,
     normalizeSocialHandle: normalizeSocialHandle,
     isFirebaseConfigured: isFirebaseConfigured,
     compressPetPhoto: compressPetPhoto,
+    preparePetVideo: preparePetVideo,
+    uploadRawVideoChunks: uploadRawVideoChunks,
+    registerVideoProcessingJob: registerVideoProcessingJob,
+    resolveVideoApiUrl: resolveVideoApiUrl,
+    getAdminIdToken: getAdminIdToken,
+    updatePetVideoMeta: updatePetVideoMeta,
+    deleteServerVideoFiles: deleteServerVideoFiles,
     getRemainingCooldownSeconds: getRemainingCooldownSeconds,
     subscribeSettings: subscribeSettings,
     updateSettings: updateSettings,

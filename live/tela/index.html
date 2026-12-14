@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=13">
+  <link rel="stylesheet" href="../live.css?v=14">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -24,9 +24,23 @@
 <body class="obs-body">
 
   <div class="obs-viewport">
-    <main id="obsStage" class="obs-stage" aria-live="polite">
+    <main id="obsStage" class="obs-stage has-motion has-ticker" aria-live="polite">
 
-      <!-- OVERLAY ANIMADO DE ALERTAS (Novos Inscritos, Super Chat, Membros e Pix 0% Taxa) -->
+      <!-- CAMADA DE PARTÍCULAS DE ESTÚDIO AO FUNDO (Movimento contínuo sutil anti-monotonia) -->
+      <div id="obsAmbientLayer" class="obs-ambient-layer" aria-hidden="true">
+        <span class="obs-ambient-orb obs-ambient-orb--1"></span>
+        <span class="obs-ambient-orb obs-ambient-orb--2"></span>
+        <span class="obs-ambient-orb obs-ambient-orb--3"></span>
+        <span class="obs-ambient-paw obs-ambient-paw--1">🐾</span>
+        <span class="obs-ambient-paw obs-ambient-paw--2">✨</span>
+        <span class="obs-ambient-paw obs-ambient-paw--3">🐾</span>
+        <span class="obs-ambient-paw obs-ambient-paw--4">💛</span>
+      </div>
+
+      <!-- CAMADA DE CHUVA DE REAÇÕES & MASCOTES (Acionada em 1 clique no /live/admin ou nos Alertas) -->
+      <div id="obsReactionLayer" class="obs-reaction-layer" aria-hidden="true"></div>
+
+      <!-- OVERLAY ANIMADO DE ALERTAS COM MASCOTE (Novos Inscritos, Super Chat, Membros, Pix e Chamadas) -->
       <aside id="obsAlertOverlay" class="obs-alert-overlay" aria-live="assertive">
         <div id="obsAlertCard" class="obs-alert-card">
           <div id="obsAlertIconBadge" class="obs-alert-icon-badge" aria-hidden="true">🎉</div>
@@ -38,6 +52,7 @@
             <h3 id="obsAlertHeadline" class="obs-alert-headline"></h3>
             <p id="obsAlertMsg" class="obs-alert-msg" hidden></p>
           </div>
+          <img id="obsAlertMascot" src="../assets/mascote-amor.webp" alt="" class="obs-alert-mascot" aria-hidden="true">
         </div>
       </aside>
 
@@ -55,8 +70,8 @@
             </div>
           </div>
 
-          <h1 class="obs-waiting-title">Todos os pets têm vez na nossa Live! 🐾💛</h1>
-          <p class="obs-waiting-sub">Vira-latas caramelos, resgatados, gatos, Shih Tzus e todas as raças são super bem-vindos! Aponte a câmera para o QR Code ou acesse o link abaixo para participar:</p>
+          <h1 class="obs-waiting-title">Mande Foto ou Vídeo do seu Pet na Live! 🐾🎬</h1>
+          <p class="obs-waiting-sub">Vira-latas caramelos, resgatados, gatos, Shih Tzus e todas as raças são super bem-vindos! Aponte a câmera para o QR Code ou acesse o link abaixo:</p>
 
           <div class="obs-waiting-url-pill">
             <span aria-hidden="true">📸</span>
@@ -66,28 +81,53 @@
 
         <div class="obs-waiting-qr">
           <div id="waitingQrContainer" class="obs-waiting-qr-svg" aria-hidden="true"></div>
-          <span>Escaneie e participe</span>
+          <span>Foto ou Vídeo Grátis</span>
         </div>
       </section>
 
       <!-- 2. CARROSSEL CONTÍNUO FULL HD (Exibido automaticamente quando há pets aprovados) -->
       <section id="obsShowcaseView" class="obs-showcase" hidden>
-        <!-- Moldura padronizada: foto ampliada com blur ao fundo + foto inteira nítida centralizada -->
+        <!-- Moldura padronizada: Foto (12s c/ Montagem Animada 3 estilos) OU Vídeo Adaptativo (até 60s) -->
         <div class="obs-frame-wrap">
-          <div class="obs-frame-inner">
+          <div id="obsFrameInner" class="obs-frame-inner">
             <span id="obsPriorityRibbon" class="obs-priority-ribbon" hidden>✨ Novo na Live</span>
+            <span id="obsVideoBadge" class="obs-video-badge" hidden>🎬 Vídeo do Inscrito</span>
+
+            <!-- Camada de Montagem Animada para Fotos Estáticas (Realeza / Amor / Festa — 0 gasto de IA!) -->
+            <div id="obsPhotoMontageLayer" class="obs-photo-montage" aria-hidden="true" hidden>
+              <span id="obsMontageStamp" class="obs-montage-stamp">👑 Realeza da Live</span>
+              <span id="obsMontageFx1" class="obs-montage-fx obs-montage-fx--1">✨</span>
+              <span id="obsMontageFx2" class="obs-montage-fx obs-montage-fx--2">👑</span>
+              <span id="obsMontageFx3" class="obs-montage-fx obs-montage-fx--3">🌟</span>
+              <span id="obsMontageFx4" class="obs-montage-fx obs-montage-fx--4">✨</span>
+              <img id="obsMontageMascot" src="../assets/mascote-vip.webp" alt="" class="obs-montage-mascot">
+            </div>
+
+            <!-- Barra de Meta Animada ao Vivo (canto superior direito do palco, editável no Admin) -->
+            <div id="obsGoalWidget" class="obs-goal-widget" hidden>
+              <div class="obs-goal-top">
+                <span id="obsGoalTitle" class="obs-goal-title">🎯 Meta da Live: Pets no Telão</span>
+                <span id="obsGoalNumbers" class="obs-goal-numbers">0 / 15</span>
+              </div>
+              <div class="obs-goal-track">
+                <div id="obsGoalFill" class="obs-goal-fill"></div>
+              </div>
+            </div>
+
             <img id="obsBlurImg" src="" alt="" class="obs-photo-blur" aria-hidden="true">
+            <video id="obsBlurVideo" class="obs-photo-blur" muted loop playsinline aria-hidden="true" hidden></video>
             <div class="obs-photo-vignette" aria-hidden="true"></div>
             <img id="obsMainImg" src="" alt="Foto do pet na Live" class="obs-photo-main">
+            <video id="obsMainVideo" class="obs-photo-main obs-video-main" playsinline hidden></video>
           </div>
         </div>
 
         <!-- Coluna lateral: Card fixo de QR Code no topo (permanente, nunca pisca) + Dados do Pet abaixo -->
-        <div class="obs-side-panel">
-          <aside class="obs-cta-card" aria-label="Como enviar a foto do seu pet">
+        <div id="obsSidePanel" class="obs-side-panel">
+          <aside id="obsCtaCard" class="obs-cta-card" aria-label="Como enviar foto ou vídeo do seu pet">
             <div id="showcaseQrContainer" class="obs-qr-box" aria-hidden="true"></div>
             <div class="obs-cta-copy">
-              <span class="obs-cta-kicker">📸 Envie seu pet ao vivo pelo celular</span>
+              <span class="obs-cta-kicker">📸🎬 Foto ou Vídeo ao vivo pelo celular</span>
               <span class="obs-cta-title">Aponte a câmera ou acesse:</span>
               <span class="obs-cta-url">shihtzuz.com.br/live</span>
             </div>
@@ -110,7 +150,7 @@
             </header>
 
             <div class="obs-pet-details">
-              <span class="obs-pet-label">🐾 Estrela da Live</span>
+              <span id="obsPetRoleLabel" class="obs-pet-label">🐾 Estrela da Live</span>
               <h2 id="obsPetName" class="obs-pet-name"></h2>
               <div class="obs-tutor-meta-row">
                 <div class="obs-tutor-row">
@@ -138,25 +178,65 @@
         </div>
       </section>
 
+      <!-- 3. LETREIRO DINÂMICO ESTILO TV NO RODAPÉ (Movimento contínuo + Últimos Pets + Loja) -->
+      <footer id="obsTickerBar" class="obs-ticker-bar" aria-hidden="true">
+        <div class="obs-ticker-badge">
+          <span class="live-dot"></span>
+          <span>LIVE PET</span>
+        </div>
+        <div class="obs-ticker-viewport">
+          <div id="obsTickerTrack" class="obs-ticker-track">
+            <span id="obsTickerCopyA" class="obs-ticker-copy"></span>
+            <span id="obsTickerCopyB" class="obs-ticker-copy"></span>
+          </div>
+        </div>
+      </footer>
+
     </main>
   </div>
 
-  <script src="../live-config.js?v=13"></script>
-  <script src="../live-service.js?v=13"></script>
+  <script src="../live-config.js?v=14"></script>
+  <script src="../live-service.js?v=14"></script>
   <script>
     (function () {
       "use strict";
 
       const Live = window.ShihtzuzLive;
+      const MASCOT_ASSETS = {
+        amor: "../assets/mascote-amor.webp",
+        caramelo: "../assets/mascote-caramelo.webp",
+        gatinho: "../assets/mascote-gatinho.webp",
+        vip: "../assets/mascote-vip.webp"
+      };
+
       const els = {
         stage: document.getElementById("obsStage"),
+        ambientLayer: document.getElementById("obsAmbientLayer"),
+        reactionLayer: document.getElementById("obsReactionLayer"),
         waitingView: document.getElementById("obsWaitingView"),
         showcaseView: document.getElementById("obsShowcaseView"),
         waitingQrContainer: document.getElementById("waitingQrContainer"),
         showcaseQrContainer: document.getElementById("showcaseQrContainer"),
+        ctaCard: document.getElementById("obsCtaCard"),
+        frameInner: document.getElementById("obsFrameInner"),
         priorityRibbon: document.getElementById("obsPriorityRibbon"),
+        videoBadge: document.getElementById("obsVideoBadge"),
+        photoMontageLayer: document.getElementById("obsPhotoMontageLayer"),
+        montageStamp: document.getElementById("obsMontageStamp"),
+        montageFx1: document.getElementById("obsMontageFx1"),
+        montageFx2: document.getElementById("obsMontageFx2"),
+        montageFx3: document.getElementById("obsMontageFx3"),
+        montageFx4: document.getElementById("obsMontageFx4"),
+        montageMascot: document.getElementById("obsMontageMascot"),
+        goalWidget: document.getElementById("obsGoalWidget"),
+        goalTitle: document.getElementById("obsGoalTitle"),
+        goalNumbers: document.getElementById("obsGoalNumbers"),
+        goalFill: document.getElementById("obsGoalFill"),
         blurImg: document.getElementById("obsBlurImg"),
+        blurVideo: document.getElementById("obsBlurVideo"),
         mainImg: document.getElementById("obsMainImg"),
+        mainVideo: document.getElementById("obsMainVideo"),
+        petRoleLabel: document.getElementById("obsPetRoleLabel"),
         petName: document.getElementById("obsPetName"),
         tutorCity: document.getElementById("obsTutorCity"),
         socialPill: document.getElementById("obsSocialPill"),
@@ -168,16 +248,20 @@
         timerBadge: document.getElementById("obsTimerBadge"),
         progressBar: document.getElementById("obsProgressBar"),
 
+        tickerBar: document.getElementById("obsTickerBar"),
+        tickerCopyA: document.getElementById("obsTickerCopyA"),
+        tickerCopyB: document.getElementById("obsTickerCopyB"),
+
         alertOverlay: document.getElementById("obsAlertOverlay"),
         alertCard: document.getElementById("obsAlertCard"),
         alertIconBadge: document.getElementById("obsAlertIconBadge"),
         alertKicker: document.getElementById("obsAlertKicker"),
         alertAmount: document.getElementById("obsAlertAmount"),
         alertHeadline: document.getElementById("obsAlertHeadline"),
-        alertMsg: document.getElementById("obsAlertMsg")
+        alertMsg: document.getElementById("obsAlertMsg"),
+        alertMascot: document.getElementById("obsAlertMascot")
       };
 
-      // Escala automática para caber em janelas menores de teste, mantendo 1:1 (scale=1) em 1920x1080 no OBS
       function fitStageToViewport() {
         const vw = window.innerWidth || 1920;
         const vh = window.innerHeight || 1080;
@@ -187,7 +271,6 @@
       window.addEventListener("resize", fitStageToViewport);
       fitStageToViewport();
 
-      // Renderiza QR Code vetorial nítido para https://shihtzuz.com.br/live
       try {
         const qrSvg = Live.renderQrSvg(Live.config.livePublicUrl || "https://shihtzuz.com.br/live", {
           darkColor: "#14110e",
@@ -206,14 +289,74 @@
         currentPet: null,
         currentSig: null,
         loopIndex: -1,
-        intervalSeconds: Live.config.defaultIntervalSeconds || 7,
+        intervalSeconds: Live.config.defaultIntervalSeconds || 12,
+        activeSlideDurationSec: Live.config.defaultIntervalSeconds || 12,
+        isCurrentVideo: false,
+        kenBurnsAlt: false,
         slideStartMs: 0,
         isTransitioning: false,
-        rafId: null
+        rafId: null,
+        settings: {
+          motionEnabled: true,
+          goalEnabled: true,
+          goalTitle: "🎯 Meta da Live: Pets no Telão",
+          goalTarget: 15,
+          goalManualCurrent: 0,
+          tickerEnabled: true,
+          tickerCustomText: ""
+        }
       };
 
       function getPetSig(pet) {
         return pet.id + ":" + String(pet.approvedAtMs || pet.createdAtMs || 0);
+      }
+
+      function isPlayableVideoPet(pet) {
+        return Boolean(pet && pet.mediaType === "video" && pet.videoUrl && /^https?:\/\/|^blob:|^data:video\//i.test(pet.videoUrl));
+      }
+
+      function renderGoalAndTicker() {
+        const s = state.settings;
+        const motionOn = s.motionEnabled !== false;
+        els.stage.classList.toggle("has-motion", motionOn);
+        els.ambientLayer.hidden = !motionOn;
+
+        // Barra de Meta ao Vivo
+        const goalOn = s.goalEnabled !== false;
+        els.goalWidget.hidden = !goalOn;
+        if (goalOn) {
+          const currentVal = s.goalManualCurrent > 0 ? s.goalManualCurrent : state.approvedPets.length;
+          const targetVal = Math.max(1, Number(s.goalTarget) || 15);
+          const pct = Math.min(100, Math.round((currentVal / targetVal) * 100));
+          els.goalTitle.textContent = s.goalTitle || "🎯 Meta da Live: Pets no Telão";
+          els.goalNumbers.textContent = currentVal + " / " + targetVal + (pct >= 100 ? " 🏆" : "");
+          els.goalFill.style.width = pct + "%";
+          els.goalWidget.classList.toggle("is-complete", pct >= 100);
+        }
+
+        // Letreiro de TV no Rodapé
+        const tickerOn = s.tickerEnabled !== false;
+        els.tickerBar.hidden = !tickerOn;
+        els.stage.classList.toggle("has-ticker", tickerOn);
+        if (tickerOn) {
+          const recentNames = state.approvedPets
+            .slice(-8)
+            .reverse()
+            .map(function (p) {
+              const tag = isPlayableVideoPet(p) ? "🎬 " : "🐾 ";
+              return tag + p.petName + (p.tutorCity ? " (" + p.tutorCity + ")" : "");
+            });
+          const petsSegment =
+            recentNames.length > 0
+              ? "🌟 ESTRELAS NO TELÃO: " + recentNames.join("  •  ") + "   ✦   "
+              : "";
+          const customSeg =
+            s.tickerCustomText ||
+            "📸 Envie FOTO ou VÍDEO do seu pet grátis em shihtzuz.com.br/live  •  👑 Seja Membro do Canal e ganhe selos exclusivos  •  🛍️ Ofertas pet em shihtzuz.com.br";
+          const fullLine = petsSegment + customSeg + "   ✦   ";
+          els.tickerCopyA.textContent = fullLine;
+          els.tickerCopyB.textContent = fullLine;
+        }
       }
 
       function preloadPhoto(src) {
@@ -223,35 +366,79 @@
             return;
           }
           const im = new Image();
-          im.onload = function () {
-            resolve();
-          };
-          im.onerror = function () {
-            resolve();
-          };
+          im.onload = function () { resolve(); };
+          im.onerror = function () { resolve(); };
           im.src = src;
         });
       }
 
-      // Seleciona o próximo pet priorizando novos aprovados antes de repetir o loop
+      function preloadVideoMeta(videoUrl) {
+        return new Promise(function (resolve) {
+          if (!videoUrl) {
+            resolve(0);
+            return;
+          }
+          const probe = document.createElement("video");
+          probe.preload = "metadata";
+          probe.muted = true;
+          let done = false;
+          const timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            resolve(0);
+          }, 4500);
+          probe.onloadedmetadata = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            const dur = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 0;
+            resolve(dur);
+          };
+          probe.onerror = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            resolve(0);
+          };
+          probe.src = videoUrl;
+        });
+      }
+
+      function stopActiveVideoElements() {
+        try {
+          els.mainVideo.onended = null;
+          els.mainVideo.onerror = null;
+          els.mainVideo.pause();
+          els.mainVideo.removeAttribute("src");
+          els.mainVideo.load();
+        } catch (e) {}
+        try {
+          els.blurVideo.pause();
+          els.blurVideo.removeAttribute("src");
+          els.blurVideo.load();
+        } catch (e) {}
+        els.mainVideo.hidden = true;
+        els.blurVideo.hidden = true;
+        els.videoBadge.hidden = true;
+        els.mainImg.hidden = false;
+        els.blurImg.hidden = false;
+      }
+
       function pickNextPet() {
         const list = state.approvedPets;
         if (list.length === 0) return null;
 
-        // 1. Prioridade máxima: pets recém-aprovados (ou re-priorizados) ainda não exibidos
         const unshown = list.filter(function (p) {
           return !state.shownSignatures.has(getPetSig(p));
         });
 
         if (unshown.length > 0) {
-          // Ordem FIFO de aprovação para exibir cada novo aprovado na sequência
           unshown.sort(function (a, b) {
             return (a.approvedAtMs || a.createdAtMs) - (b.approvedAtMs || b.createdAtMs);
           });
           return { pet: unshown[0], isFirstAiring: true };
         }
 
-        // 2. Todos já apareceram ao menos 1 vez -> gira o loop contínuo sem repetir o mesmo seguido
         if (list.length === 1) {
           state.loopIndex = 0;
           return { pet: list[0], isFirstAiring: false };
@@ -265,14 +452,126 @@
         return { pet: list[nextIdx], isFirstAiring: false };
       }
 
-      function applyPetToDom(pet, isFirstAiring) {
+      function applyPetToDom(pet, isFirstAiring, probedVideoDur) {
         const idxInList = state.approvedPets.findIndex(function (p) {
           return p.id === pet.id;
         });
 
+        stopActiveVideoElements();
+
         els.blurImg.src = pet.photoData;
         els.mainImg.src = pet.photoData;
         els.mainImg.alt = "Foto de " + pet.petName;
+
+        const useVideo = isPlayableVideoPet(pet);
+        state.isCurrentVideo = useVideo;
+
+        if (useVideo) {
+          els.photoMontageLayer.hidden = true;
+          els.frameInner.className = "obs-frame-inner";
+          const maxVidSec = Number(Live.config.maxVideoDurationSec) || 60;
+          const rawDur = probedVideoDur || pet.videoDurationSec || state.intervalSeconds;
+          const clipDur = Math.min(maxVidSec, Math.max(4, Math.ceil(rawDur)));
+          state.activeSlideDurationSec = clipDur;
+
+          els.mainImg.classList.remove("obs-kenburns-a", "obs-kenburns-b");
+          els.mainImg.hidden = true;
+          els.blurVideo.src = pet.videoUrl;
+          els.blurVideo.hidden = false;
+          els.mainVideo.src = pet.videoUrl;
+          els.mainVideo.muted = Boolean(pet.videoMuted);
+          els.mainVideo.volume = 0.92;
+          els.mainVideo.loop = false;
+          els.mainVideo.hidden = false;
+          els.videoBadge.textContent = pet.videoMuted ? "🎬 Vídeo do Inscrito" : "🎬🔊 Vídeo do Inscrito";
+          els.videoBadge.hidden = false;
+          els.petRoleLabel.textContent = "🎬 Vídeo Estrela da Live";
+
+          els.mainVideo.onended = function () {
+            if (state.currentPet && state.currentPet.id === pet.id && !state.isTransitioning) {
+              if (state.approvedPets.length === 1) {
+                els.mainVideo.currentTime = 0;
+                els.blurVideo.currentTime = 0;
+                els.mainVideo.play().catch(function () {});
+                els.blurVideo.play().catch(function () {});
+                state.slideStartMs = performance.now();
+              } else {
+                transitionToNext(false);
+              }
+            }
+          };
+          els.mainVideo.onerror = function () {
+            // Fallback imediato para a capa da foto caso a rede oscile
+            stopActiveVideoElements();
+            state.isCurrentVideo = false;
+            state.activeSlideDurationSec = state.intervalSeconds;
+          };
+
+          els.blurVideo.play().catch(function () {});
+          els.mainVideo.play().catch(function () {
+            // Caso o navegador exija mudo antes de tocar áudio
+            els.mainVideo.muted = true;
+            els.mainVideo.play().catch(function () {});
+          });
+
+          els.timerBadge.textContent = "🎬 Vídeo (" + clipDur + "s)";
+        } else {
+          state.activeSlideDurationSec = state.intervalSeconds;
+          els.petRoleLabel.textContent = "🐾 Estrela da Live";
+
+          // Define estilo de montagem animada da foto (escolhido pelo tutor ou rotacionado nos pets antigos)
+          const animKeys = ["realeza", "amor", "festa"];
+          let animKey = pet.photoAnimStyle && animKeys.indexOf(pet.photoAnimStyle) >= 0 ? pet.photoAnimStyle : "";
+          if (!animKey) {
+            let h = 0;
+            const sId = String(pet.id || pet.petName || "p");
+            for (let k = 0; k < sId.length; k++) h = (h * 31 + sId.charCodeAt(k)) >>> 0;
+            animKey = animKeys[h % animKeys.length];
+          }
+
+          const montageThemes = {
+            realeza: {
+              stamp: "👑 Realeza da Live",
+              fx: ["✨", "👑", "🌟", "✨"],
+              mascot: MASCOT_ASSETS.vip,
+              imgClass: "obs-montage-cut-realeza"
+            },
+            amor: {
+              stamp: "💖 Xodó da Família",
+              fx: ["💖", "❤️", "🥰", "💕"],
+              mascot: MASCOT_ASSETS.amor,
+              imgClass: "obs-montage-cut-amor"
+            },
+            festa: {
+              stamp: "🎉 Estrela da Festa",
+              fx: ["🐾", "🎉", "🦴", "✨"],
+              mascot: MASCOT_ASSETS.caramelo,
+              imgClass: "obs-montage-cut-festa"
+            }
+          };
+          const mTheme = montageThemes[animKey] || montageThemes.realeza;
+
+          els.frameInner.className = "obs-frame-inner obs-frame-theme--" + animKey;
+          els.montageStamp.textContent = mTheme.stamp;
+          els.montageFx1.textContent = mTheme.fx[0];
+          els.montageFx2.textContent = mTheme.fx[1];
+          els.montageFx3.textContent = mTheme.fx[2];
+          els.montageFx4.textContent = mTheme.fx[3];
+          els.montageMascot.src = mTheme.mascot;
+          els.photoMontageLayer.hidden = state.settings.motionEnabled === false;
+
+          els.mainImg.classList.remove(
+            "obs-kenburns-a",
+            "obs-kenburns-b",
+            "obs-montage-cut-realeza",
+            "obs-montage-cut-amor",
+            "obs-montage-cut-festa"
+          );
+          void els.mainImg.offsetWidth;
+          els.mainImg.classList.add(mTheme.imgClass);
+          els.timerBadge.textContent = "🎬 Montagem (" + state.intervalSeconds + "s)";
+        }
+
         els.petName.textContent = pet.petName;
         els.tutorCity.textContent = pet.tutorCity;
 
@@ -286,7 +585,6 @@
           els.socialPill.hidden = true;
         }
 
-        // Semente determinística para preencher as 3 perguntas também nos pets enviados antes da v22
         let seedHash = 0;
         const seedStr = String(pet.id || pet.petName || "pet");
         for (let si = 0; si < seedStr.length; si++) {
@@ -371,13 +669,13 @@
         const posLabel = idxInList >= 0 ? idxInList + 1 : 1;
         els.queueCounter.textContent =
           "🐾 " + posLabel + " de " + state.approvedPets.length + " na vitrine da Live";
-        els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por pet";
       }
 
       async function transitionToNext(immediate) {
         if (state.isTransitioning) return;
 
         if (state.approvedPets.length === 0) {
+          stopActiveVideoElements();
           state.currentPet = null;
           state.currentSig = null;
           els.showcaseView.hidden = true;
@@ -389,7 +687,6 @@
         const pick = pickNextPet();
         if (!pick) return;
 
-        // Se só há 1 pet aprovado e ele já está na tela, apenas reinicia o ciclo sem piscar a imagem
         const nextSig = getPetSig(pick.pet);
         if (
           state.currentPet &&
@@ -399,13 +696,24 @@
         ) {
           els.priorityRibbon.hidden = true;
           els.queueCounter.textContent = "🐾 1 de 1 na vitrine da Live";
-          els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por pet";
+          if (state.isCurrentVideo && !els.mainVideo.hidden) {
+            els.mainVideo.currentTime = 0;
+            els.blurVideo.currentTime = 0;
+            els.mainVideo.play().catch(function () {});
+            els.blurVideo.play().catch(function () {});
+          } else {
+            state.activeSlideDurationSec = state.intervalSeconds;
+            els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por foto";
+          }
           state.slideStartMs = performance.now();
           return;
         }
 
         state.isTransitioning = true;
-        await preloadPhoto(pick.pet.photoData);
+        const [_, probedVidDur] = await Promise.all([
+          preloadPhoto(pick.pet.photoData),
+          isPlayableVideoPet(pick.pet) ? preloadVideoMeta(pick.pet.videoUrl) : Promise.resolve(0)
+        ]);
 
         const wasWaiting = els.showcaseView.hidden;
         if (!wasWaiting && !immediate) {
@@ -415,8 +723,8 @@
           });
         }
 
-        // Revalida caso a fila tenha sido esvaziada durante o fade
         if (state.approvedPets.length === 0) {
+          stopActiveVideoElements();
           state.currentPet = null;
           state.currentSig = null;
           els.showcaseView.classList.remove("is-transitioning");
@@ -434,12 +742,15 @@
         });
         if (idx >= 0) state.loopIndex = idx;
 
-        applyPetToDom(pick.pet, pick.isFirstAiring);
+        applyPetToDom(pick.pet, pick.isFirstAiring, probedVidDur);
+
+        if (pick.isFirstAiring && state.settings.motionEnabled !== false) {
+          spawnCelebrationBurst("paws", 10);
+        }
 
         els.waitingView.hidden = true;
         els.showcaseView.hidden = false;
 
-        // Força reflow antes de remover classe de transição para fade-in suave
         void els.showcaseView.offsetWidth;
         els.showcaseView.classList.remove("is-transitioning");
 
@@ -450,7 +761,7 @@
 
       function tickLoop(now) {
         if (state.currentPet && state.approvedPets.length > 0 && !state.isTransitioning) {
-          const durationMs = state.intervalSeconds * 1000;
+          const durationMs = Math.max(4, state.activeSlideDurationSec || state.intervalSeconds) * 1000;
           const elapsed = Math.max(0, now - state.slideStartMs);
           const pct = Math.min(100, (elapsed / durationMs) * 100);
           els.progressBar.style.width = pct.toFixed(1) + "%";
@@ -464,19 +775,20 @@
 
       state.rafId = requestAnimationFrame(tickLoop);
 
-      // Escuta alterações de tempo (5s a 9s) em tempo real do painel admin
       Live.subscribeSettings(function (settings) {
-        state.intervalSeconds = settings.intervalSeconds || 7;
-        if (state.currentPet) {
-          els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por pet";
+        state.settings = settings;
+        state.intervalSeconds = settings.intervalSeconds || 12;
+        if (state.currentPet && !state.isCurrentVideo) {
+          state.activeSlideDurationSec = state.intervalSeconds;
+          els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por foto";
         }
+        renderGoalAndTicker();
       });
 
-      // Escuta pets aprovados em tempo real
       Live.subscribeApprovedPets(function (approvedList) {
         state.approvedPets = approvedList;
+        renderGoalAndTicker();
 
-        // Limpa assinaturas antigas de itens que saíram da fila (para que se forem re-aprovados voltem com prioridade)
         const activeSigs = new Set(approvedList.map(getPetSig));
         Array.from(state.shownSignatures).forEach(function (sig) {
           if (!activeSigs.has(sig)) {
@@ -489,13 +801,11 @@
           return;
         }
 
-        // Se estava na tela de espera, entra no ar imediatamente
         if (!state.currentPet) {
           transitionToNext(true);
           return;
         }
 
-        // Se o pet atualmente na tela foi removido/excluído pelo moderador, troca imediatamente
         const stillOnAir = approvedList.find(function (p) {
           return p.id === state.currentPet.id;
         });
@@ -504,7 +814,14 @@
           return;
         }
 
-        // Atualiza dados/contador do card atual sem interromper o tempo
+        // Permite mutar/desmutar o som do vídeo ao vivo pelo /live/admin sem interromper!
+        if (state.isCurrentVideo && !els.mainVideo.hidden) {
+          els.mainVideo.muted = Boolean(stillOnAir.videoMuted);
+          els.videoBadge.textContent = stillOnAir.videoMuted
+            ? "🎬 Vídeo do Inscrito"
+            : "🎬🔊 Vídeo do Inscrito";
+        }
+
         state.currentPet = stillOnAir;
         const idxInList = approvedList.findIndex(function (p) {
           return p.id === stillOnAir.id;
@@ -514,7 +831,61 @@
       });
 
       /* ======================================================================
-         FILA DE ALERTAS SONOROS + LEITURA POR VOZ EM PORTUGUÊS (pt-BR) NO OBS
+         EFEITOS VISUAIS DE REAÇÃO (CHUVA DE PATINHAS, CORAÇÕES & MASCOTES)
+         ====================================================================== */
+      function spawnCelebrationBurst(preset, countOverride) {
+        const count = countOverride || 18;
+        const mascotPool = [
+          MASCOT_ASSETS.amor,
+          MASCOT_ASSETS.caramelo,
+          MASCOT_ASSETS.gatinho,
+          MASCOT_ASSETS.vip
+        ];
+        const emojiPools = {
+          paws: ["🐾", "🦴", "✨", "🐕", "🐈"],
+          hearts: ["❤️", "💛", "🥰", "🐾", "💖"],
+          store: ["🛍️", "🔥", "🎁", "✨", "💛"],
+          cta: ["📸", "🎬", "🐾", "✨", "📲"]
+        };
+        const pool = emojiPools[preset] || emojiPools.paws;
+
+        if (preset === "cta" && els.ctaCard) {
+          els.ctaCard.classList.remove("is-pulsing-cta");
+          void els.ctaCard.offsetWidth;
+          els.ctaCard.classList.add("is-pulsing-cta");
+          setTimeout(function () {
+            els.ctaCard.classList.remove("is-pulsing-cta");
+          }, 5200);
+        }
+
+        for (let i = 0; i < count; i++) {
+          const item = document.createElement("div");
+          item.className = "obs-burst-item";
+          const leftPct = 6 + Math.random() * 86;
+          const delaySec = (Math.random() * 0.95).toFixed(2);
+          const durSec = (2.8 + Math.random() * 1.6).toFixed(2);
+          item.style.left = leftPct.toFixed(1) + "%";
+          item.style.animationDelay = delaySec + "s";
+          item.style.animationDuration = durSec + "s";
+
+          if (i % 4 === 0) {
+            const img = document.createElement("img");
+            img.src = mascotPool[i % mascotPool.length];
+            img.alt = "";
+            item.appendChild(img);
+          } else {
+            item.textContent = pool[i % pool.length];
+          }
+
+          els.reactionLayer.appendChild(item);
+          setTimeout(function () {
+            if (item.parentNode) item.parentNode.removeChild(item);
+          }, 4800);
+        }
+      }
+
+      /* ======================================================================
+         FILA DE ALERTAS SONOROS + VOZ EM PORTUGUÊS (pt-BR) + MASCOTE ANIMADO
          ====================================================================== */
       const alertQueue = [];
       let isPlayingAlert = false;
@@ -538,23 +909,25 @@
           }
           const ctx = sharedAlertAudioCtx;
           const notes =
-            type === "subscriber"
-              ? [523.25, 659.25, 783.99, 1046.5] // Dó-Mi-Sol-Dó alegre
-              : [440, 554.37, 659.25, 880, 1108.73]; // Fanfarra brilhante Super Chat / Pix
+            type === "reaction"
+              ? [587.33, 783.99, 987.77]
+              : type === "subscriber"
+              ? [523.25, 659.25, 783.99, 1046.5]
+              : [440, 554.37, 659.25, 880, 1108.73];
 
           notes.forEach(function (freq, idx) {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-            const start = ctx.currentTime + idx * 0.09;
-            osc.type = type === "subscriber" ? "triangle" : "sine";
+            const start = ctx.currentTime + idx * 0.085;
+            osc.type = type === "subscriber" || type === "reaction" ? "triangle" : "sine";
             osc.frequency.setValueAtTime(freq, start);
             gain.gain.setValueAtTime(0.001, start);
-            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+            gain.gain.exponentialRampToValueAtTime(type === "reaction" ? 0.11 : 0.18, start + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(start);
-            osc.stop(start + 0.45);
+            osc.stop(start + 0.43);
           });
         } catch (e) {}
       }
@@ -619,7 +992,42 @@
         const alert = alertQueue.shift();
         const t = alert.type || "superchat";
 
+        // Reações rápidas de palco (Chuva de patinhas / Corações / Chamada Loja / Chamada QR Code)
+        if (t === "reaction") {
+          const preset = String(alert.amountText || "paws").toLowerCase();
+          spawnCelebrationBurst(preset, 22);
+          playBroadcastAlertChime("reaction");
+
+          if (alert.message) {
+            els.alertCard.className = "obs-alert-card obs-alert-card--reaction";
+            els.alertIconBadge.textContent = preset === "store" ? "🛍️" : preset === "hearts" ? "❤️" : "🐾";
+            els.alertKicker.textContent = alert.authorName || "✨ Destaque da Live";
+            els.alertAmount.hidden = true;
+            els.alertHeadline.textContent = alert.message;
+            els.alertMsg.hidden = true;
+            els.alertMascot.src = preset === "store" ? MASCOT_ASSETS.vip : MASCOT_ASSETS.caramelo;
+            els.alertOverlay.classList.add("is-visible");
+            await new Promise(function (r) { setTimeout(r, 4600); });
+            els.alertOverlay.classList.remove("is-visible");
+            await new Promise(function (r) { setTimeout(r, 450); });
+          } else {
+            await new Promise(function (r) { setTimeout(r, 900); });
+          }
+
+          isPlayingAlert = false;
+          processAlertQueue();
+          return;
+        }
+
         els.alertCard.className = "obs-alert-card obs-alert-card--" + t;
+        els.alertMascot.src =
+          t === "subscriber"
+            ? MASCOT_ASSETS.caramelo
+            : t === "member"
+            ? MASCOT_ASSETS.vip
+            : t === "pix"
+            ? MASCOT_ASSETS.gatinho
+            : MASCOT_ASSETS.amor;
 
         if (alert.avatarUrl && /^https?:\/\//i.test(alert.avatarUrl)) {
           els.alertIconBadge.innerHTML = "";
@@ -637,6 +1045,7 @@
           els.alertAmount.hidden = true;
           els.alertHeadline.textContent = "Bem-vindo(a), " + alert.authorName + "! 🐾";
           els.alertMsg.hidden = true;
+          spawnCelebrationBurst("paws", 14);
         } else if (t === "pix") {
           els.alertKicker.textContent = "💎 Apoio via Pix na Live!";
           if (alert.amountText) {
@@ -648,12 +1057,14 @@
           els.alertHeadline.textContent = alert.authorName;
           els.alertMsg.textContent = alert.message ? "“" + alert.message + "”" : "";
           els.alertMsg.hidden = !alert.message;
+          spawnCelebrationBurst("hearts", 18);
         } else if (t === "member") {
           els.alertKicker.textContent = "⭐ Novo Membro do Canal!";
           els.alertAmount.hidden = true;
           els.alertHeadline.textContent = "Obrigado pelo apoio, " + alert.authorName + "!";
           els.alertMsg.textContent = alert.message ? "“" + alert.message + "”" : "";
           els.alertMsg.hidden = !alert.message;
+          spawnCelebrationBurst("hearts", 18);
         } else {
           els.alertKicker.textContent = "💰 Super Chat na Live!";
           if (alert.amountText) {
@@ -665,6 +1076,7 @@
           els.alertHeadline.textContent = alert.authorName;
           els.alertMsg.textContent = alert.message ? "“" + alert.message + "”" : "";
           els.alertMsg.hidden = !alert.message;
+          spawnCelebrationBurst("hearts", 18);
         }
 
         els.alertOverlay.classList.add("is-visible");

@@ -39,7 +39,9 @@ window.SHIHTZUZ_LIVE_CONFIG = {
 
   // Limites e padrões do sistema
   cooldownSeconds: 180,          // Anti-spam: 3 minutos entre envios no mesmo aparelho
-  defaultIntervalSeconds: 7,     // Tempo padrão no OBS (ajustável no painel: 5s a 9s)
+  defaultIntervalSeconds: 12,    // Tempo fixo padrão de fotos no OBS (ajustável no painel: 5s a 15s)
+  maxVideoUploadMB: 28,          // Tamanho máximo bruto do vídeo enviado pelo seguidor (MB)
+  maxVideoDurationSec: 60,       // Duração máxima exibida na tela da Live por vídeo (segundos)
   maxImageDimension: 1080,       // Maior lado da foto após compressão no celular (px)
   targetImageQuality: 0.78,      // Qualidade WebP/JPEG inicial (~80 KB a 170 KB por foto)
   maxPhotoDataChars: 420000,     // Teto seguro bem abaixo do limite de 1 MiB do Firestore

@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live ShihTzu Brazil 🔴🐾 — Envie a Foto do Seu Pet | Shihtzuz</title>
-  <meta name="description" content="Participe da transmissão ao vivo do canal ShihTzu Brazil! Envie a foto do seu pet pelo celular para aparecer no telão da Live.">
+  <title>Live ShihTzu Brazil 🔴🐾 — Envie Foto ou Vídeo do Seu Pet | Shihtzuz</title>
+  <meta name="description" content="Participe da transmissão ao vivo do canal ShihTzu Brazil! Envie a foto ou vídeo do seu pet pelo celular para aparecer no telão da Live.">
   <meta name="theme-color" content="#14110E">
   <link rel="canonical" href="https://shihtzuz.com.br/live">
   <link rel="icon" type="image/png" href="../logo-shihtzuz.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=13">
+  <link rel="stylesheet" href="live.css?v=14">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
         <span>Participação ao vivo no YouTube</span>
       </div>
       <h2>Todos os pets são bem-vindos na nossa Live! 🐾💛</h2>
-      <p>Vira-latas caramelos, pets resgatados, gatos, Shih Tzus e animais de todas as raças têm lugar especial aqui! Envie a foto e conte um pouquinho da história dele na live do canal <strong>ShihTzu Brazil</strong>.</p>
+      <p>Vira-latas caramelos, pets resgatados, gatos, Shih Tzus e animais de todas as raças têm lugar especial aqui! Envie uma <strong>foto</strong> ou um <strong>vídeo de até 1 minuto</strong> do seu pet para aparecer na live do canal <strong>ShihTzu Brazil</strong>.</p>
     </section>
 
     <!-- Aviso de modo demonstração (visível apenas antes de configurar as chaves do Firebase) -->
@@ -86,11 +86,11 @@
         <!-- Honeypot invisível anti-bot -->
         <input type="text" id="websiteTrap" name="website" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <!-- 1. Foto do Pet com preview 4:3 + blur e compressão automática -->
+        <!-- 1. Foto ou Vídeo do Pet com preview 4:3 + blur e compressão/fila automática -->
         <div class="field-group">
           <div class="field-label-row">
-            <label for="petPhotoInput" class="field-label">Foto do Pet <span class="field-req">*</span></label>
-            <span class="field-counter" id="photoHintLabel">Vertical ou horizontal</span>
+            <label for="petPhotoInput" class="field-label">Foto ou Vídeo do Pet <span class="field-req">*</span></label>
+            <span class="field-counter" id="photoHintLabel">Foto ou Vídeo (até 1 min / 28 MB)</span>
           </div>
 
           <div id="photoDropzone" class="photo-dropzone">
@@ -98,23 +98,46 @@
               type="file"
               id="petPhotoInput"
               class="photo-file-input"
-              accept="image/jpeg,image/png,image/webp,image/heic,image/*"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/*,video/mp4,video/quicktime,video/webm,video/*"
               required
-              aria-label="Selecionar foto do pet"
+              aria-label="Selecionar foto ou vídeo do pet"
             >
             <div class="dropzone-icon" aria-hidden="true">📸</div>
-            <p class="dropzone-title">Toque para escolher ou tirar uma foto</p>
-            <p class="dropzone-hint">Otimização automática no celular • Sem cortar seu pet</p>
+            <p class="dropzone-title">Toque para escolher Foto ou Vídeo do seu pet</p>
+            <p class="dropzone-hint">Fotos ou vídeos de até 1 min (máx. 28 MB) • Sem cortar seu pet</p>
           </div>
 
           <div id="photoPreviewBox" class="photo-preview-box" hidden>
-            <div class="framed-pet-stage" aria-label="Prévia da foto como aparecerá na Live">
+            <div id="previewStageFrame" class="framed-pet-stage stage-anim--realeza" aria-label="Prévia de como aparecerá na Live">
               <img id="previewBlurImg" src="" alt="" class="framed-pet-blur" aria-hidden="true">
               <img id="previewMainImg" src="" alt="Prévia da foto do seu pet" class="framed-pet-main">
+              <video id="previewMainVideo" class="framed-pet-main" autoplay loop muted playsinline hidden></video>
+              <div id="previewAnimOverlay" class="preview-anim-overlay" aria-hidden="true">
+                <span id="previewAnimStamp" class="preview-anim-stamp">👑 Realeza da Live</span>
+                <span class="preview-anim-fx preview-anim-fx--1">✨</span>
+                <span class="preview-anim-fx preview-anim-fx--2">👑</span>
+                <span class="preview-anim-fx preview-anim-fx--3">✨</span>
+              </div>
             </div>
             <div class="preview-meta-bar">
-              <span id="previewSizeBadge" class="preview-badge">✓ Foto otimizada para a Live</span>
-              <button type="button" id="changePhotoBtn" class="btn-change-photo">Trocar foto</button>
+              <span id="previewSizeBadge" class="preview-badge">✓ Mídia pronta para a Live</span>
+              <button type="button" id="changePhotoBtn" class="btn-change-photo">Trocar mídia</button>
+            </div>
+
+            <!-- Seletor de 3 Montagens Animadas (para quando o inscrito envia Foto estática) -->
+            <div id="photoAnimPickerBox" class="anim-picker-box">
+              <span class="anim-picker-label">🎬 Escolha a montagem animada da foto no telão:</span>
+              <div id="photoAnimPills" class="anim-style-pills" role="radiogroup" aria-label="Estilo de animação da foto">
+                <button type="button" class="anim-style-pill is-active" data-anim="realeza" role="radio" aria-checked="true">
+                  <span>👑 Realeza VIP</span>
+                </button>
+                <button type="button" class="anim-style-pill" data-anim="amor" role="radio" aria-checked="false">
+                  <span>💖 Chuva de Amor</span>
+                </button>
+                <button type="button" class="anim-style-pill" data-anim="festa" role="radio" aria-checked="false">
+                  <span>🎉 Festa &amp; Patinhas</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -249,11 +272,11 @@
         <!-- 5. Checkbox obrigatório de autorização -->
         <label class="consent-box" for="consentCheckbox">
           <input type="checkbox" id="consentCheckbox" required>
-          <span class="consent-text">Autorizo a exibição da foto e dos dados do meu pet na live e redes do canal ShihTzu Brazil.</span>
+          <span class="consent-text">Autorizo a exibição da foto ou vídeo e dos dados do meu pet na live e redes do canal ShihTzu Brazil.</span>
         </label>
 
         <button type="submit" id="submitPetBtn" class="btn-primary-live">
-          <span id="submitBtnLabel">🐾 Enviar foto para a Live</span>
+          <span id="submitBtnLabel">🐾 Enviar para a Live</span>
         </button>
       </form>
     </section>
@@ -261,8 +284,8 @@
     <!-- Tela de Sucesso Pós-Envio -->
     <section id="successCard" class="success-card" role="status" aria-live="polite" hidden>
       <div class="success-icon" aria-hidden="true">✓</div>
-      <h3 class="success-title">Foto enviada com sucesso! Aguarde a aprovação do moderador para aparecer na tela da Live.</h3>
-      <p class="success-sub">Fique de olho na transmissão do canal <strong>ShihTzu Brazil</strong> — assim que aprovada, a foto entra automaticamente no telão!</p>
+      <h3 id="successHeadline" class="success-title">Enviado com sucesso! Aguarde a aprovação do moderador para aparecer na tela da Live.</h3>
+      <p id="successSubText" class="success-sub">Fique de olho na transmissão do canal <strong>ShihTzu Brazil</strong> — assim que aprovado, seu pet entra automaticamente no telão!</p>
 
       <div class="success-pet-recap">
         <div class="framed-pet-stage">
@@ -296,8 +319,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../">🛍️ Ofertas pet em shihtzuz.com.br ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=13"></script>
-  <script src="live-service.js?v=13"></script>
+  <script src="live-config.js?v=14"></script>
+  <script src="live-service.js?v=14"></script>
   <script>
     (function () {
       "use strict";
@@ -316,8 +339,14 @@
         photoDropzone: document.getElementById("photoDropzone"),
         photoInput: document.getElementById("petPhotoInput"),
         photoPreviewBox: document.getElementById("photoPreviewBox"),
+        previewStageFrame: document.getElementById("previewStageFrame"),
+        previewAnimOverlay: document.getElementById("previewAnimOverlay"),
+        previewAnimStamp: document.getElementById("previewAnimStamp"),
+        photoAnimPickerBox: document.getElementById("photoAnimPickerBox"),
+        photoAnimPills: document.getElementById("photoAnimPills"),
         previewBlurImg: document.getElementById("previewBlurImg"),
         previewMainImg: document.getElementById("previewMainImg"),
+        previewMainVideo: document.getElementById("previewMainVideo"),
         previewSizeBadge: document.getElementById("previewSizeBadge"),
         changePhotoBtn: document.getElementById("changePhotoBtn"),
         petNameInput: document.getElementById("petNameInput"),
@@ -337,6 +366,8 @@
         submitBtn: document.getElementById("submitPetBtn"),
         submitBtnLabel: document.getElementById("submitBtnLabel"),
         successCard: document.getElementById("successCard"),
+        successHeadline: document.getElementById("successHeadline"),
+        successSubText: document.getElementById("successSubText"),
         recapBlurImg: document.getElementById("recapBlurImg"),
         recapMainImg: document.getElementById("recapMainImg"),
         recapPetName: document.getElementById("recapPetName"),
@@ -347,6 +378,7 @@
 
       const state = {
         selectedSocialNet: "instagram",
+        selectedPhotoAnim: "realeza",
         compressedPhoto: null,
         isCompressing: false,
         isSubmitting: false,
@@ -409,7 +441,10 @@
           } else if (rem > 0) {
             els.submitBtnLabel.textContent = "⏳ Aguarde " + formatCooldown(rem);
           } else {
-            els.submitBtnLabel.textContent = "🐾 Enviar foto para a Live";
+            els.submitBtnLabel.textContent =
+              state.compressedPhoto && state.compressedPhoto.mediaType === "video"
+                ? "🎬 Enviar vídeo para a Live"
+                : "🐾 Enviar para a Live";
           }
         }
       }
@@ -470,26 +505,95 @@
 
       updateSocialPickerUI();
 
+      const ANIM_PREVIEW_META = {
+        realeza: { stamp: "👑 Realeza da Live", fx: ["✨", "👑", "🌟"] },
+        amor: { stamp: "💖 Xodó da Família", fx: ["💖", "🥰", "❤️"] },
+        festa: { stamp: "🎉 Estrela da Festa", fx: ["🐾", "🎉", "🦴"] }
+      };
+
+      function updatePhotoAnimUI() {
+        const key = ANIM_PREVIEW_META[state.selectedPhotoAnim] ? state.selectedPhotoAnim : "realeza";
+        const meta = ANIM_PREVIEW_META[key];
+        els.previewStageFrame.className = "framed-pet-stage stage-anim--" + key;
+        els.previewAnimStamp.textContent = meta.stamp;
+        const fxSpans = els.previewAnimOverlay.querySelectorAll(".preview-anim-fx");
+        fxSpans.forEach(function (sp, idx) {
+          sp.textContent = meta.fx[idx % meta.fx.length];
+        });
+        els.photoAnimPills.querySelectorAll(".anim-style-pill").forEach(function (btn) {
+          const active = btn.getAttribute("data-anim") === key;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-checked", active ? "true" : "false");
+        });
+      }
+
+      els.photoAnimPills.addEventListener("click", function (ev) {
+        const btn = ev.target.closest(".anim-style-pill");
+        if (!btn) return;
+        state.selectedPhotoAnim = btn.getAttribute("data-anim") || "realeza";
+        updatePhotoAnimUI();
+      });
+
+      updatePhotoAnimUI();
+
+      function revokeActiveVideoPreview() {
+        if (state.compressedPhoto && state.compressedPhoto.previewUrl) {
+          try {
+            URL.revokeObjectURL(state.compressedPhoto.previewUrl);
+          } catch (e) {}
+        }
+        els.previewMainVideo.pause();
+        els.previewMainVideo.removeAttribute("src");
+        els.previewMainVideo.hidden = true;
+        els.previewMainImg.hidden = false;
+      }
+
       async function handleFileSelected(file) {
         if (!file) return;
         showError("");
+        revokeActiveVideoPreview();
         state.isCompressing = true;
-        els.submitBtnLabel.textContent = "✨ Otimizando foto...";
+        const isVideo =
+          (file.type && file.type.indexOf("video/") === 0) ||
+          /\.(mp4|mov|webm|m4v)$/i.test(String(file.name || ""));
+        els.submitBtnLabel.textContent = isVideo ? "🎬 Preparando prévia do vídeo..." : "✨ Otimizando foto...";
         syncSubmitAvailability();
 
         try {
-          const result = await Live.compressPetPhoto(file);
-          state.compressedPhoto = result;
-          els.previewBlurImg.src = result.dataUrl;
-          els.previewMainImg.src = result.dataUrl;
-          els.previewSizeBadge.textContent =
-            "✓ Foto pronta para a TV (" + result.sizeKB + " KB)";
+          if (isVideo) {
+            const vPrep = await Live.preparePetVideo(file);
+            state.compressedPhoto = vPrep;
+            els.previewBlurImg.src = vPrep.dataUrl;
+            els.previewMainImg.src = vPrep.dataUrl;
+            els.previewMainImg.hidden = true;
+            els.previewMainVideo.src = vPrep.previewUrl;
+            els.previewMainVideo.hidden = false;
+            els.previewAnimOverlay.hidden = true;
+            els.photoAnimPickerBox.hidden = true;
+            els.previewMainVideo.play().catch(function () {});
+            const trimNote = vPrep.rawDurationSec > 60 ? " • primeiros 60s" : "";
+            els.previewSizeBadge.textContent =
+              "🎬 Vídeo pronto (" + vPrep.durationSec + "s • " + vPrep.sizeMB + " MB" + trimNote + ")";
+          } else {
+            const result = await Live.compressPetPhoto(file);
+            result.mediaType = "photo";
+            state.compressedPhoto = result;
+            els.previewBlurImg.src = result.dataUrl;
+            els.previewMainImg.src = result.dataUrl;
+            els.previewMainImg.hidden = false;
+            els.previewMainVideo.hidden = true;
+            els.previewAnimOverlay.hidden = false;
+            els.photoAnimPickerBox.hidden = false;
+            updatePhotoAnimUI();
+            els.previewSizeBadge.textContent =
+              "✓ Foto pronta para a TV (" + result.sizeKB + " KB)";
+          }
           els.photoDropzone.hidden = true;
           els.photoPreviewBox.hidden = false;
         } catch (err) {
           state.compressedPhoto = null;
           els.photoInput.value = "";
-          showError(err.message || "Não foi possível processar esta foto.");
+          showError(err.message || "Não foi possível processar este arquivo.");
         } finally {
           state.isCompressing = false;
           syncSubmitAvailability();
@@ -521,6 +625,7 @@
       });
 
       els.changePhotoBtn.addEventListener("click", function () {
+        revokeActiveVideoPreview();
         state.compressedPhoto = null;
         els.photoInput.value = "";
         els.photoPreviewBox.hidden = true;
@@ -549,7 +654,7 @@
         }
 
         if (!state.compressedPhoto || !state.compressedPhoto.dataUrl) {
-          showError("Escolha uma foto do seu pet antes de enviar.");
+          showError("Escolha uma foto ou vídeo do seu pet antes de enviar.");
           return;
         }
 
@@ -573,11 +678,25 @@
           return;
         }
 
+        const isVideoMode = state.compressedPhoto.mediaType === "video";
         state.isSubmitting = true;
-        els.submitBtnLabel.textContent = "🚀 Enviando para a Live...";
+        els.submitBtnLabel.textContent = isVideoMode
+          ? "📤 Enviando vídeo (0%)..."
+          : "🚀 Enviando para a Live...";
         syncSubmitAvailability();
 
         try {
+          let uploadedVideoId = "";
+          if (isVideoMode) {
+            if (Live.isFirebaseConfigured()) {
+              const upRes = await Live.uploadRawVideoChunks(state.compressedPhoto, function (pct) {
+                els.submitBtnLabel.textContent = "📤 Enviando vídeo (" + pct + "%)...";
+              });
+              uploadedVideoId = upRes.uploadId;
+              els.submitBtnLabel.textContent = "🎬 Entrando na fila de tratamento...";
+            }
+          }
+
           const saved = await Live.submitPet({
             petName: petName,
             tutorCity: tutorCity,
@@ -588,12 +707,39 @@
             curiosityVibe: els.curiosityVibeSelect.value,
             message: els.petMessageInput.value.trim(),
             authorized: true,
-            photoData: state.compressedPhoto.dataUrl
+            photoData: state.compressedPhoto.dataUrl,
+            photoAnimStyle: isVideoMode ? "" : state.selectedPhotoAnim,
+            mediaType: isVideoMode ? "video" : "photo",
+            videoUploadId: uploadedVideoId,
+            videoDurationSec: isVideoMode ? state.compressedPhoto.durationSec : 0,
+            demoVideoUrl: !Live.isFirebaseConfigured() && isVideoMode ? state.compressedPhoto.previewUrl : ""
           });
+
+          if (isVideoMode && uploadedVideoId && Live.isFirebaseConfigured()) {
+            await Live.registerVideoProcessingJob({
+              uploadId: uploadedVideoId,
+              petId: saved.id,
+              petName: petName,
+              tutorCity: tutorCity,
+              durationHintSec: state.compressedPhoto.durationSec
+            });
+          }
+
+          if (isVideoMode) {
+            els.successHeadline.textContent =
+              "🎬 Vídeo recebido! Ele entrou na fila de tratamento e logo vai para aprovação do moderador.";
+            els.successSubText.innerHTML =
+              "Assim que o sistema otimizar e o moderador aprovar, o vídeo do seu pet toca completo na tela do canal <strong>ShihTzu Brazil</strong>!";
+          } else {
+            els.successHeadline.textContent =
+              "Foto enviada com sucesso! Aguarde a aprovação do moderador para aparecer na tela da Live.";
+            els.successSubText.innerHTML =
+              "Fique de olho na transmissão do canal <strong>ShihTzu Brazil</strong> — assim que aprovada, a foto entra automaticamente no telão!";
+          }
 
           els.recapBlurImg.src = saved.photoData;
           els.recapMainImg.src = saved.photoData;
-          els.recapPetName.textContent = "🐾 " + saved.petName;
+          els.recapPetName.textContent = (isVideoMode ? "🎬 " : "🐾 ") + saved.petName;
           els.recapTutorCity.textContent = saved.tutorCity;
 
           const socialMeta = saved.socialHandle ? Live.getSocialMeta(saved.socialNetwork) : null;
@@ -625,6 +771,7 @@
 
       els.sendAnotherBtn.addEventListener("click", function () {
         if (Live.getRemainingCooldownSeconds() > 0) return;
+        revokeActiveVideoPreview();
         state.compressedPhoto = null;
         els.form.reset();
         els.photoPreviewBox.hidden = true;
@@ -634,7 +781,9 @@
         els.socialHandleCounter.textContent = "0/30";
         els.petMessageCounter.textContent = "0/90";
         state.selectedSocialNet = "instagram";
+        state.selectedPhotoAnim = "realeza";
         updateSocialPickerUI();
+        updatePhotoAnimUI();
         els.successCard.hidden = true;
         els.formCard.hidden = false;
       });

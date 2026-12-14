@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=13">
+  <link rel="stylesheet" href="../live.css?v=14">
 </head>
 <body>
 
@@ -115,21 +115,22 @@
     <!-- Barra de Controles Rápidos no Topo -->
     <section class="admin-toolbar" aria-label="Controles rápidos da transmissão">
       <div class="toolbar-group">
-        <span class="toolbar-label">⏱️ Tempo por pet no OBS:</span>
-        <div class="interval-pills" id="intervalPills" role="radiogroup" aria-label="Tempo de exibição por pet">
+        <span class="toolbar-label">⏱️ Tempo de fotos no OBS (vídeos = tempo real até 60s):</span>
+        <div class="interval-pills" id="intervalPills" role="radiogroup" aria-label="Tempo de exibição por foto">
           <button type="button" class="interval-pill" data-sec="5">5s</button>
           <button type="button" class="interval-pill" data-sec="6">6s</button>
-          <button type="button" class="interval-pill is-active" data-sec="7">7s</button>
+          <button type="button" class="interval-pill" data-sec="7">7s</button>
           <button type="button" class="interval-pill" data-sec="8">8s</button>
           <button type="button" class="interval-pill" data-sec="9">9s</button>
           <button type="button" class="interval-pill" data-sec="10">10s</button>
-          <button type="button" class="interval-pill" data-sec="12">12s</button>
+          <button type="button" class="interval-pill is-active" data-sec="12">12s</button>
+          <button type="button" class="interval-pill" data-sec="15">15s</button>
         </div>
       </div>
 
       <div class="toolbar-group">
         <button type="button" id="togglePauseBtn" class="ctrl-btn ctrl-btn--live-on">
-          🟢 Recebendo fotos
+          🟢 Recebendo fotos/vídeos
         </button>
 
         <button type="button" id="toggleSoundBtn" class="ctrl-btn" title="Aviso sonoro quando chegar foto nova pendente">
@@ -161,6 +162,98 @@
       <a id="openYoutubeLiveBtn" href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" class="ctrl-btn" style="text-decoration:none;">
         ▶️ Abrir YouTube ↗
       </a>
+    </section>
+
+    <!-- Painel de Movimento, Engajamento Ao Vivo & Bot Local de Vídeos (NVENC) -->
+    <section class="admin-bot-card" aria-label="Movimento na Tela, Metas e Bot de Vídeo">
+      <div class="admin-bot-header">
+        <div class="admin-bot-title-wrap">
+          <h2 class="admin-bot-title">🎬✨ Movimento na Tela OBS, Barra de Meta &amp; Bot de Vídeos</h2>
+          <span id="videoBotStatusBadge" class="bot-status-badge" title="Abra bot-video-live/INICIAR-BOT-VIDEO-LIVE.bat no PC da live para tratar vídeos automaticamente">⚪ Bot Vídeo PC: Verificando...</span>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" id="toggleMotionBtn" class="ctrl-btn ctrl-btn--live-on" title="Zoom cinematográfico suave nas fotos + partículas douradas no palco">
+            ✨ Movimento Palco: ON
+          </button>
+          <button type="button" id="toggleGoalBtn" class="ctrl-btn ctrl-btn--live-on">
+            🎯 Meta na Tela: ON
+          </button>
+          <button type="button" id="toggleTickerBtn" class="ctrl-btn ctrl-btn--live-on">
+            📺 Letreiro TV: ON
+          </button>
+          <button type="button" id="copyVideoBotKeyBtn" class="ctrl-btn" title="Parear ou copiar chave do Bot Local de Vídeos">
+            🔑 Parear Bot Vídeo
+          </button>
+        </div>
+      </div>
+
+      <!-- Botões de Reação Instantânea (quebra monotonia na tela com 1 clique!) -->
+      <div class="toolbar-group" style="padding-top:2px;">
+        <span class="toolbar-label">⚡ Animar tela agora:</span>
+        <button type="button" class="ctrl-btn" data-hype="paws">
+          🐾 Chuva de Patinhas
+        </button>
+        <button type="button" class="ctrl-btn" data-hype="hearts">
+          ❤️ Explosão de Corações
+        </button>
+        <button type="button" class="ctrl-btn" data-hype="cta">
+          📸 Chamada QR Code (Foto/Vídeo)
+        </button>
+        <button type="button" class="ctrl-btn" data-hype="store">
+          🛍️ Chamada Loja Pet na Tela
+        </button>
+      </div>
+
+      <!-- Configuração rápida da Barra de Meta e do Letreiro Rotativo (Ticker) -->
+      <details class="bot-oauth-details">
+        <summary>🎯 Configurar texto da Barra de Meta e do Letreiro de TV (Rodapé)</summary>
+        <div class="bot-oauth-body">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input
+              type="text"
+              id="goalTitleInput"
+              class="admin-yt-input"
+              maxlength="48"
+              placeholder="Título da Meta (ex: 🎯 Meta da Live: Pets no Telão)"
+            >
+            <input
+              type="number"
+              id="goalManualCurrentInput"
+              class="admin-yt-input"
+              min="0"
+              max="5000"
+              style="flex:0 1 155px;"
+              title="Deixe 0 para contar automaticamente os pets aprovados no telão"
+              placeholder="Atual (0 = auto)"
+            >
+            <input
+              type="number"
+              id="goalTargetInput"
+              class="admin-yt-input"
+              min="1"
+              max="5000"
+              style="flex:0 1 135px;"
+              placeholder="Meta (ex: 15)"
+            >
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input
+              type="text"
+              id="tickerCustomTextInput"
+              class="admin-yt-input"
+              maxlength="240"
+              placeholder="Mensagem do letreiro no rodapé da Live..."
+            >
+            <button type="button" id="saveEngagementSettingsBtn" class="ctrl-btn ctrl-btn--live-on">
+              💾 Salvar Meta &amp; Letreiro
+            </button>
+          </div>
+          <p style="margin:0;color:var(--ink-muted);font-size:0.76rem;">
+            💡 Dica: deixando o campo <strong>Atual = 0</strong>, a barra de meta sobe sozinha a cada novo pet aprovado! Para tratar vídeos enviados pelos inscritos, deixe aberto no seu PC o atalho <code>bot-video-live\INICIAR-BOT-VIDEO-LIVE.bat</code>.
+          </p>
+        </div>
+      </details>
     </section>
 
     <!-- Bot Próprio de Alertas & Voz no OBS (Inscritos, Super Chat e Pix 0% Taxa) -->
@@ -282,12 +375,13 @@
     </div>
   </div>
 
-  <!-- Modal de Inspeção Ampliada da Foto -->
-  <div id="photoZoomDialog" class="live-dialog-backdrop" role="dialog" aria-modal="true" aria-label="Foto ampliada do pet" hidden>
-    <div class="live-dialog-card" style="max-width:640px;padding:14px;">
+  <!-- Modal de Inspeção Ampliada da Foto ou Vídeo -->
+  <div id="photoZoomDialog" class="live-dialog-backdrop" role="dialog" aria-modal="true" aria-label="Mídia ampliada do pet" hidden>
+    <div class="live-dialog-card" style="max-width:680px;padding:14px;">
       <div class="framed-pet-stage">
         <img id="zoomBlurImg" src="" alt="" class="framed-pet-blur" aria-hidden="true">
         <img id="zoomMainImg" src="" alt="Foto ampliada do pet" class="framed-pet-main">
+        <video id="zoomMainVideo" class="framed-pet-main" controls playsinline hidden></video>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <strong id="zoomCaption" style="font-size:0.95rem;"></strong>
@@ -298,8 +392,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=13"></script>
-  <script src="../live-service.js?v=13"></script>
+  <script src="../live-config.js?v=14"></script>
+  <script src="../live-service.js?v=14"></script>
   <script>
     (function () {
       "use strict";
@@ -333,6 +427,17 @@
         saveYoutubeUrlBtn: document.getElementById("saveYoutubeUrlBtn"),
         openYoutubeLiveBtn: document.getElementById("openYoutubeLiveBtn"),
 
+        videoBotStatusBadge: document.getElementById("videoBotStatusBadge"),
+        toggleMotionBtn: document.getElementById("toggleMotionBtn"),
+        toggleGoalBtn: document.getElementById("toggleGoalBtn"),
+        toggleTickerBtn: document.getElementById("toggleTickerBtn"),
+        copyVideoBotKeyBtn: document.getElementById("copyVideoBotKeyBtn"),
+        goalTitleInput: document.getElementById("goalTitleInput"),
+        goalManualCurrentInput: document.getElementById("goalManualCurrentInput"),
+        goalTargetInput: document.getElementById("goalTargetInput"),
+        tickerCustomTextInput: document.getElementById("tickerCustomTextInput"),
+        saveEngagementSettingsBtn: document.getElementById("saveEngagementSettingsBtn"),
+
         ytBotStatusBadge: document.getElementById("ytBotStatusBadge"),
         toggleTtsBtn: document.getElementById("toggleTtsBtn"),
         testSubAlertBtn: document.getElementById("testSubAlertBtn"),
@@ -362,6 +467,7 @@
         zoomDialog: document.getElementById("photoZoomDialog"),
         zoomBlurImg: document.getElementById("zoomBlurImg"),
         zoomMainImg: document.getElementById("zoomMainImg"),
+        zoomMainVideo: document.getElementById("zoomMainVideo"),
         zoomCaption: document.getElementById("zoomCaption"),
         closeZoomBtn: document.getElementById("closeZoomBtn"),
 
@@ -375,9 +481,19 @@
         initialLoadDone: false,
         soundEnabled: true,
         settings: {
-          intervalSeconds: Live.config.defaultIntervalSeconds || 7,
-          acceptingSubmissions: true
+          intervalSeconds: Live.config.defaultIntervalSeconds || 12,
+          acceptingSubmissions: true,
+          motionEnabled: true,
+          goalEnabled: true,
+          goalTitle: "🎯 Meta da Live: Pets no Telão",
+          goalTarget: 15,
+          goalManualCurrent: 0,
+          tickerEnabled: true,
+          tickerCustomText: ""
         },
+        cachedBotKey: "",
+        botSyncTimer: null,
+        videoPollTimer: null,
         unsubPets: null,
         unsubSettings: null,
         toastTimer: null
@@ -431,10 +547,35 @@
 
         if (state.settings.acceptingSubmissions) {
           els.togglePauseBtn.className = "ctrl-btn ctrl-btn--live-on";
-          els.togglePauseBtn.textContent = "🟢 Recebendo fotos (Pausar)";
+          els.togglePauseBtn.textContent = "🟢 Recebendo fotos/vídeos (Pausar)";
         } else {
           els.togglePauseBtn.className = "ctrl-btn ctrl-btn--paused";
           els.togglePauseBtn.textContent = "⏸️ Envios pausados (Retomar)";
+        }
+
+        const motionOn = state.settings.motionEnabled !== false;
+        els.toggleMotionBtn.className = motionOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
+        els.toggleMotionBtn.textContent = motionOn ? "✨ Movimento Palco: ON" : "⚪ Movimento Palco: OFF";
+
+        const goalOn = state.settings.goalEnabled !== false;
+        els.toggleGoalBtn.className = goalOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
+        els.toggleGoalBtn.textContent = goalOn ? "🎯 Meta na Tela: ON" : "⚪ Meta na Tela: OFF";
+
+        const tickerOn = state.settings.tickerEnabled !== false;
+        els.toggleTickerBtn.className = tickerOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
+        els.toggleTickerBtn.textContent = tickerOn ? "📺 Letreiro TV: ON" : "⚪ Letreiro TV: OFF";
+
+        if (document.activeElement !== els.goalTitleInput) {
+          els.goalTitleInput.value = state.settings.goalTitle || "🎯 Meta da Live: Pets no Telão";
+        }
+        if (document.activeElement !== els.goalManualCurrentInput) {
+          els.goalManualCurrentInput.value = String(state.settings.goalManualCurrent || 0);
+        }
+        if (document.activeElement !== els.goalTargetInput) {
+          els.goalTargetInput.value = String(state.settings.goalTarget || 15);
+        }
+        if (document.activeElement !== els.tickerCustomTextInput) {
+          els.tickerCustomTextInput.value = state.settings.tickerCustomText || "";
         }
 
         const ytUrl = state.settings.youtubeLiveUrl || Live.config.youtubeLiveUrl || "https://www.youtube.com/@shihtzuz/live";
@@ -518,9 +659,13 @@
           const card = document.createElement("article");
           card.className = "mod-card mod-card--" + pet.status;
 
+          const isVid = pet.mediaType === "video";
+          const isVidReady = isVid && pet.videoStatus === "ready" && Boolean(pet.videoUrl);
+          const isVidProcessing = isVid && !isVidReady;
+
           const media = document.createElement("div");
           media.className = "mod-card-media";
-          media.title = "Clique para ampliar a foto";
+          media.title = isVidReady ? "Clique para assistir o vídeo ampliado" : "Clique para ampliar";
 
           const blurImg = document.createElement("img");
           blurImg.className = "framed-pet-blur";
@@ -528,10 +673,31 @@
           blurImg.alt = "";
           blurImg.setAttribute("aria-hidden", "true");
 
-          const mainImg = document.createElement("img");
-          mainImg.className = "framed-pet-main";
-          mainImg.src = pet.photoData;
-          mainImg.alt = "Foto de " + pet.petName;
+          media.appendChild(blurImg);
+
+          if (isVidReady) {
+            const vidThumb = document.createElement("video");
+            vidThumb.className = "framed-pet-main";
+            vidThumb.src = pet.videoUrl;
+            vidThumb.poster = pet.photoData;
+            vidThumb.muted = true;
+            vidThumb.loop = true;
+            vidThumb.playsInline = true;
+            vidThumb.preload = "metadata";
+            media.addEventListener("mouseenter", function () {
+              vidThumb.play().catch(function () {});
+            });
+            media.addEventListener("mouseleave", function () {
+              vidThumb.pause();
+            });
+            media.appendChild(vidThumb);
+          } else {
+            const mainImg = document.createElement("img");
+            mainImg.className = "framed-pet-main";
+            mainImg.src = pet.photoData;
+            mainImg.alt = "Foto de " + pet.petName;
+            media.appendChild(mainImg);
+          }
 
           const statusChip = document.createElement("span");
           statusChip.className = "mod-card-status-chip mod-card-status-chip--" + pet.status;
@@ -540,21 +706,46 @@
               ? "No Ar"
               : pet.status === "rejected"
               ? "Recusado"
+              : isVidProcessing
+              ? "⚙️ Tratando no Bot"
               : "Pendente";
 
           const timeChip = document.createElement("span");
           timeChip.className = "mod-card-time";
-          timeChip.textContent = "🕒 " + Live.formatTimeHHMM(pet.createdAtMs);
+          timeChip.textContent =
+            (isVid ? "🎬 " + (pet.videoDurationSec ? Math.round(pet.videoDurationSec) + "s • " : "Vídeo • ") : "🕒 ") +
+            Live.formatTimeHHMM(pet.createdAtMs);
 
-          media.appendChild(blurImg);
-          media.appendChild(mainImg);
           media.appendChild(statusChip);
           media.appendChild(timeChip);
 
+          if (isVid) {
+            const vidOverlayBadge = document.createElement("span");
+            vidOverlayBadge.className = isVidReady
+              ? "mod-video-pill mod-video-pill--ready"
+              : "mod-video-pill mod-video-pill--processing";
+            vidOverlayBadge.textContent = isVidReady
+              ? "▶️ Clique p/ revisar vídeo (" + Math.round(pet.videoDurationSec || 15) + "s)"
+              : "⚙️ Fila de tratamento do Bot...";
+            media.appendChild(vidOverlayBadge);
+          }
+
           media.addEventListener("click", function () {
             els.zoomBlurImg.src = pet.photoData;
-            els.zoomMainImg.src = pet.photoData;
-            els.zoomCaption.textContent = "🐾 " + pet.petName + " — " + pet.tutorCity;
+            if (isVidReady) {
+              els.zoomMainImg.hidden = true;
+              els.zoomMainVideo.src = pet.videoUrl;
+              els.zoomMainVideo.muted = Boolean(pet.videoMuted);
+              els.zoomMainVideo.hidden = false;
+              els.zoomMainVideo.play().catch(function () {});
+            } else {
+              els.zoomMainVideo.pause();
+              els.zoomMainVideo.removeAttribute("src");
+              els.zoomMainVideo.hidden = true;
+              els.zoomMainImg.src = pet.photoData;
+              els.zoomMainImg.hidden = false;
+            }
+            els.zoomCaption.textContent = (isVid ? "🎬 " : "🐾 ") + pet.petName + " — " + pet.tutorCity;
             els.zoomDialog.hidden = false;
           });
 
@@ -593,9 +784,18 @@
             }
           }
 
-          if (pet.curiositySleep || pet.curiosityLove || pet.curiosityVibe) {
+          if (pet.curiositySleep || pet.curiosityLove || pet.curiosityVibe || (!isVid && pet.photoAnimStyle)) {
             const cWrap = document.createElement("div");
             cWrap.className = "mod-curiosities";
+            if (!isVid && pet.photoAnimStyle && Live.photoAnimStyles && Live.photoAnimStyles[pet.photoAnimStyle]) {
+              const animTag = document.createElement("span");
+              animTag.className = "mod-curiosity-tag";
+              animTag.style.background = "#14110e";
+              animTag.style.color = "#ffe27a";
+              animTag.style.borderColor = "#d49b27";
+              animTag.textContent = "🎬 Montagem: " + Live.photoAnimStyles[pet.photoAnimStyle].label;
+              cWrap.appendChild(animTag);
+            }
             [
               { icon: "🛏️", val: pet.curiositySleep },
               { icon: "🍖", val: pet.curiosityLove },
@@ -617,17 +817,49 @@
             body.appendChild(msg);
           }
 
+          if (isVid) {
+            const audioBar = document.createElement("div");
+            audioBar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;";
+            const muteToggleBtn = document.createElement("button");
+            muteToggleBtn.type = "button";
+            muteToggleBtn.className = pet.videoMuted ? "ctrl-btn" : "ctrl-btn ctrl-btn--live-on";
+            muteToggleBtn.style.cssText = "width:100%;justify-content:center;padding:6px 10px;font-size:0.76rem;";
+            muteToggleBtn.textContent = pet.videoMuted
+              ? "🔇 Vídeo Mudo no OBS (Clique p/ ativar som)"
+              : "🔊 Com Som do Pet no OBS (Clique p/ mutar)";
+            muteToggleBtn.addEventListener("click", async function () {
+              muteToggleBtn.disabled = true;
+              try {
+                await Live.updatePetVideoMeta(pet.id, { videoMuted: !pet.videoMuted });
+                showToast(!pet.videoMuted ? "🔇 Vídeo marcado como mudo no OBS." : "🔊 Áudio do vídeo liberado no OBS!");
+              } catch (err) {
+                showToast("⚠️ Erro ao alterar áudio: " + (err.message || ""));
+              } finally {
+                muteToggleBtn.disabled = false;
+              }
+            });
+            audioBar.appendChild(muteToggleBtn);
+            body.appendChild(audioBar);
+          }
+
           const actions = document.createElement("div");
           actions.className = "mod-actions";
 
           const approveBtn = document.createElement("button");
           approveBtn.type = "button";
           approveBtn.className = "mod-btn mod-btn--approve";
-          approveBtn.textContent = pet.status === "approved" ? "⚡ Priorizar" : "✅ Aprovar";
-          approveBtn.title =
-            pet.status === "approved"
-              ? "Atualiza prioridade para entrar na próxima troca do OBS"
-              : "Aprovar e colocar no carrossel da Live";
+          if (isVidProcessing) {
+            approveBtn.textContent = "⚙️ Tratando...";
+            approveBtn.disabled = true;
+            approveBtn.style.opacity = "0.6";
+            approveBtn.title = "Aguardando o Bot Local terminar a otimização do vídeo antes de liberar aprovação";
+          } else {
+            approveBtn.textContent = pet.status === "approved" ? "⚡ Priorizar" : "✅ Aprovar";
+            approveBtn.title =
+              pet.status === "approved"
+                ? "Atualiza prioridade para entrar na próxima troca do OBS"
+                : "Aprovar e colocar no carrossel da Live";
+          }
           approveBtn.addEventListener("click", async function () {
             approveBtn.disabled = true;
             try {
@@ -667,7 +899,7 @@
           delBtn.addEventListener("click", async function () {
             delBtn.disabled = true;
             try {
-              await Live.deletePet(pet.id);
+              await Live.deletePet(pet.id, pet.videoUploadId);
               showToast("🗑️ Envio de " + pet.petName + " excluído.");
             } catch (err) {
               showToast("⚠️ Erro ao excluir: " + (err.message || ""));
@@ -688,6 +920,106 @@
         els.modCardsGrid.appendChild(frag);
       }
 
+      async function syncLocalVideoBotAndCheckReady() {
+        if (!Live.isFirebaseConfigured()) {
+          els.videoBotStatusBadge.className = "bot-status-badge";
+          els.videoBotStatusBadge.textContent = "🧪 Modo Demo Local";
+          return;
+        }
+
+        const apiUrl = new URL("../video-api.php", window.location.href).href;
+        let idToken = "";
+        try {
+          idToken = await Live.getAdminIdToken(false);
+        } catch (e) {}
+
+        // 1. Garante chave secreta do Bot na Hostinger (via Google 2FA)
+        if (idToken && !state.cachedBotKey) {
+          try {
+            const kr = await fetch(apiUrl + "?action=issue_bot_key", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + idToken }
+            });
+            const kj = await kr.json().catch(function () { return null; });
+            if (kj && kj.ok && kj.botKey) {
+              state.cachedBotKey = kj.botKey;
+            }
+          } catch (e) {}
+        }
+
+        // 2. Pareamento 0-clique com o Bot Local caso esteja aberto neste PC (127.0.0.1:18765)
+        let localReachable = false;
+        let localEncoder = "";
+        if (state.cachedBotKey) {
+          try {
+            const lr = await fetch("http://127.0.0.1:18765/sync-auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                botKey: state.cachedBotKey,
+                apiUrl: apiUrl,
+                idToken: idToken
+              })
+            });
+            const lj = await lr.json().catch(function () { return null; });
+            if (lr.ok && lj && lj.ok) {
+              localReachable = true;
+              localEncoder = String(lj.encoder || "nvenc").toUpperCase();
+            }
+          } catch (e) {}
+        }
+
+        // 3. Consulta heartbeat na Hostinger (funciona mesmo moderando pelo celular!)
+        let remoteOnline = false;
+        let remoteQueued = 0;
+        try {
+          const sr = await fetch(apiUrl + "?action=bot_status");
+          const sj = await sr.json().catch(function () { return null; });
+          if (sr.ok && sj && sj.ok) {
+            remoteOnline = Boolean(sj.botOnline);
+            remoteQueued = Number(sj.queuedCount) || 0;
+            if (!localEncoder && sj.encoder) localEncoder = String(sj.encoder).toUpperCase();
+          }
+        } catch (e) {}
+
+        if (localReachable || remoteOnline) {
+          els.videoBotStatusBadge.className = "bot-status-badge is-connected";
+          const qLabel = remoteQueued > 0 ? " • Tratando " + remoteQueued : "";
+          els.videoBotStatusBadge.textContent =
+            "🟢 Bot Vídeo PC: Ativo (" + (localEncoder || "NVENC") + qLabel + ")";
+        } else {
+          els.videoBotStatusBadge.className = "bot-status-badge";
+          els.videoBotStatusBadge.textContent =
+            remoteQueued > 0
+              ? "🟡 " + remoteQueued + " vídeo(s) aguardando Bot PC (abra INICIAR-BOT-VIDEO-LIVE.bat)"
+              : "⚪ Bot Vídeo PC: Offline (abra INICIAR-BOT-VIDEO-LIVE.bat p/ vídeos)";
+        }
+
+        // 4. Sincroniza vídeos já finalizados pelo Bot na Hostinger -> Firestore
+        const waitingVideos = state.allPets.filter(function (p) {
+          return p.mediaType === "video" && p.videoStatus !== "ready" && /^[a-f0-9]{32}$/.test(p.videoUploadId || "");
+        });
+        for (let i = 0; i < waitingVideos.length; i++) {
+          const vp = waitingVideos[i];
+          try {
+            const infoUrl = new URL("../videos_ready/pet_" + vp.videoUploadId + ".json?t=" + Date.now(), window.location.href).href;
+            const ir = await fetch(infoUrl, { cache: "no-store" });
+            if (ir.ok) {
+              const ij = await ir.json().catch(function () { return null; });
+              if (ij && ij.ready && ij.videoUrl) {
+                await Live.updatePetVideoMeta(vp.id, {
+                  videoStatus: "ready",
+                  videoUrl: ij.videoUrl,
+                  videoDurationSec: ij.durationSec || vp.videoDurationSec || 15
+                });
+                playNewPendingChime();
+                showToast("🎬 Vídeo de " + vp.petName + " tratado e pronto para aprovar!");
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
       function startRealtimeSubscriptions() {
         stopRealtimeSubscriptions();
         state.initialLoadDone = false;
@@ -696,6 +1028,9 @@
           state.settings = s;
           renderToolbarSettings();
         });
+
+        syncLocalVideoBotAndCheckReady();
+        state.botSyncTimer = setInterval(syncLocalVideoBotAndCheckReady, 6000);
 
         state.unsubPets = Live.subscribeAllPetsAdmin(
           function (pets) {
@@ -728,6 +1063,10 @@
       }
 
       function stopRealtimeSubscriptions() {
+        if (state.botSyncTimer) {
+          clearInterval(state.botSyncTimer);
+          state.botSyncTimer = null;
+        }
         if (state.unsubPets) {
           state.unsubPets();
           state.unsubPets = null;
@@ -878,6 +1217,103 @@
           showToast("▶️ Link da Live no YouTube atualizado em todo o site!");
         } catch (err) {
           showToast("⚠️ Erro ao salvar link do YouTube: " + (err.message || ""));
+        }
+      });
+
+      /* ======================================================================
+         CONTROLES DE MOVIMENTO NA TELA, BARRA DE META, TICKER & BOT DE VÍDEO
+         ====================================================================== */
+      els.toggleMotionBtn.addEventListener("click", async function () {
+        const nextVal = state.settings.motionEnabled === false;
+        try {
+          await Live.updateSettings({ motionEnabled: nextVal });
+          showToast(nextVal ? "✨ Movimento cinematográfico e partículas ativados no OBS!" : "⚪ Movimento de palco pausado.");
+        } catch (err) {
+          showToast("⚠️ Erro ao alternar movimento.");
+        }
+      });
+
+      els.toggleGoalBtn.addEventListener("click", async function () {
+        const nextVal = state.settings.goalEnabled === false;
+        try {
+          await Live.updateSettings({ goalEnabled: nextVal });
+          showToast(nextVal ? "🎯 Barra de Meta ativada na tela da Live!" : "⚪ Barra de Meta ocultada.");
+        } catch (err) {
+          showToast("⚠️ Erro ao alternar Barra de Meta.");
+        }
+      });
+
+      els.toggleTickerBtn.addEventListener("click", async function () {
+        const nextVal = state.settings.tickerEnabled === false;
+        try {
+          await Live.updateSettings({ tickerEnabled: nextVal });
+          showToast(nextVal ? "📺 Letreiro de TV ativado no rodapé da Live!" : "⚪ Letreiro de TV ocultado.");
+        } catch (err) {
+          showToast("⚠️ Erro ao alternar Letreiro.");
+        }
+      });
+
+      els.saveEngagementSettingsBtn.addEventListener("click", async function () {
+        try {
+          await Live.updateSettings({
+            goalTitle: els.goalTitleInput.value.trim() || "🎯 Meta da Live: Pets no Telão",
+            goalManualCurrent: Number(els.goalManualCurrentInput.value) || 0,
+            goalTarget: Math.max(1, Number(els.goalTargetInput.value) || 15),
+            tickerCustomText: els.tickerCustomTextInput.value.trim()
+          });
+          showToast("🎯 Barra de Meta e Letreiro atualizados ao vivo no OBS!");
+        } catch (err) {
+          showToast("⚠️ Erro ao salvar Meta/Letreiro: " + (err.message || ""));
+        }
+      });
+
+      document.querySelectorAll("[data-hype]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const preset = btn.getAttribute("data-hype") || "paws";
+          const payloads = {
+            paws: { title: "", msg: "" },
+            hearts: { title: "", msg: "" },
+            cta: {
+              title: "📸🎬 SEU PET NO TELÃO AO VIVO!",
+              msg: "Escaneie o QR Code ou acesse shihtzuz.com.br/live e envie Foto ou Vídeo grátis!"
+            },
+            store: {
+              title: "🛍️ ACHADINHOS & OFERTAS PET!",
+              msg: "Roupinhas, caminhas e brinquedos com desconto em shihtzuz.com.br!"
+            }
+          };
+          const spec = payloads[preset] || payloads.paws;
+          btn.disabled = true;
+          try {
+            await Live.triggerLiveAlert({
+              type: "reaction",
+              authorName: spec.title || "Reação",
+              amountText: preset,
+              message: spec.msg,
+              readTts: false
+            });
+            showToast("⚡ Animação disparada ao vivo na tela do OBS!");
+          } catch (err) {
+            showToast("⚠️ Erro ao disparar reação: " + (err.message || ""));
+          } finally {
+            setTimeout(function () {
+              btn.disabled = false;
+            }, 900);
+          }
+        });
+      });
+
+      els.copyVideoBotKeyBtn.addEventListener("click", async function () {
+        await syncLocalVideoBotAndCheckReady();
+        if (!state.cachedBotKey) {
+          showToast("⚠️ Publique primeiro na Hostinger para gerar a chave automática do Bot.");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(state.cachedBotKey);
+          showToast("🔑 Bot sincronizado e chave copiada para a área de transferência!");
+        } catch (e) {
+          window.prompt("Chave do Bot Local de Vídeos:", state.cachedBotKey);
         }
       });
 
@@ -1346,12 +1782,18 @@
       });
 
       // Fechar modal de zoom
-      els.closeZoomBtn.addEventListener("click", function () {
+      function closeZoomModal() {
+        els.zoomMainVideo.pause();
+        els.zoomMainVideo.removeAttribute("src");
         els.zoomDialog.hidden = true;
-      });
+      }
+      els.closeZoomBtn.addEventListener("click", closeZoomModal);
       [els.clearDialog, els.zoomDialog].forEach(function (backdrop) {
         backdrop.addEventListener("click", function (ev) {
-          if (ev.target === backdrop) backdrop.hidden = true;
+          if (ev.target === backdrop) {
+            if (backdrop === els.zoomDialog) closeZoomModal();
+            else backdrop.hidden = true;
+          }
         });
       });
     })();

@@ -1,0 +1,664 @@
+<?php
+/**
+ * ============================================================================
+ * API DE VÍDEOS DA LIVE — SHIHTZUZ / CANAL SHIHTZU BRAZIL (Hostinger PHP)
+ * ============================================================================
+ * Fluxo leve sem sobrecarregar a hospedagem nem o Firebase gratuito (Spark):
+ * 1. Seguidor envia vídeo em blocos de ~1.8 MB (evita limite post_max_size no 4G/5G)
+ *    para `uploads_raw/` (pasta bloqueada contra acesso direto e execução).
+ * 2. O Bot Local do PC (`bot-video-live/live_video_bot.py`, com GPU NVIDIA NVENC)
+ *    baixa o bruto, corta/normaliza áudio/compacta em MP4 720p leve (~1.5 a 4 MB)
+ *    no formato ideal da tela da Live (sem marca d'água externa nem corte forçado),
+ *    devolve para `videos_ready/` e APAGA imediatamente o arquivo bruto pesado!
+ * 3. Limpeza automática contínua: brutos órfãos > 3h são removidos e `videos_ready/`
+ *    mantém apenas os 120 vídeos mais recentes (~300 MB máx. na Hostinger).
+ * ============================================================================
+ */
+
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('X-Content-Type-Options: nosniff');
+
+const FIREBASE_WEB_API_KEY = 'AIzaSyDfkQIY15dxYVsiIHeMi4Bqe21JGqBEc7M';
+const ALLOWED_ADMIN_EMAILS = ['cacanutricortes@gmail.com'];
+const MAX_RAW_VIDEO_BYTES = 30 * 1024 * 1024; // 30 MB teto bruto
+const MAX_READY_VIDEOS_KEEP = 120;            // Limite automático de espaço em disco
+const RAW_TTL_SECONDS = 3 * 3600;             // 3 horas para limpeza de brutos órfãos
+
+$rawDir = __DIR__ . '/uploads_raw';
+$readyDir = __DIR__ . '/videos_ready';
+
+function respondJson(int $status, array $payload): never {
+    http_response_code($status);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function ensureDirectories(string $rawDir, string $readyDir): void {
+    if (!is_dir($rawDir)) {
+        @mkdir($rawDir, 0755, true);
+    }
+    if (!is_dir($readyDir)) {
+        @mkdir($readyDir, 0755, true);
+    }
+
+    $rawHtaccess = $rawDir . '/.htaccess';
+    if (!is_file($rawHtaccess)) {
+        $rules = "# Bloqueia acesso HTTP direto aos arquivos brutos e chaves\n"
+            . "Options -Indexes -ExecCGI\n"
+            . "<IfModule mod_authz_core.c>\n"
+            . "  Require all denied\n"
+            . "</IfModule>\n"
+            . "<IfModule !mod_authz_core.c>\n"
+            . "  Order allow,deny\n"
+            . "  Deny from all\n"
+            . "</IfModule>\n";
+        @file_put_contents($rawHtaccess, $rules);
+    }
+
+    $readyHtaccess = $readyDir . '/.htaccess';
+    if (!is_file($readyHtaccess)) {
+        $rules = "# Permite streaming MP4 seguro no OBS e bloqueia execução de scripts\n"
+            . "Options -Indexes -ExecCGI\n"
+            . "<FilesMatch \"\\.(php|php[0-9]|phtml|phar|pl|py|cgi|sh|htaccess)$\">\n"
+            . "  <IfModule mod_authz_core.c>\n"
+            . "    Require all denied\n"
+            . "  </IfModule>\n"
+            . "  <IfModule !mod_authz_core.c>\n"
+            . "    Order allow,deny\n"
+            . "    Deny from all\n"
+            . "  </IfModule>\n"
+            . "</FilesMatch>\n"
+            . "<IfModule mod_headers.c>\n"
+            . "  <FilesMatch \"\\.mp4$\">\n"
+            . "    Header set Accept-Ranges \"bytes\"\n"
+            . "    Header set Cache-Control \"public, max-age=86400\"\n"
+            . "    Header set Access-Control-Allow-Origin \"*\"\n"
+            . "  </FilesMatch>\n"
+            . "  <FilesMatch \"\\.json$\">\n"
+            . "    Header set Cache-Control \"no-store, no-cache, must-revalidate\"\n"
+            . "  </FilesMatch>\n"
+            . "</IfModule>\n";
+        @file_put_contents($readyHtaccess, $rules);
+    }
+}
+
+function cleanupStorage(string $rawDir, string $readyDir): void {
+    $now = time();
+
+    // 1. Remove temporários/brutos órfãos com mais de 3 horas
+    $rawItems = @scandir($rawDir) ?: [];
+    foreach ($rawItems as $name) {
+        if ($name === '.' || $name === '..' || $name[0] === '.') {
+            continue;
+        }
+        $full = $rawDir . '/' . $name;
+        if (is_file($full)) {
+            $mtime = @filemtime($full) ?: $now;
+            if (($now - $mtime) > RAW_TTL_SECONDS) {
+                @unlink($full);
+            }
+        }
+    }
+
+    // 2. Mantém no máximo os 120 vídeos otimizados mais recentes na Hostinger
+    $mp4Files = @glob($readyDir . '/pet_*.mp4') ?: [];
+    if (count($mp4Files) > MAX_READY_VIDEOS_KEEP) {
+        usort($mp4Files, static function (string $a, string $b): int {
+            return (@filemtime($b) ?: 0) <=> (@filemtime($a) ?: 0);
+        });
+        $toDelete = array_slice($mp4Files, MAX_READY_VIDEOS_KEEP);
+        foreach ($toDelete as $mp4Path) {
+            @unlink($mp4Path);
+            $jsonTwin = preg_replace('/\.mp4$/', '.json', $mp4Path);
+            if ($jsonTwin && is_file($jsonTwin)) {
+                @unlink($jsonTwin);
+            }
+        }
+    }
+}
+
+function readJsonBody(): array {
+    $raw = file_get_contents('php://input');
+    if (!$raw) {
+        return [];
+    }
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+function getBearerToken(): string {
+    $headers = [];
+    if (function_exists('getallheaders')) {
+        $headers = getallheaders() ?: [];
+    }
+    $auth = $headers['Authorization'] ?? $headers['authorization'] ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+    if (preg_match('/^Bearer\s+(.+)$/i', trim((string)$auth), $m)) {
+        return trim($m[1]);
+    }
+    return '';
+}
+
+function verifyFirebaseAdminToken(string $idToken): bool {
+    if ($idToken === '' || strlen($idToken) < 40) {
+        return false;
+    }
+    $endpoint = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' . urlencode(FIREBASE_WEB_API_KEY);
+    $payload = json_encode(['idToken' => $idToken]);
+
+    $respBody = '';
+    $httpCode = 0;
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($endpoint);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 12,
+        ]);
+        $res = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $respBody = is_string($res) ? $res : '';
+    } else {
+        $ctx = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/json\r\n",
+                'content' => $payload,
+                'timeout' => 12,
+                'ignore_errors' => true,
+            ],
+        ]);
+        $res = @file_get_contents($endpoint, false, $ctx);
+        $respBody = is_string($res) ? $res : '';
+        $httpCode = $respBody !== '' ? 200 : 0;
+    }
+
+    if ($httpCode !== 200 || $respBody === '') {
+        return false;
+    }
+    $data = json_decode($respBody, true);
+    $user = $data['users'][0] ?? null;
+    if (!is_array($user)) {
+        return false;
+    }
+    $email = strtolower(trim((string)($user['email'] ?? '')));
+    $verified = !empty($user['emailVerified']);
+    return $verified && in_array($email, ALLOWED_ADMIN_EMAILS, true);
+}
+
+function getOrCreateBotKey(string $rawDir): string {
+    $authFile = $rawDir . '/.bot_auth.json';
+    if (is_file($authFile)) {
+        $parsed = json_decode((string)@file_get_contents($authFile), true);
+        $existing = trim((string)($parsed['botKey'] ?? ''));
+        if (preg_match('/^[a-f0-9]{64}$/', $existing)) {
+            return $existing;
+        }
+    }
+    $fresh = bin2hex(random_bytes(32));
+    @file_put_contents(
+        $authFile,
+        json_encode(['botKey' => $fresh, 'createdAt' => time()], JSON_PRETTY_PRINT)
+    );
+    return $fresh;
+}
+
+function verifyBotKey(string $rawDir, string $providedKey): bool {
+    $provided = trim($providedKey);
+    if (!preg_match('/^[a-f0-9]{64}$/', $provided)) {
+        return false;
+    }
+    $authFile = $rawDir . '/.bot_auth.json';
+    if (!is_file($authFile)) {
+        return false;
+    }
+    $parsed = json_decode((string)@file_get_contents($authFile), true);
+    $stored = trim((string)($parsed['botKey'] ?? ''));
+    return $stored !== '' && hash_equals($stored, $provided);
+}
+
+function isValidVideoMagicBytes(string $chunk): bool {
+    if (strlen($chunk) < 12) {
+        return false;
+    }
+    // ISO Base Media / MP4 / QuickTime MOV / M4V / 3GP ('ftyp', 'moov', 'wide', 'mdat')
+    $boxType = substr($chunk, 4, 4);
+    if (in_array($boxType, ['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip'], true)) {
+        return true;
+    }
+    // WebM / Matroska EBML header: 0x1A 0x45 0xDF 0xA3
+    if (substr($chunk, 0, 4) === "\x1A\x45\xDF\xA3") {
+        return true;
+    }
+    // AVI RIFF
+    if (substr($chunk, 0, 4) === 'RIFF' && substr($chunk, 8, 4) === 'AVI ') {
+        return true;
+    }
+    return false;
+}
+
+function buildPublicBaseUrl(): string {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $scheme = $https ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'shihtzuz.com.br';
+    $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/live/video-api.php')), '/');
+    return $scheme . '://' . $host . $dir;
+}
+
+ensureDirectories($rawDir, $readyDir);
+
+$action = trim((string)($_GET['action'] ?? 'ping'));
+
+// 0. Ping / Status público
+if ($action === 'ping') {
+    respondJson(200, [
+        'ok' => true,
+        'maxUploadMB' => 28,
+        'maxDurationSec' => 60,
+    ]);
+}
+
+// 1. Status em tempo real do Bot Local do PC (para exibir badge verde no /live/admin)
+if ($action === 'bot_status') {
+    $hbFile = $rawDir . '/.bot_heartbeat.json';
+    $lastSeen = 0;
+    $encoder = 'cpu';
+    if (is_file($hbFile)) {
+        $hb = json_decode((string)@file_get_contents($hbFile), true);
+        $lastSeen = (int)($hb['lastSeenAt'] ?? 0);
+        $encoder = (string)($hb['encoder'] ?? 'cpu');
+    }
+    $age = $lastSeen > 0 ? max(0, time() - $lastSeen) : 999999;
+    $jobs = @glob($rawDir . '/*.job.json') ?: [];
+    respondJson(200, [
+        'ok' => true,
+        'botOnline' => $age <= 22,
+        'lastSeenSecAgo' => $age,
+        'encoder' => $encoder,
+        'queuedCount' => count($jobs),
+    ]);
+}
+
+// 2. Iniciar upload em blocos (evita bloqueio de tamanho no celular/4G)
+if ($action === 'init_upload') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    cleanupStorage($rawDir, $readyDir);
+
+    $body = readJsonBody();
+    $ext = strtolower(trim((string)($body['ext'] ?? 'mp4')));
+    if (!in_array($ext, ['mp4', 'mov', 'webm', 'm4v'], true)) {
+        $ext = 'mp4';
+    }
+    $totalBytes = (int)($body['totalBytes'] ?? 0);
+    $totalChunks = (int)($body['totalChunks'] ?? 0);
+
+    if ($totalBytes <= 0 || $totalBytes > MAX_RAW_VIDEO_BYTES) {
+        respondJson(400, [
+            'ok' => false,
+            'error' => 'O vídeo ultrapassa o limite máximo de 28 MB. Envie um vídeo mais curto (até 1 minuto).',
+        ]);
+    }
+    if ($totalChunks < 1 || $totalChunks > 30) {
+        respondJson(400, ['ok' => false, 'error' => 'Quantidade de blocos inválida.']);
+    }
+
+    $uploadId = bin2hex(random_bytes(16));
+    $meta = [
+        'uploadId' => $uploadId,
+        'ext' => $ext,
+        'totalBytes' => $totalBytes,
+        'totalChunks' => $totalChunks,
+        'uploaded' => false,
+        'createdAt' => time(),
+    ];
+    @file_put_contents($rawDir . '/' . $uploadId . '.meta.json', json_encode($meta));
+
+    respondJson(200, [
+        'ok' => true,
+        'uploadId' => $uploadId,
+        'ext' => $ext,
+    ]);
+}
+
+// 3. Receber cada bloco (~1.8 MB) do vídeo do seguidor
+if ($action === 'upload_chunk') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $uploadId = trim((string)($_GET['upload_id'] ?? ''));
+    $chunkIndex = (int)($_GET['chunk_index'] ?? -1);
+    $totalChunks = (int)($_GET['total_chunks'] ?? 0);
+
+    if (!preg_match('/^[a-f0-9]{32}$/', $uploadId)) {
+        respondJson(400, ['ok' => false, 'error' => 'ID de upload inválido.']);
+    }
+    $metaFile = $rawDir . '/' . $uploadId . '.meta.json';
+    if (!is_file($metaFile)) {
+        respondJson(404, ['ok' => false, 'error' => 'Sessão de upload expirada. Tente enviar novamente.']);
+    }
+    $meta = json_decode((string)@file_get_contents($metaFile), true) ?: [];
+    $expectedChunks = (int)($meta['totalChunks'] ?? $totalChunks);
+    $ext = (string)($meta['ext'] ?? 'mp4');
+
+    if ($chunkIndex < 0 || $chunkIndex >= $expectedChunks) {
+        respondJson(400, ['ok' => false, 'error' => 'Índice de bloco inválido.']);
+    }
+
+    $chunkData = '';
+    if (!empty($_FILES['chunk']['tmp_name']) && is_uploaded_file($_FILES['chunk']['tmp_name'])) {
+        $chunkData = (string)file_get_contents($_FILES['chunk']['tmp_name']);
+    } else {
+        $chunkData = (string)file_get_contents('php://input');
+    }
+
+    $chunkLen = strlen($chunkData);
+    if ($chunkLen === 0 || $chunkLen > 3 * 1024 * 1024) {
+        respondJson(400, ['ok' => false, 'error' => 'Tamanho de bloco inválido.']);
+    }
+
+    if ($chunkIndex === 0 && !isValidVideoMagicBytes($chunkData)) {
+        @unlink($metaFile);
+        respondJson(400, ['ok' => false, 'error' => 'Formato de vídeo não reconhecido. Envie MP4, MOV ou WebM.']);
+    }
+
+    $partPath = $rawDir . '/' . $uploadId . '.part';
+    $mode = $chunkIndex === 0 ? 'wb' : 'ab';
+    $fp = @fopen($partPath, $mode);
+    if (!$fp) {
+        respondJson(500, ['ok' => false, 'error' => 'Falha ao gravar arquivo temporário no servidor.']);
+    }
+    fwrite($fp, $chunkData);
+    fclose($fp);
+
+    clearstatcache(true, $partPath);
+    $currentSize = (int)(@filesize($partPath) ?: 0);
+    if ($currentSize > MAX_RAW_VIDEO_BYTES) {
+        @unlink($partPath);
+        @unlink($metaFile);
+        respondJson(400, ['ok' => false, 'error' => 'O vídeo excedeu o limite máximo de 28 MB.']);
+    }
+
+    $isComplete = ($chunkIndex === $expectedChunks - 1);
+    $rawFileName = $uploadId . '.' . $ext;
+
+    if ($isComplete) {
+        $finalRawPath = $rawDir . '/' . $rawFileName;
+        @rename($partPath, $finalRawPath);
+        $meta['uploaded'] = true;
+        $meta['rawFileName'] = $rawFileName;
+        $meta['finalBytes'] = $currentSize;
+        @file_put_contents($metaFile, json_encode($meta));
+    }
+
+    respondJson(200, [
+        'ok' => true,
+        'complete' => $isComplete,
+        'uploadId' => $uploadId,
+        'rawFileName' => $isComplete ? $rawFileName : '',
+        'receivedBytes' => $currentSize,
+    ]);
+}
+
+// 4. Vincular vídeo bruto enviado ao ID do documento recém-criado no Firestore
+if ($action === 'register_job') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $body = readJsonBody();
+    $uploadId = trim((string)($body['uploadId'] ?? ''));
+    $petId = trim((string)($body['petId'] ?? ''));
+
+    if (!preg_match('/^[a-f0-9]{32}$/', $uploadId) || !preg_match('/^[A-Za-z0-9_-]{4,64}$/', $petId)) {
+        respondJson(400, ['ok' => false, 'error' => 'Parâmetros de registro inválidos.']);
+    }
+
+    $metaFile = $rawDir . '/' . $uploadId . '.meta.json';
+    if (!is_file($metaFile)) {
+        respondJson(404, ['ok' => false, 'error' => 'Metadados do upload não encontrados.']);
+    }
+    $meta = json_decode((string)@file_get_contents($metaFile), true) ?: [];
+    $rawFileName = (string)($meta['rawFileName'] ?? '');
+    if ($rawFileName === '' || !is_file($rawDir . '/' . $rawFileName)) {
+        respondJson(400, ['ok' => false, 'error' => 'Arquivo de vídeo bruto ainda incompleto.']);
+    }
+
+    $job = [
+        'uploadId' => $uploadId,
+        'petId' => $petId,
+        'rawFileName' => $rawFileName,
+        'ext' => (string)($meta['ext'] ?? 'mp4'),
+        'rawBytes' => (int)($meta['finalBytes'] ?? 0),
+        'petName' => mb_substr(trim((string)($body['petName'] ?? 'Pet')), 0, 30),
+        'tutorCity' => mb_substr(trim((string)($body['tutorCity'] ?? '')), 0, 40),
+        'durationHintSec' => max(1.0, min(60.0, (float)($body['durationHintSec'] ?? 30.0))),
+        'createdAt' => time(),
+    ];
+    @file_put_contents($rawDir . '/' . $uploadId . '.job.json', json_encode($job, JSON_UNESCAPED_UNICODE));
+    @unlink($metaFile);
+
+    respondJson(200, ['ok' => true, 'queued' => true, 'uploadId' => $uploadId]);
+}
+
+// 5. Emitir/obter chave secreta do Bot Local (somente Admin Google 2FA autenticado)
+if ($action === 'issue_bot_key') {
+    $idToken = getBearerToken();
+    if (!verifyFirebaseAdminToken($idToken)) {
+        respondJson(403, ['ok' => false, 'error' => 'Acesso restrito ao administrador Google 2FA do canal.']);
+    }
+    $botKey = getOrCreateBotKey($rawDir);
+    respondJson(200, [
+        'ok' => true,
+        'botKey' => $botKey,
+        'apiUrl' => buildPublicBaseUrl() . '/video-api.php',
+    ]);
+}
+
+// 6. Listar fila de vídeos brutos aguardando processamento pelo Bot Local do PC
+if ($action === 'list_jobs') {
+    $botKey = (string)($_GET['bot_key'] ?? '');
+    if (!verifyBotKey($rawDir, $botKey)) {
+        respondJson(403, ['ok' => false, 'error' => 'Chave do bot inválida ou ainda não pareada no /live/admin.']);
+    }
+
+    $encoder = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($_GET['encoder'] ?? 'nvenc'));
+    @file_put_contents(
+        $rawDir . '/.bot_heartbeat.json',
+        json_encode(['lastSeenAt' => time(), 'encoder' => $encoder ?: 'nvenc'])
+    );
+
+    cleanupStorage($rawDir, $readyDir);
+
+    $jobFiles = @glob($rawDir . '/*.job.json') ?: [];
+    $jobs = [];
+    foreach ($jobFiles as $jf) {
+        $j = json_decode((string)@file_get_contents($jf), true);
+        if (!is_array($j)) {
+            continue;
+        }
+        $rf = (string)($j['rawFileName'] ?? '');
+        if ($rf !== '' && is_file($rawDir . '/' . $rf)) {
+            $jobs[] = $j;
+        } else {
+            @unlink($jf);
+        }
+    }
+    usort($jobs, static function (array $a, array $b): int {
+        return ((int)($a['createdAt'] ?? 0)) <=> ((int)($b['createdAt'] ?? 0));
+    });
+
+    respondJson(200, ['ok' => true, 'jobs' => $jobs]);
+}
+
+// 7. Download do vídeo bruto pelo Bot Local do PC
+if ($action === 'download_raw') {
+    $botKey = (string)($_GET['bot_key'] ?? '');
+    if (!verifyBotKey($rawDir, $botKey)) {
+        respondJson(403, ['ok' => false, 'error' => 'Chave do bot inválida.']);
+    }
+    $uploadId = trim((string)($_GET['upload_id'] ?? ''));
+    if (!preg_match('/^[a-f0-9]{32}$/', $uploadId)) {
+        respondJson(400, ['ok' => false, 'error' => 'upload_id inválido.']);
+    }
+    $jobFile = $rawDir . '/' . $uploadId . '.job.json';
+    if (!is_file($jobFile)) {
+        respondJson(404, ['ok' => false, 'error' => 'Job não encontrado.']);
+    }
+    $job = json_decode((string)@file_get_contents($jobFile), true) ?: [];
+    $rawFileName = basename((string)($job['rawFileName'] ?? ''));
+    $rawPath = $rawDir . '/' . $rawFileName;
+    if ($rawFileName === '' || !is_file($rawPath)) {
+        respondJson(404, ['ok' => false, 'error' => 'Arquivo bruto não encontrado.']);
+    }
+
+    header_remove('Content-Type');
+    header('Content-Type: application/octet-stream');
+    header('Content-Length: ' . (string)filesize($rawPath));
+    header('Content-Disposition: attachment; filename="' . $rawFileName . '"');
+    readfile($rawPath);
+    exit;
+}
+
+// 8. Receber vídeo otimizado (MP4 720p leve) do Bot Local e APAGAR o bruto imediatamente
+if ($action === 'upload_ready_chunk') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $botKey = (string)($_GET['bot_key'] ?? '');
+    if (!verifyBotKey($rawDir, $botKey)) {
+        respondJson(403, ['ok' => false, 'error' => 'Chave do bot inválida.']);
+    }
+
+    $uploadId = trim((string)($_GET['upload_id'] ?? ''));
+    $chunkIndex = (int)($_GET['chunk_index'] ?? -1);
+    $totalChunks = (int)($_GET['total_chunks'] ?? 0);
+
+    if (!preg_match('/^[a-f0-9]{32}$/', $uploadId) || $chunkIndex < 0 || $totalChunks < 1 || $chunkIndex >= $totalChunks) {
+        respondJson(400, ['ok' => false, 'error' => 'Parâmetros de bloco otimizado inválidos.']);
+    }
+
+    $chunkData = (string)file_get_contents('php://input');
+    if ($chunkData === '' || strlen($chunkData) > 3 * 1024 * 1024) {
+        respondJson(400, ['ok' => false, 'error' => 'Bloco otimizado vazio ou acima do limite.']);
+    }
+
+    $partReady = $readyDir . '/pet_' . $uploadId . '.mp4.part';
+    $fp = @fopen($partReady, $chunkIndex === 0 ? 'wb' : 'ab');
+    if (!$fp) {
+        respondJson(500, ['ok' => false, 'error' => 'Falha ao gravar vídeo otimizado.']);
+    }
+    fwrite($fp, $chunkData);
+    fclose($fp);
+
+    $isComplete = ($chunkIndex === $totalChunks - 1);
+    if (!$isComplete) {
+        respondJson(200, ['ok' => true, 'complete' => false]);
+    }
+
+    $finalMp4 = $readyDir . '/pet_' . $uploadId . '.mp4';
+    @rename($partReady, $finalMp4);
+    clearstatcache(true, $finalMp4);
+    $finalBytes = (int)(@filesize($finalMp4) ?: 0);
+
+    // Lê job original antes de removê-lo
+    $jobFile = $rawDir . '/' . $uploadId . '.job.json';
+    $job = is_file($jobFile) ? (json_decode((string)@file_get_contents($jobFile), true) ?: []) : [];
+    $petId = (string)($job['petId'] ?? ($_GET['pet_id'] ?? ''));
+    $rawFileName = basename((string)($job['rawFileName'] ?? ''));
+
+    // Apaga IMEDIATAMENTE o vídeo bruto pesado para economizar espaço na Hostinger
+    if ($rawFileName !== '' && is_file($rawDir . '/' . $rawFileName)) {
+        @unlink($rawDir . '/' . $rawFileName);
+    }
+    if (is_file($jobFile)) {
+        @unlink($jobFile);
+    }
+    if (is_file($rawDir . '/' . $uploadId . '.meta.json')) {
+        @unlink($rawDir . '/' . $uploadId . '.meta.json');
+    }
+
+    $durationSec = round(max(1.0, min(65.0, (float)($_GET['duration_sec'] ?? 15.0))), 1);
+    $width = max(0, (int)($_GET['width'] ?? 720));
+    $height = max(0, (int)($_GET['height'] ?? 720));
+    $hasAudio = ((int)($_GET['has_audio'] ?? 1)) === 1;
+    $sizeMB = round($finalBytes / (1024 * 1024), 2);
+    $videoUrl = buildPublicBaseUrl() . '/videos_ready/pet_' . $uploadId . '.mp4';
+
+    $readyInfo = [
+        'ready' => true,
+        'uploadId' => $uploadId,
+        'petId' => $petId,
+        'videoUrl' => $videoUrl,
+        'durationSec' => $durationSec,
+        'sizeMB' => $sizeMB,
+        'width' => $width,
+        'height' => $height,
+        'hasAudio' => $hasAudio,
+        'processedAt' => time(),
+    ];
+    @file_put_contents(
+        $readyDir . '/pet_' . $uploadId . '.json',
+        json_encode($readyInfo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+    );
+
+    cleanupStorage($rawDir, $readyDir);
+
+    respondJson(200, array_merge(['ok' => true, 'complete' => true], $readyInfo));
+}
+
+// 9. Excluir vídeo otimizado/bruto quando o moderador apaga o envio no /live/admin
+if ($action === 'delete_video') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $idToken = getBearerToken();
+    $botKey = (string)($_GET['bot_key'] ?? '');
+    if (!verifyFirebaseAdminToken($idToken) && !verifyBotKey($rawDir, $botKey)) {
+        respondJson(403, ['ok' => false, 'error' => 'Não autorizado.']);
+    }
+
+    $body = readJsonBody();
+    $ids = [];
+    if (!empty($body['uploadId']) && is_string($body['uploadId'])) {
+        $ids[] = trim($body['uploadId']);
+    }
+    if (!empty($body['uploadIds']) && is_array($body['uploadIds'])) {
+        foreach ($body['uploadIds'] as $u) {
+            if (is_string($u)) {
+                $ids[] = trim($u);
+            }
+        }
+    }
+
+    $deleted = 0;
+    foreach ($ids as $uid) {
+        if (!preg_match('/^[a-f0-9]{32}$/', $uid)) {
+            continue;
+        }
+        $candidates = array_merge(
+            @glob($rawDir . '/' . $uid . '.*') ?: [],
+            [
+                $readyDir . '/pet_' . $uid . '.mp4',
+                $readyDir . '/pet_' . $uid . '.mp4.part',
+                $readyDir . '/pet_' . $uid . '.json',
+            ]
+        );
+        foreach ($candidates as $path) {
+            if (is_file($path) && @unlink($path)) {
+                $deleted++;
+            }
+        }
+    }
+
+    respondJson(200, ['ok' => true, 'deletedFiles' => $deleted]);
+}
+
+respondJson(400, ['ok' => false, 'error' => 'Ação desconhecida.']);

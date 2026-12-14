@@ -14,19 +14,19 @@ service cloud.firestore {
         ];
     }
 
-    // Configurações globais da Live (intervalo 5s-9s, pausa, link YouTube e Client ID OAuth)
+    // Configurações globais da Live (intervalo 12s, movimentos/metas/ticker, link YouTube e Client ID OAuth)
     match /live_config/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Alertas ao vivo no OBS (Novos Inscritos, Super Chat, Membros e Pix sem taxa)
+    // Alertas e reações animadas ao vivo no OBS (Novos Inscritos, Super Chat, Membros, Pix e Reações)
     match /live_alerts/{alertId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Fila de pets enviados para a Live
+    // Fila de pets enviados para a Live (Fotos + Vídeos tratados pelo Bot Local)
     match /live_pets/{petId} {
       allow read: if resource.data.get('status', '') == 'approved' || isAdmin();
 
@@ -44,6 +44,13 @@ service cloud.firestore {
           'message',
           'authorized',
           'photoData',
+          'photoAnimStyle',
+          'mediaType',
+          'videoStatus',
+          'videoUploadId',
+          'videoUrl',
+          'videoDurationSec',
+          'videoMuted',
           'status',
           'createdAt',
           'createdAtMs',
@@ -82,6 +89,32 @@ service cloud.firestore {
         && request.resource.data.photoData is string
         && request.resource.data.photoData.matches('^data:image/(webp|jpeg|png);base64,.*')
         && request.resource.data.photoData.size() <= 450000
+        && (!('photoAnimStyle' in request.resource.data) || (
+          request.resource.data.photoAnimStyle is string
+          && request.resource.data.photoAnimStyle in ['', 'realeza', 'amor', 'festa']
+        ))
+        && (!('mediaType' in request.resource.data) || (
+          request.resource.data.mediaType in ['photo', 'video']
+        ))
+        && (!('videoStatus' in request.resource.data) || (
+          request.resource.data.videoStatus in ['none', 'processing']
+        ))
+        && (!('videoUploadId' in request.resource.data) || (
+          request.resource.data.videoUploadId is string
+          && request.resource.data.videoUploadId.size() <= 40
+        ))
+        && (!('videoUrl' in request.resource.data) || (
+          request.resource.data.videoUrl is string
+          && request.resource.data.videoUrl == ''
+        ))
+        && (!('videoDurationSec' in request.resource.data) || (
+          request.resource.data.videoDurationSec is number
+          && request.resource.data.videoDurationSec >= 0
+          && request.resource.data.videoDurationSec <= 65
+        ))
+        && (!('videoMuted' in request.resource.data) || (
+          request.resource.data.videoMuted is bool
+        ))
         && request.resource.data.createdAtMs is number
       );
 

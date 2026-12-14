@@ -1,1 +1,8 @@
 obs/
+comunidade-youtube/
+live/uploads_raw/
+live/videos_ready/
+bot-video-live/temp/
+bot-video-live/processados_live/
+bot-video-live/.bot_config.json
+bot-video-live/__pycache__/
