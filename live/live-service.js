@@ -252,7 +252,7 @@
     });
   }
 
-  async function compressPetPhoto(file) {
+  async function compressPetPhoto(file, maxCharsOverride) {
     if (!file || !file.type || file.type.indexOf("image/") !== 0) {
       throw new Error("Selecione um arquivo de imagem válido do seu pet.");
     }
@@ -260,6 +260,7 @@
       throw new Error("A imagem original é muito grande (máx. 25 MB). Escolha outra foto.");
     }
 
+    const charLimit = Math.max(120000, Number(maxCharsOverride) || CFG.maxPhotoDataChars || 420000);
     const img = await loadImageElement(file);
     const srcW = img.naturalWidth || img.width;
     const srcH = img.naturalHeight || img.height;
@@ -267,12 +268,12 @@
       throw new Error("Dimensões da foto inválidas.");
     }
 
-    let maxDim = CFG.maxImageDimension || 1080;
-    const qualities = [CFG.targetImageQuality || 0.78, 0.68, 0.58, 0.48];
+    let maxDim = charLimit < 300000 ? 940 : (CFG.maxImageDimension || 1080);
+    const qualities = [CFG.targetImageQuality || 0.78, 0.68, 0.58, 0.48, 0.4];
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
 
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 3; pass++) {
       let targetW = srcW;
       let targetH = srcH;
       if (srcW > maxDim || srcH > maxDim) {
@@ -301,7 +302,7 @@
           mime = "image/jpeg";
         }
 
-        if (dataUrl.length <= CFG.maxPhotoDataChars) {
+        if (dataUrl.length <= charLimit) {
           const approxBytes = Math.round((dataUrl.length * 3) / 4);
           return {
             dataUrl: dataUrl,
@@ -313,10 +314,24 @@
         }
       }
 
-      maxDim = 820;
+      maxDim = pass === 0 ? 780 : 640;
     }
 
     throw new Error("Não foi possível comprimir a imagem o suficiente. Tente outra foto.");
+  }
+
+  async function compressMultiplePetPhotos(fileList) {
+    const arr = Array.from(fileList || []).slice(0, 3);
+    if (arr.length === 0) {
+      throw new Error("Selecione pelo menos 1 foto do seu pet.");
+    }
+    const perPhotoLimit = arr.length === 1 ? 420000 : arr.length === 2 ? 295000 : 255000;
+    const results = [];
+    for (let i = 0; i < arr.length; i++) {
+      const r = await compressPetPhoto(arr[i], perPhotoLimit);
+      results.push(r);
+    }
+    return results;
   }
 
   /* ==========================================================================
@@ -972,20 +987,30 @@
     const authorized = input.authorized === true;
     const photoData = String(input.photoData || "");
     const mediaType = input.mediaType === "video" ? "video" : "photo";
+    const photoData2 = mediaType === "photo" ? String(input.photoData2 || "") : "";
+    const photoData3 = mediaType === "photo" ? String(input.photoData3 || "") : "";
     const rawAnim = String(input.photoAnimStyle || "realeza").trim().toLowerCase();
     const photoAnimStyle =
       mediaType === "photo" && PHOTO_ANIM_STYLES[rawAnim] ? rawAnim : (mediaType === "photo" ? "realeza" : "");
     const videoUploadId = mediaType === "video" ? sanitizeText(input.videoUploadId || "", 40) : "";
     const videoDurationSec =
       mediaType === "video"
-        ? Math.min(30, Math.max(1, Math.round(Number(input.videoDurationSec) || 15)))
+        ? Math.min(65, Math.max(1, Math.round(Number(input.videoDurationSec) || 15)))
         : 0;
 
     if (!petName) throw new Error("Informe o nome do pet (máx. 25 caracteres).");
-    if (!tutorCity) throw new Error("Informe o nome do tutor e Cidade/UF (máx. 35 caracteres).");
     if (!authorized) throw new Error("Marque a autorização de exibição para participar da Live.");
     if (photoData.indexOf("data:image/") !== 0) throw new Error("Envie uma foto ou vídeo válido do seu pet.");
     if (photoData.length > 450000) throw new Error("A imagem ficou acima do limite permitido. Tente outra foto.");
+    if (photoData2 && (photoData2.indexOf("data:image/") !== 0 || photoData2.length > 300000)) {
+      throw new Error("A 2ª foto ficou acima do limite permitido. Tente outra imagem.");
+    }
+    if (photoData3 && (photoData3.indexOf("data:image/") !== 0 || photoData3.length > 300000)) {
+      throw new Error("A 3ª foto ficou acima do limite permitido. Tente outra imagem.");
+    }
+    if (photoData.length + photoData2.length + photoData3.length > 840000) {
+      throw new Error("As fotos somadas ficaram grandes demais. Escolha fotos mais leves.");
+    }
     if (mediaType === "video" && !videoUploadId && isFirebaseConfigured()) {
       throw new Error("O upload do vídeo ainda não foi concluído.");
     }
@@ -1010,6 +1035,8 @@
         message: message,
         authorized: true,
         photoData: photoData,
+        photoData2: photoData2,
+        photoData3: photoData3,
         photoAnimStyle: photoAnimStyle,
         mediaType: mediaType,
         videoStatus: mediaType === "video" ? (input.demoVideoUrl ? "ready" : "processing") : "none",
@@ -1048,6 +1075,8 @@
       message: message,
       authorized: true,
       photoData: photoData,
+      photoData2: photoData2,
+      photoData3: photoData3,
       photoAnimStyle: photoAnimStyle,
       mediaType: mediaType,
       videoStatus: mediaType === "video" ? (readyDirectUrl ? "ready" : "processing") : "none",
@@ -1073,6 +1102,12 @@
     const socialNet = SOCIAL_NETWORKS[d.socialNetwork] ? String(d.socialNetwork) : (d.socialHandle ? "outra" : "");
     const mType = d.mediaType === "video" ? "video" : "photo";
     const pAnim = PHOTO_ANIM_STYLES[d.photoAnimStyle] ? String(d.photoAnimStyle) : "";
+    const p1 = String(d.photoData || "");
+    const p2 = String(d.photoData2 || "");
+    const p3 = String(d.photoData3 || "");
+    const photosList = [p1, p2, p3].filter(function (x) {
+      return x.indexOf("data:image/") === 0;
+    });
     return {
       id: id,
       petName: String(d.petName || "Pet"),
@@ -1084,7 +1119,10 @@
       curiosityVibe: String(d.curiosityVibe || ""),
       message: String(d.message || ""),
       authorized: Boolean(d.authorized),
-      photoData: String(d.photoData || ""),
+      photoData: p1,
+      photoData2: p2,
+      photoData3: p3,
+      photos: photosList.length > 0 ? photosList : (p1 ? [p1] : []),
       photoAnimStyle: pAnim,
       mediaType: mType,
       videoStatus: mType === "video" ? String(d.videoStatus || (d.videoUrl ? "ready" : "processing")) : "none",
@@ -2075,6 +2113,7 @@
     normalizeSocialHandle: normalizeSocialHandle,
     isFirebaseConfigured: isFirebaseConfigured,
     compressPetPhoto: compressPetPhoto,
+    compressMultiplePetPhotos: compressMultiplePetPhotos,
     preparePetVideo: preparePetVideo,
     uploadRawVideoChunks: uploadRawVideoChunks,
     registerVideoProcessingJob: registerVideoProcessingJob,

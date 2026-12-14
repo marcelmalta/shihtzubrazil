@@ -44,6 +44,8 @@ service cloud.firestore {
           'message',
           'authorized',
           'photoData',
+          'photoData2',
+          'photoData3',
           'photoAnimStyle',
           'mediaType',
           'videoStatus',
@@ -61,9 +63,10 @@ service cloud.firestore {
         && request.resource.data.petName is string
         && request.resource.data.petName.size() >= 1
         && request.resource.data.petName.size() <= 25
-        && request.resource.data.tutorCity is string
-        && request.resource.data.tutorCity.size() >= 1
-        && request.resource.data.tutorCity.size() <= 35
+        && (!('tutorCity' in request.resource.data) || (
+          request.resource.data.tutorCity is string
+          && request.resource.data.tutorCity.size() <= 35
+        ))
         && (!('socialNetwork' in request.resource.data) || (
           request.resource.data.socialNetwork is string
           && request.resource.data.socialNetwork in ['', 'instagram', 'tiktok', 'youtube', 'facebook', 'outra']
@@ -89,6 +92,27 @@ service cloud.firestore {
         && request.resource.data.photoData is string
         && request.resource.data.photoData.matches('^data:image/(webp|jpeg|png);base64,.*')
         && request.resource.data.photoData.size() <= 450000
+        && (!('photoData2' in request.resource.data) || (
+          request.resource.data.photoData2 is string
+          && (
+            request.resource.data.photoData2 == ''
+            || request.resource.data.photoData2.matches('^data:image/(webp|jpeg|png);base64,.*')
+          )
+          && request.resource.data.photoData2.size() <= 300000
+        ))
+        && (!('photoData3' in request.resource.data) || (
+          request.resource.data.photoData3 is string
+          && (
+            request.resource.data.photoData3 == ''
+            || request.resource.data.photoData3.matches('^data:image/(webp|jpeg|png);base64,.*')
+          )
+          && request.resource.data.photoData3.size() <= 300000
+        ))
+        && (
+          request.resource.data.photoData.size()
+          + request.resource.data.get('photoData2', '').size()
+          + request.resource.data.get('photoData3', '').size()
+        ) <= 840000
         && (!('photoAnimStyle' in request.resource.data) || (
           request.resource.data.photoAnimStyle is string
           && request.resource.data.photoAnimStyle in ['', 'realeza', 'amor', 'festa']

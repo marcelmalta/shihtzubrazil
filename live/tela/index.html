@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=16">
+  <link rel="stylesheet" href="../live.css?v=17">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -70,8 +70,8 @@
             </div>
           </div>
 
-          <h1 class="obs-waiting-title">Mande Foto ou Vídeo do seu Pet na Live! 🐾🎬</h1>
-          <p class="obs-waiting-sub">Vira-latas caramelos, resgatados, gatos, Shih Tzus e todas as raças são super bem-vindos! Aponte a câmera para o QR Code ou acesse o link abaixo:</p>
+          <h1 class="obs-waiting-title">Mande Fotos ou Vídeo do seu Pet na Live! 🐾🎬</h1>
+          <p class="obs-waiting-sub">Vira-latas caramelos, resgatados, gatos, Shih Tzus e todas as raças são bem-vindos! Envie até 3 fotos (viram vídeo animado!) ou 1 vídeo pelo QR Code ou link:</p>
 
           <div class="obs-waiting-url-pill">
             <span aria-hidden="true">📸</span>
@@ -152,8 +152,8 @@
             <div class="obs-pet-details">
               <span id="obsPetRoleLabel" class="obs-pet-label">🐾 Estrela da Live</span>
               <h2 id="obsPetName" class="obs-pet-name"></h2>
-              <div class="obs-tutor-meta-row">
-                <div class="obs-tutor-row">
+              <div id="obsTutorMetaRow" class="obs-tutor-meta-row">
+                <div id="obsTutorRow" class="obs-tutor-row">
                   <span aria-hidden="true">📍</span>
                   <span id="obsTutorCity"></span>
                 </div>
@@ -195,8 +195,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=16"></script>
-  <script src="../live-service.js?v=16"></script>
+  <script src="../live-config.js?v=17"></script>
+  <script src="../live-service.js?v=17"></script>
   <script>
     (function () {
       "use strict";
@@ -238,6 +238,8 @@
         mainVideo: document.getElementById("obsMainVideo"),
         petRoleLabel: document.getElementById("obsPetRoleLabel"),
         petName: document.getElementById("obsPetName"),
+        tutorMetaRow: document.getElementById("obsTutorMetaRow"),
+        tutorRow: document.getElementById("obsTutorRow"),
         tutorCity: document.getElementById("obsTutorCity"),
         socialPill: document.getElementById("obsSocialPill"),
         socialIcon: document.getElementById("obsSocialIcon"),
@@ -292,6 +294,7 @@
         intervalSeconds: Live.config.defaultIntervalSeconds || 12,
         activeSlideDurationSec: Live.config.defaultIntervalSeconds || 12,
         isCurrentVideo: false,
+        multiPhotoTimer: null,
         kenBurnsAlt: false,
         slideStartMs: 0,
         isTransitioning: false,
@@ -404,7 +407,16 @@
         });
       }
 
+      function stopMultiPhotoTimer() {
+        if (state.multiPhotoTimer) {
+          clearInterval(state.multiPhotoTimer);
+          state.multiPhotoTimer = null;
+        }
+        els.mainImg.classList.remove("is-photo-swapping");
+      }
+
       function stopActiveVideoElements() {
+        stopMultiPhotoTimer();
         try {
           els.mainVideo.onended = null;
           els.mainVideo.onerror = null;
@@ -516,8 +528,16 @@
 
           els.timerBadge.textContent = "🎬 Vídeo (" + clipDur + "s)";
         } else {
-          state.activeSlideDurationSec = state.intervalSeconds;
-          els.petRoleLabel.textContent = "🐾 Estrela da Live";
+          const petPhotos =
+            Array.isArray(pet.photos) && pet.photos.length > 0
+              ? pet.photos
+              : [pet.photoData].filter(Boolean);
+          const isMultiPhoto = petPhotos.length > 1;
+          const slideDur = isMultiPhoto
+            ? Math.max(state.intervalSeconds, petPhotos.length * 5)
+            : state.intervalSeconds;
+          state.activeSlideDurationSec = slideDur;
+          els.petRoleLabel.textContent = isMultiPhoto ? "🎬 Montagem Animada da Live" : "🐾 Estrela da Live";
 
           // Define estilo de montagem animada da foto (escolhido pelo tutor ou rotacionado nos pets antigos)
           const animKeys = ["realeza", "amor", "festa"];
@@ -552,7 +572,9 @@
           const mTheme = montageThemes[animKey] || montageThemes.realeza;
 
           els.frameInner.className = "obs-frame-inner obs-frame-theme--" + animKey;
-          els.montageStamp.textContent = mTheme.stamp;
+          els.montageStamp.textContent = isMultiPhoto
+            ? mTheme.stamp + " • 1/" + petPhotos.length
+            : mTheme.stamp;
           els.montageFx1.textContent = mTheme.fx[0];
           els.montageFx2.textContent = mTheme.fx[1];
           els.montageFx3.textContent = mTheme.fx[2];
@@ -569,13 +591,38 @@
           );
           void els.mainImg.offsetWidth;
           els.mainImg.classList.add(mTheme.imgClass);
-          els.timerBadge.textContent = "🎬 Montagem (" + state.intervalSeconds + "s)";
+
+          if (isMultiPhoto) {
+            let activeIdx = 0;
+            const stepMs = Math.max(3000, Math.round((slideDur * 1000) / petPhotos.length));
+            state.multiPhotoTimer = setInterval(function () {
+              if (!state.currentPet || state.currentPet.id !== pet.id || state.isTransitioning) {
+                stopMultiPhotoTimer();
+                return;
+              }
+              activeIdx = (activeIdx + 1) % petPhotos.length;
+              const nextSrc = petPhotos[activeIdx];
+              els.mainImg.classList.add("is-photo-swapping");
+              setTimeout(function () {
+                els.blurImg.src = nextSrc;
+                els.mainImg.src = nextSrc;
+                els.montageStamp.textContent = mTheme.stamp + " • " + (activeIdx + 1) + "/" + petPhotos.length;
+                els.mainImg.classList.remove("is-photo-swapping");
+              }, 190);
+            }, stepMs);
+            els.timerBadge.textContent = "🎬 Montagem " + petPhotos.length + " fotos (" + slideDur + "s)";
+          } else {
+            els.timerBadge.textContent = "🎬 Montagem (" + state.intervalSeconds + "s)";
+          }
         }
 
         els.petName.textContent = pet.petName;
-        els.tutorCity.textContent = pet.tutorCity;
+        const hasTutor = Boolean(pet.tutorCity && pet.tutorCity.trim() !== "");
+        els.tutorCity.textContent = hasTutor ? pet.tutorCity.trim() : "";
+        els.tutorRow.hidden = !hasTutor;
 
-        if (pet.socialHandle && pet.socialHandle.trim() !== "") {
+        const hasSocial = Boolean(pet.socialHandle && pet.socialHandle.trim() !== "");
+        if (hasSocial) {
           const sMeta = Live.getSocialMeta(pet.socialNetwork) || Live.getSocialMeta("outra");
           els.socialIcon.className = "obs-social-icon social-chip-icon--" + sMeta.key;
           els.socialIcon.innerHTML = sMeta.svg;
@@ -584,6 +631,7 @@
         } else {
           els.socialPill.hidden = true;
         }
+        els.tutorMetaRow.hidden = !hasTutor && !hasSocial;
 
         let seedHash = 0;
         const seedStr = String(pet.id || pet.petName || "pet");
@@ -702,16 +750,24 @@
             els.mainVideo.play().catch(function () {});
             els.blurVideo.play().catch(function () {});
           } else {
-            state.activeSlideDurationSec = state.intervalSeconds;
-            els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por foto";
+            const pCount = Array.isArray(state.currentPet.photos) ? state.currentPet.photos.length : 1;
+            state.activeSlideDurationSec = pCount > 1 ? Math.max(state.intervalSeconds, pCount * 5) : state.intervalSeconds;
+            els.timerBadge.textContent =
+              pCount > 1
+                ? "🎬 Montagem " + pCount + " fotos (" + state.activeSlideDurationSec + "s)"
+                : "⏱️ " + state.intervalSeconds + "s por foto";
           }
           state.slideStartMs = performance.now();
           return;
         }
 
         state.isTransitioning = true;
+        const photosToPreload =
+          Array.isArray(pick.pet.photos) && pick.pet.photos.length > 0
+            ? pick.pet.photos
+            : [pick.pet.photoData];
         const [_, probedVidDur] = await Promise.all([
-          preloadPhoto(pick.pet.photoData),
+          Promise.all(photosToPreload.map(preloadPhoto)),
           isPlayableVideoPet(pick.pet) ? preloadVideoMeta(pick.pet.videoUrl) : Promise.resolve(0)
         ]);
 
@@ -779,8 +835,12 @@
         state.settings = settings;
         state.intervalSeconds = settings.intervalSeconds || 12;
         if (state.currentPet && !state.isCurrentVideo) {
-          state.activeSlideDurationSec = state.intervalSeconds;
-          els.timerBadge.textContent = "⏱️ " + state.intervalSeconds + "s por foto";
+          const pCount = Array.isArray(state.currentPet.photos) ? state.currentPet.photos.length : 1;
+          state.activeSlideDurationSec = pCount > 1 ? Math.max(state.intervalSeconds, pCount * 5) : state.intervalSeconds;
+          els.timerBadge.textContent =
+            pCount > 1
+              ? "🎬 Montagem " + pCount + " fotos (" + state.activeSlideDurationSec + "s)"
+              : "⏱️ " + state.intervalSeconds + "s por foto";
         }
         renderGoalAndTicker();
       });

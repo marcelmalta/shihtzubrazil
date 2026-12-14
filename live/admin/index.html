@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=16">
+  <link rel="stylesheet" href="../live.css?v=17">
 </head>
 <body>
 
@@ -387,6 +387,7 @@
         <img id="zoomMainImg" src="" alt="Foto ampliada do pet" class="framed-pet-main">
         <video id="zoomMainVideo" class="framed-pet-main" controls playsinline hidden></video>
       </div>
+      <div id="zoomThumbsRow" class="zoom-thumbs-row" hidden></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <strong id="zoomCaption" style="font-size:0.95rem;"></strong>
         <button type="button" id="closeZoomBtn" class="ctrl-btn">Fechar</button>
@@ -396,8 +397,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=16"></script>
-  <script src="../live-service.js?v=16"></script>
+  <script src="../live-config.js?v=17"></script>
+  <script src="../live-service.js?v=17"></script>
   <script>
     (function () {
       "use strict";
@@ -473,6 +474,7 @@
         zoomBlurImg: document.getElementById("zoomBlurImg"),
         zoomMainImg: document.getElementById("zoomMainImg"),
         zoomMainVideo: document.getElementById("zoomMainVideo"),
+        zoomThumbsRow: document.getElementById("zoomThumbsRow"),
         zoomCaption: document.getElementById("zoomCaption"),
         closeZoomBtn: document.getElementById("closeZoomBtn"),
 
@@ -667,10 +669,18 @@
           const isVid = pet.mediaType === "video";
           const isVidReady = isVid && pet.videoStatus === "ready" && Boolean(pet.videoUrl);
           const isVidProcessing = isVid && !isVidReady;
+          const petPhotos = !isVid && Array.isArray(pet.photos) && pet.photos.length > 0
+            ? pet.photos
+            : [pet.photoData].filter(Boolean);
+          const isMultiPhoto = !isVid && petPhotos.length > 1;
 
           const media = document.createElement("div");
           media.className = "mod-card-media";
-          media.title = isVidReady ? "Clique para assistir o vídeo ampliado" : "Clique para ampliar";
+          media.title = isVidReady
+            ? "Clique para assistir o vídeo ampliado"
+            : isMultiPhoto
+            ? "Clique para revisar as " + petPhotos.length + " fotos da montagem"
+            : "Clique para ampliar";
 
           const blurImg = document.createElement("img");
           blurImg.className = "framed-pet-blur";
@@ -680,6 +690,7 @@
 
           media.appendChild(blurImg);
 
+          let cardMainImg = null;
           if (isVidReady) {
             const vidThumb = document.createElement("video");
             vidThumb.className = "framed-pet-main";
@@ -697,11 +708,11 @@
             });
             media.appendChild(vidThumb);
           } else {
-            const mainImg = document.createElement("img");
-            mainImg.className = "framed-pet-main";
-            mainImg.src = pet.photoData;
-            mainImg.alt = "Foto de " + pet.petName;
-            media.appendChild(mainImg);
+            cardMainImg = document.createElement("img");
+            cardMainImg.className = "framed-pet-main";
+            cardMainImg.src = pet.photoData;
+            cardMainImg.alt = "Foto de " + pet.petName;
+            media.appendChild(cardMainImg);
           }
 
           const statusChip = document.createElement("span");
@@ -733,12 +744,21 @@
               ? "▶️ Clique p/ revisar vídeo (" + Math.round(pet.videoDurationSec || 15) + "s)"
               : "⚙️ Fila de tratamento do Bot...";
             media.appendChild(vidOverlayBadge);
+          } else if (isMultiPhoto) {
+            const multiBadge = document.createElement("span");
+            multiBadge.className = "mod-video-pill mod-video-pill--ready";
+            multiBadge.textContent = "📸 Montagem c/ " + petPhotos.length + " fotos (clique p/ ver)";
+            media.appendChild(multiBadge);
           }
 
-          media.addEventListener("click", function () {
-            els.zoomBlurImg.src = pet.photoData;
+          function openZoomForPet(startIdx) {
+            const idx = Math.max(0, Math.min(petPhotos.length - 1, Number(startIdx) || 0));
+            const chosenSrc = petPhotos[idx] || pet.photoData;
+            els.zoomBlurImg.src = chosenSrc;
             if (isVidReady) {
               els.zoomMainImg.hidden = true;
+              els.zoomThumbsRow.hidden = true;
+              els.zoomThumbsRow.innerHTML = "";
               els.zoomMainVideo.src = pet.videoUrl;
               els.zoomMainVideo.muted = Boolean(pet.videoMuted);
               els.zoomMainVideo.hidden = false;
@@ -747,15 +767,77 @@
               els.zoomMainVideo.pause();
               els.zoomMainVideo.removeAttribute("src");
               els.zoomMainVideo.hidden = true;
-              els.zoomMainImg.src = pet.photoData;
+              els.zoomMainImg.src = chosenSrc;
               els.zoomMainImg.hidden = false;
+
+              if (isMultiPhoto) {
+                els.zoomThumbsRow.innerHTML = "";
+                petPhotos.forEach(function (src, pIdx) {
+                  const zBtn = document.createElement("button");
+                  zBtn.type = "button";
+                  zBtn.className = "mod-mini-thumb" + (pIdx === idx ? " is-active" : "");
+                  const zImg = document.createElement("img");
+                  zImg.src = src;
+                  zImg.alt = "Foto " + (pIdx + 1);
+                  zBtn.appendChild(zImg);
+                  zBtn.addEventListener("click", function () {
+                    els.zoomBlurImg.src = src;
+                    els.zoomMainImg.src = src;
+                    els.zoomThumbsRow.querySelectorAll(".mod-mini-thumb").forEach(function (b, bIdx) {
+                      b.classList.toggle("is-active", bIdx === pIdx);
+                    });
+                  });
+                  els.zoomThumbsRow.appendChild(zBtn);
+                });
+                els.zoomThumbsRow.hidden = false;
+              } else {
+                els.zoomThumbsRow.hidden = true;
+                els.zoomThumbsRow.innerHTML = "";
+              }
             }
-            els.zoomCaption.textContent = (isVid ? "🎬 " : "🐾 ") + pet.petName + " — " + pet.tutorCity;
+            const tutorPart = pet.tutorCity ? " — " + pet.tutorCity : "";
+            els.zoomCaption.textContent =
+              (isVid ? "🎬 " : isMultiPhoto ? "📸 (" + petPhotos.length + " fotos) " : "🐾 ") +
+              pet.petName +
+              tutorPart;
             els.zoomDialog.hidden = false;
+          }
+
+          media.addEventListener("click", function () {
+            openZoomForPet(0);
           });
 
           const body = document.createElement("div");
           body.className = "mod-card-body";
+
+          if (isMultiPhoto) {
+            const strip = document.createElement("div");
+            strip.className = "mod-thumbs-strip";
+            petPhotos.forEach(function (src, pIdx) {
+              const tBtn = document.createElement("button");
+              tBtn.type = "button";
+              tBtn.className = "mod-mini-thumb" + (pIdx === 0 ? " is-active" : "");
+              tBtn.title = "Pré-visualizar foto " + (pIdx + 1);
+              const tImg = document.createElement("img");
+              tImg.src = src;
+              tImg.alt = "Foto " + (pIdx + 1);
+              tBtn.appendChild(tImg);
+              tBtn.addEventListener("click", function () {
+                if (cardMainImg) {
+                  cardMainImg.src = src;
+                  blurImg.src = src;
+                }
+                strip.querySelectorAll(".mod-mini-thumb").forEach(function (b, bIdx) {
+                  b.classList.toggle("is-active", bIdx === pIdx);
+                });
+              });
+              tBtn.addEventListener("dblclick", function () {
+                openZoomForPet(pIdx);
+              });
+              strip.appendChild(tBtn);
+            });
+            body.appendChild(strip);
+          }
 
           const title = document.createElement("h3");
           title.className = "mod-pet-name";
@@ -763,7 +845,7 @@
 
           const tutor = document.createElement("p");
           tutor.className = "mod-tutor-city";
-          tutor.textContent = "👤 " + pet.tutorCity;
+          tutor.textContent = pet.tutorCity ? "👤 " + pet.tutorCity : "👤 Tutor não informado";
 
           body.appendChild(title);
           body.appendChild(tutor);

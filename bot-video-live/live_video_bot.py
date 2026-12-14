@@ -51,7 +51,6 @@ CONFIG_FILE = BOT_DIR / ".bot_config.json"
 
 DEFAULT_API_URL = "https://shihtzuz.com.br/live/video-api.php"
 FIREBASE_PROJECT_ID = "shihtzuz"
-LOCAL_PAIR_PORT = 18765
 MAX_LIVE_DURATION_SEC = 30.0
 UPLOAD_CHUNK_BYTES = 1_800_000  # ~1.8 MB por bloco
 
