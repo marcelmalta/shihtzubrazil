@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=18">
+  <link rel="stylesheet" href="../live.css?v=19">
 </head>
 <body>
 
@@ -177,6 +177,12 @@
         </div>
 
         <div class="toolbar-group">
+          <button type="button" id="toggleDuelBtn" class="ctrl-btn ctrl-btn--live-on" title="Ativa/desativa o Duelo de Fofuras automático (1 vs 2)">
+            ⚔️ Duelo Fofuras: ON
+          </button>
+          <button type="button" id="toggleQuizBtn" class="ctrl-btn ctrl-btn--live-on" title="Ativa/desativa o Quiz Pet educativo automático (A/B/C)">
+            🧠 Quiz Pet: ON
+          </button>
           <button type="button" id="toggleMotionBtn" class="ctrl-btn ctrl-btn--live-on" title="Zoom cinematográfico suave nas fotos + partículas douradas no palco">
             ✨ Movimento Palco: ON
           </button>
@@ -195,6 +201,12 @@
       <!-- Botões de Reação Instantânea (quebra monotonia na tela com 1 clique!) -->
       <div class="toolbar-group" style="padding-top:2px;">
         <span class="toolbar-label">⚡ Animar tela agora:</span>
+        <button type="button" id="forceDuelNowBtn" class="ctrl-btn" style="border-color:var(--brand-gold);font-weight:800;">
+          ⚔️ Disparar Duelo Agora
+        </button>
+        <button type="button" id="forceQuizNowBtn" class="ctrl-btn" style="border-color:var(--brand-gold);font-weight:800;">
+          🧠 Disparar Quiz Agora
+        </button>
         <button type="button" class="ctrl-btn" data-hype="paws">
           🐾 Chuva de Patinhas
         </button>
@@ -207,12 +219,55 @@
         <button type="button" class="ctrl-btn" data-hype="store">
           🛍️ Chamada Loja Pet na Tela
         </button>
+        <button type="button" id="resetLeaderboardBtn" class="ctrl-btn" title="Zera o Ranking Top Fofuras de hoje">
+          🏆 Zerar Ranking
+        </button>
       </div>
 
       <!-- Configuração rápida da Barra de Meta e do Letreiro Rotativo (Ticker) -->
       <details class="bot-oauth-details">
-        <summary>🎯 Configurar texto da Barra de Meta e do Letreiro de TV (Rodapé)</summary>
+        <summary>⚔️🧠🎯 Configurar Duelo de Fofuras (Fotos ou Desafio Vídeo 15s), Quiz, Meta e Letreiro</summary>
         <div class="bot-oauth-body">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <select id="duelMediaModeSelect" class="admin-yt-input" style="flex:1 1 240px;" aria-label="Formato do Duelo">
+              <option value="static">📸 Duelo: Só Fotos Estáticas Lado a Lado (Padrão)</option>
+              <option value="video15">🎬 Desafio: Vídeo 15s + 15s (Comandos / Passeando)</option>
+            </select>
+            <select id="duelWorldStageSelect" class="admin-yt-input" style="flex:1 1 220px;" aria-label="Cenário Mundial do Duelo">
+              <option value="auto">🌍 Cenários: Giro Mundial Automático</option>
+              <option value="rio">🇧🇷 Rio de Janeiro (Cristo Redentor)</option>
+              <option value="maceio">🇧🇷 Maceió (Orla de Pajuçara)</option>
+              <option value="saopaulo">🇧🇷 São Paulo (Av. Paulista)</option>
+              <option value="paris">🇫🇷 Paris (Torre Eiffel)</option>
+              <option value="ny">🇺🇸 Nova York (Estátua da Liberdade)</option>
+              <option value="berlim">🇩🇪 Berlim (Portão de Brandemburgo)</option>
+            </select>
+            <input
+              type="text"
+              id="duelThemeTitleInput"
+              class="admin-yt-input"
+              maxlength="56"
+              style="flex:1 1 240px;"
+              placeholder="Tema do Duelo (ex: ⚔️ Duelo de Fofuras)"
+            >
+            <input
+              type="number"
+              id="intermissionEveryPetsInput"
+              class="admin-yt-input"
+              min="2"
+              max="12"
+              style="flex:0 1 165px;"
+              title="Quantos pets passam antes de entrar Duelo ou Quiz"
+              placeholder="A cada X pets (4)"
+            >
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);">Temas rápidos:</span>
+            <button type="button" class="ctrl-btn" data-duel-theme="⚔️ Duelo de Fofuras" data-duel-mode="static">🐾 Duelo de Fofuras (Fotos)</button>
+            <button type="button" class="ctrl-btn" data-duel-theme="🎾 Desafio: Obedecendo Comandos!" data-duel-mode="video15">🎾 Obedecendo Comandos (15s)</button>
+            <button type="button" class="ctrl-btn" data-duel-theme="🦮 Desafio: Pet Passeando!" data-duel-mode="video15">🦮 Pet Passeando (15s)</button>
+            <button type="button" class="ctrl-btn" data-duel-theme="😴 Desafio: Cochilo Mais Fofo!" data-duel-mode="static">😴 Cochilo Mais Fofo</button>
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <input
               type="text"
@@ -397,8 +452,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=18"></script>
-  <script src="../live-service.js?v=18"></script>
+  <script src="../live-config.js?v=19"></script>
+  <script src="../live-service.js?v=19"></script>
   <script>
     (function () {
       "use strict";
@@ -434,6 +489,15 @@
         openYoutubeLiveBtn: document.getElementById("openYoutubeLiveBtn"),
 
         videoBotStatusBadge: document.getElementById("videoBotStatusBadge"),
+        toggleDuelBtn: document.getElementById("toggleDuelBtn"),
+        toggleQuizBtn: document.getElementById("toggleQuizBtn"),
+        forceDuelNowBtn: document.getElementById("forceDuelNowBtn"),
+        forceQuizNowBtn: document.getElementById("forceQuizNowBtn"),
+        resetLeaderboardBtn: document.getElementById("resetLeaderboardBtn"),
+        duelMediaModeSelect: document.getElementById("duelMediaModeSelect"),
+        duelWorldStageSelect: document.getElementById("duelWorldStageSelect"),
+        duelThemeTitleInput: document.getElementById("duelThemeTitleInput"),
+        intermissionEveryPetsInput: document.getElementById("intermissionEveryPetsInput"),
         toggleMotionBtn: document.getElementById("toggleMotionBtn"),
         toggleGoalBtn: document.getElementById("toggleGoalBtn"),
         toggleTickerBtn: document.getElementById("toggleTickerBtn"),
@@ -563,6 +627,27 @@
         const motionOn = state.settings.motionEnabled !== false;
         els.toggleMotionBtn.className = motionOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
         els.toggleMotionBtn.textContent = motionOn ? "✨ Movimento Palco: ON" : "⚪ Movimento Palco: OFF";
+
+        const duelOn = state.settings.duelEnabled !== false;
+        els.toggleDuelBtn.className = duelOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
+        els.toggleDuelBtn.textContent = duelOn ? "⚔️ Duelo Fofuras: ON" : "⚪ Duelo Fofuras: OFF";
+
+        const quizOn = state.settings.quizEnabled !== false;
+        els.toggleQuizBtn.className = quizOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
+        els.toggleQuizBtn.textContent = quizOn ? "🧠 Quiz Pet: ON" : "⚪ Quiz Pet: OFF";
+
+        if (document.activeElement !== els.duelMediaModeSelect) {
+          els.duelMediaModeSelect.value = state.settings.duelMediaMode === "video15" ? "video15" : "static";
+        }
+        if (document.activeElement !== els.duelWorldStageSelect) {
+          els.duelWorldStageSelect.value = state.settings.duelWorldStage || "auto";
+        }
+        if (document.activeElement !== els.duelThemeTitleInput) {
+          els.duelThemeTitleInput.value = state.settings.duelThemeTitle || "⚔️ Duelo de Fofuras";
+        }
+        if (document.activeElement !== els.intermissionEveryPetsInput) {
+          els.intermissionEveryPetsInput.value = String(state.settings.intermissionEveryPets || 4);
+        }
 
         const goalOn = state.settings.goalEnabled !== false;
         els.toggleGoalBtn.className = goalOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
@@ -884,6 +969,9 @@
               cWrap.appendChild(animTag);
             }
             [
+              { icon: "🐕", val: (pet.fighterBreed || "Shih Tzu") + " • " + (pet.fighterWeight || "5 a 7 kg") },
+              { icon: "⚡", val: pet.fighterSkill1 },
+              { icon: "⚡", val: pet.fighterSkill2 },
               { icon: "🛏️", val: pet.curiositySleep },
               { icon: "🍖", val: pet.curiosityLove },
               { icon: "🎭", val: pet.curiosityVibe }
@@ -1348,17 +1436,97 @@
         }
       });
 
+      els.toggleDuelBtn.addEventListener("click", async function () {
+        const nextVal = state.settings.duelEnabled === false;
+        try {
+          await Live.updateSettings({ duelEnabled: nextVal });
+          showToast(nextVal ? "⚔️ Duelo de Fofuras automático ativado no OBS!" : "⚪ Duelo de Fofuras pausado.");
+        } catch (err) {
+          showToast("⚠️ Erro ao alternar Duelo.");
+        }
+      });
+
+      els.toggleQuizBtn.addEventListener("click", async function () {
+        const nextVal = state.settings.quizEnabled === false;
+        try {
+          await Live.updateSettings({ quizEnabled: nextVal });
+          showToast(nextVal ? "🧠 Quiz Pet automático ativado no OBS!" : "⚪ Quiz Pet pausado.");
+        } catch (err) {
+          showToast("⚠️ Erro ao alternar Quiz.");
+        }
+      });
+
+      els.forceDuelNowBtn.addEventListener("click", async function () {
+        const approvedCount = state.allPets.filter(function (p) { return p.status === "approved"; }).length;
+        if (approvedCount < 2) {
+          showToast("⚠️ Aprove pelo menos 2 pets na vitrine antes de disparar o Duelo!");
+          return;
+        }
+        els.forceDuelNowBtn.disabled = true;
+        try {
+          await Live.triggerLiveAlert({ type: "duel_now", authorName: "Duelo", readTts: false });
+          showToast("⚔️ Duelo de Fofuras disparado agora mesmo na tela do OBS!");
+        } catch (err) {
+          showToast("⚠️ Erro ao disparar Duelo: " + (err.message || ""));
+        } finally {
+          setTimeout(function () { els.forceDuelNowBtn.disabled = false; }, 1200);
+        }
+      });
+
+      els.forceQuizNowBtn.addEventListener("click", async function () {
+        els.forceQuizNowBtn.disabled = true;
+        try {
+          await Live.triggerLiveAlert({ type: "quiz_now", authorName: "Quiz", readTts: false });
+          showToast("🧠 Quiz Pet disparado agora mesmo na tela do OBS!");
+        } catch (err) {
+          showToast("⚠️ Erro ao disparar Quiz: " + (err.message || ""));
+        } finally {
+          setTimeout(function () { els.forceQuizNowBtn.disabled = false; }, 1200);
+        }
+      });
+
+      els.resetLeaderboardBtn.addEventListener("click", async function () {
+        els.resetLeaderboardBtn.disabled = true;
+        try {
+          await Live.resetInteractiveLeaderboard();
+          showToast("🏆 Ranking Top Fofuras zerado para uma nova rodada!");
+        } catch (err) {
+          showToast("⚠️ " + (err.message || "Erro ao zerar ranking."));
+        } finally {
+          els.resetLeaderboardBtn.disabled = false;
+        }
+      });
+
+      document.querySelectorAll("[data-duel-theme]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const theme = btn.getAttribute("data-duel-theme") || "⚔️ Duelo de Fofuras";
+          const mode = btn.getAttribute("data-duel-mode") === "video15" ? "video15" : "static";
+          els.duelThemeTitleInput.value = theme;
+          els.duelMediaModeSelect.value = mode;
+          try {
+            await Live.updateSettings({ duelThemeTitle: theme, duelMediaMode: mode });
+            showToast("⚔️ Tema do Duelo atualizado: " + theme);
+          } catch (err) {
+            showToast("⚠️ Erro ao aplicar tema.");
+          }
+        });
+      });
+
       els.saveEngagementSettingsBtn.addEventListener("click", async function () {
         try {
           await Live.updateSettings({
+            duelMediaMode: els.duelMediaModeSelect.value === "video15" ? "video15" : "static",
+            duelWorldStage: els.duelWorldStageSelect.value || "auto",
+            duelThemeTitle: els.duelThemeTitleInput.value.trim() || "⚔️ Duelo de Fofuras",
+            intermissionEveryPets: Math.min(12, Math.max(2, Number(els.intermissionEveryPetsInput.value) || 4)),
             goalTitle: els.goalTitleInput.value.trim() || "🎯 Meta da Live: Pets no Telão",
             goalManualCurrent: Number(els.goalManualCurrentInput.value) || 0,
             goalTarget: Math.max(1, Number(els.goalTargetInput.value) || 15),
             tickerCustomText: els.tickerCustomTextInput.value.trim()
           });
-          showToast("🎯 Barra de Meta e Letreiro atualizados ao vivo no OBS!");
+          showToast("⚔️ Duelo, Quiz, Meta e Letreiro atualizados ao vivo no OBS!");
         } catch (err) {
-          showToast("⚠️ Erro ao salvar Meta/Letreiro: " + (err.message || ""));
+          showToast("⚠️ Erro ao salvar configurações: " + (err.message || ""));
         }
       });
 
@@ -1607,6 +1775,26 @@
                   readTts: state.settings.ttsEnabled !== false,
                   externalId: it.id
                 });
+              } else if (t === "textMessageEvent") {
+                // Ponte de Votação do Chat do YouTube -> Duelo de Fofuras (1 ou 2) e Quiz Pet (A, B ou C)
+                const rawChat = String(
+                  sn.displayMessage || (sn.textMessageDetails && sn.textMessageDetails.messageText) || ""
+                ).trim();
+                const duelMatch = rawChat.match(/^(?:pet\s*|voto\s*|#)?([12])[\s!🐾❤️🔥👍]*$/i);
+                const quizMatch = rawChat.match(/^(?:letra\s*|op[cç][aã]o\s*)?([ABC])[\s)!?.🔥🐾]*$/i);
+                const voteChoice = duelMatch
+                  ? duelMatch[1]
+                  : quizMatch
+                  ? quizMatch[1].toUpperCase()
+                  : "";
+                if (voteChoice) {
+                  Live.castInteractiveVote({
+                    choice: voteChoice,
+                    chatAuthorId: au.channelId || au.displayName || it.id,
+                    chatAuthorName: au.displayName || "Chat YouTube",
+                    useAdminToken: true
+                  }).catch(function () {});
+                }
               }
             }
           }

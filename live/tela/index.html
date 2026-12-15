@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=18">
+  <link rel="stylesheet" href="../live.css?v=19">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -119,6 +119,161 @@
             <div class="obs-photo-vignette" aria-hidden="true"></div>
             <img id="obsMainImg" src="" alt="Foto do pet na Live" class="obs-photo-main">
             <video id="obsMainVideo" class="obs-photo-main obs-video-main" playsinline hidden></video>
+
+            <!-- CAMADA INTERATIVA 1: STREET FIGHTER WORLD TOUR + CORRIDA DE PATINHAS -->
+            <div id="obsDuelLayer" class="obs-interactive-layer" hidden>
+              <img id="obsDuelStageBg" src="../assets/stages/stage-rio.webp" alt="" class="obs-duel-stage-bg" aria-hidden="true">
+              <div class="obs-duel-stage-scrim" aria-hidden="true"></div>
+
+              <div class="sf-hud-top">
+                <div class="sf-world-banner">
+                  <span id="obsDuelStageChip" class="sf-stage-chip">✈️ ARENA: 🇧🇷 RIO DE JANEIRO — CRISTO REDENTOR</span>
+                  <span id="obsDuelThemePill" class="sf-stage-chip">⚔️ Duelo de Fofuras</span>
+                </div>
+
+                <div class="sf-bars-row">
+                  <div class="sf-bar-col sf-bar-col--1">
+                    <span id="obsDuelHudName1" class="sf-player-label">1P • PET 1</span>
+                    <div class="sf-health-shell sf-health-shell--1">
+                      <div id="obsDuelHealth1" class="sf-health-fill sf-health-fill--1" style="width:75%;"></div>
+                    </div>
+                  </div>
+
+                  <div class="sf-ko-center">
+                    <span class="sf-ko-tag">TIME</span>
+                    <span id="obsDuelTimerBadge" class="sf-ko-timer">36</span>
+                  </div>
+
+                  <div class="sf-bar-col sf-bar-col--2">
+                    <span id="obsDuelHudName2" class="sf-player-label">PET 2 • 2P</span>
+                    <div class="sf-health-shell sf-health-shell--2">
+                      <div id="obsDuelHealth2" class="sf-health-fill sf-health-fill--2" style="width:75%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="obs-duel-arena">
+                <div id="obsDuelFighter1" class="obs-duel-fighter obs-duel-fighter--1">
+                  <span id="obsDuelCmd1" class="obs-duel-vote-cmd">1P • DIGITE 1</span>
+                  <span id="obsDuelCrown1" class="obs-duel-crown" hidden>👑 VENCEDOR!</span>
+                  <div class="obs-duel-media-box">
+                    <img id="obsDuelBlur1" src="" alt="" class="obs-duel-blur" aria-hidden="true">
+                    <img id="obsDuelImg1" src="" alt="Pet 1" class="obs-duel-img">
+                    <video id="obsDuelVideo1" class="obs-duel-video" playsinline hidden></video>
+                  </div>
+                  <div class="sf-fighter-stats">
+                    <div class="sf-fighter-top-row">
+                      <div id="obsDuelName1" class="obs-duel-pet-name"></div>
+                      <span id="obsDuelScore1" class="obs-duel-score-pill">50% • 0</span>
+                    </div>
+                    <div class="sf-fighter-meta-row">
+                      <span id="obsDuelBreed1" class="sf-stat-badge">🐕 Shih Tzu</span>
+                      <span id="obsDuelWeight1" class="sf-stat-badge">⚖️ 5 a 7 kg</span>
+                      <span id="obsDuelCity1" class="obs-duel-pet-city"></span>
+                    </div>
+                    <div id="obsDuelSkills1" class="sf-skills-row"></div>
+                  </div>
+                </div>
+
+                <div class="obs-duel-vs-badge" aria-hidden="true">VS</div>
+
+                <div id="obsDuelFighter2" class="obs-duel-fighter obs-duel-fighter--2">
+                  <span id="obsDuelCmd2" class="obs-duel-vote-cmd">2P • DIGITE 2</span>
+                  <span id="obsDuelCrown2" class="obs-duel-crown" hidden>👑 VENCEDOR!</span>
+                  <div class="obs-duel-media-box">
+                    <img id="obsDuelBlur2" src="" alt="" class="obs-duel-blur" aria-hidden="true">
+                    <img id="obsDuelImg2" src="" alt="Pet 2" class="obs-duel-img">
+                    <video id="obsDuelVideo2" class="obs-duel-video" playsinline hidden></video>
+                  </div>
+                  <div class="sf-fighter-stats">
+                    <div class="sf-fighter-top-row">
+                      <div id="obsDuelName2" class="obs-duel-pet-name"></div>
+                      <span id="obsDuelScore2" class="obs-duel-score-pill">50% • 0</span>
+                    </div>
+                    <div class="sf-fighter-meta-row">
+                      <span id="obsDuelBreed2" class="sf-stat-badge">🐕 Shih Tzu</span>
+                      <span id="obsDuelWeight2" class="sf-stat-badge">⚖️ 5 a 7 kg</span>
+                      <span id="obsDuelCity2" class="obs-duel-pet-city"></span>
+                    </div>
+                    <div id="obsDuelSkills2" class="sf-skills-row"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pista Neon Dinâmica de Corrida dos Pets rumo à Bandeirada -->
+              <div class="sf-race-box">
+                <div class="sf-race-lanes" aria-hidden="true">
+                  <div class="sf-race-lane sf-race-lane--1">
+                    <div id="obsDuelRacer1" class="sf-racer" style="left:8%;">
+                      <span>💨</span>
+                      <img id="obsDuelRacerImg1" src="" alt="" class="sf-racer-avatar">
+                      <span id="obsDuelRacerTag1" class="sf-racer-tag">1P</span>
+                    </div>
+                  </div>
+                  <div class="sf-race-lane sf-race-lane--2">
+                    <div id="obsDuelRacer2" class="sf-racer" style="left:8%;">
+                      <span>💨</span>
+                      <img id="obsDuelRacerImg2" src="" alt="" class="sf-racer-avatar">
+                      <span id="obsDuelRacerTag2" class="sf-racer-tag">2P</span>
+                    </div>
+                  </div>
+                  <div class="sf-race-finish">🏁</div>
+                </div>
+                <div id="obsDuelTug1" hidden></div>
+                <div id="obsDuelTug2" hidden></div>
+                <div id="obsDuelVoterFeed" class="obs-game-voter-feed">
+                  💬 Digite 1 ou 2 no Chat do YouTube ou vote grátis em shihtzuz.com.br/live!
+                </div>
+              </div>
+            </div>
+
+            <!-- CAMADA INTERATIVA 2: QUIZ PET EDUCATIVO (A / B / C no Chat + Celular) -->
+            <div id="obsQuizLayer" class="obs-interactive-layer" hidden>
+              <div class="obs-game-header">
+                <span class="obs-game-pill">🧠 Quiz Pet ShihTzu Brazil • Digite A, B ou C!</span>
+                <span id="obsQuizTimerBadge" class="obs-game-timer">⏱️ 15s</span>
+              </div>
+
+              <div class="obs-quiz-body">
+                <h2 id="obsQuizQuestion" class="obs-quiz-question"></h2>
+
+                <div class="obs-quiz-options">
+                  <div id="obsQuizOptA" class="obs-quiz-opt">
+                    <div id="obsQuizFillA" class="obs-quiz-opt-fill"></div>
+                    <div class="obs-quiz-opt-left">
+                      <span class="obs-quiz-letter">A</span>
+                      <span id="obsQuizTextA" class="obs-quiz-text"></span>
+                    </div>
+                    <span id="obsQuizPctA" class="obs-quiz-pct"></span>
+                  </div>
+
+                  <div id="obsQuizOptB" class="obs-quiz-opt">
+                    <div id="obsQuizFillB" class="obs-quiz-opt-fill"></div>
+                    <div class="obs-quiz-opt-left">
+                      <span class="obs-quiz-letter">B</span>
+                      <span id="obsQuizTextB" class="obs-quiz-text"></span>
+                    </div>
+                    <span id="obsQuizPctB" class="obs-quiz-pct"></span>
+                  </div>
+
+                  <div id="obsQuizOptC" class="obs-quiz-opt">
+                    <div id="obsQuizFillC" class="obs-quiz-opt-fill"></div>
+                    <div class="obs-quiz-opt-left">
+                      <span class="obs-quiz-letter">C</span>
+                      <span id="obsQuizTextC" class="obs-quiz-text"></span>
+                    </div>
+                    <span id="obsQuizPctC" class="obs-quiz-pct"></span>
+                  </div>
+                </div>
+
+                <div id="obsQuizExplain" class="obs-quiz-explain" hidden></div>
+              </div>
+
+              <div id="obsQuizVoterFeed" class="obs-game-voter-feed">
+                💬 Responda A, B ou C no Chat do YouTube ou toque na opção em shihtzuz.com.br/live!
+              </div>
+            </div>
           </div>
         </div>
 
@@ -149,7 +304,7 @@
               </div>
             </header>
 
-            <div class="obs-pet-details">
+            <div id="obsPetDetailsWrap" class="obs-pet-details">
               <span id="obsPetRoleLabel" class="obs-pet-label">🐾 Estrela da Live</span>
               <h2 id="obsPetName" class="obs-pet-name"></h2>
               <div id="obsTutorMetaRow" class="obs-tutor-meta-row">
@@ -164,6 +319,23 @@
               </div>
               <div id="obsMessageBox" class="obs-message-box"></div>
               <div id="obsCuriositiesList" class="obs-curiosities" hidden></div>
+            </div>
+
+            <div id="obsGameDetailsWrap" class="obs-pet-details" hidden>
+              <span id="obsGameSideBadge" class="obs-pet-label">⚔️ Interação ao Vivo</span>
+              <h2 id="obsGameSideTitle" class="obs-pet-name" style="font-size:2.35rem;">Vote Agora!</h2>
+              <div id="obsGameSideDesc" class="obs-message-box">
+                Digite 1 ou 2 no Chat do YouTube ou escaneie o QR Code acima para votar grátis pelo celular!
+              </div>
+              <div id="obsGameRankingBox" class="obs-ranking-box">
+                <span class="obs-ranking-title">🏆 Ranking Top Fofuras da Live</span>
+                <div id="obsGameRankingList" class="obs-ranking-list"></div>
+              </div>
+            </div>
+
+            <div id="obsMiniRankingBox" class="obs-ranking-box" style="margin-bottom:10px;" hidden>
+              <span class="obs-ranking-title">🏆 Top 3 Fofuras do Duelo</span>
+              <div id="obsMiniRankingList" class="obs-ranking-list"></div>
             </div>
 
             <footer class="obs-queue-footer">
@@ -195,8 +367,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=18"></script>
-  <script src="../live-service.js?v=18"></script>
+  <script src="../live-config.js?v=19"></script>
+  <script src="../live-service.js?v=19"></script>
   <script>
     (function () {
       "use strict";
@@ -236,6 +408,78 @@
         blurVideo: document.getElementById("obsBlurVideo"),
         mainImg: document.getElementById("obsMainImg"),
         mainVideo: document.getElementById("obsMainVideo"),
+
+        duelLayer: document.getElementById("obsDuelLayer"),
+        duelStageBg: document.getElementById("obsDuelStageBg"),
+        duelStageChip: document.getElementById("obsDuelStageChip"),
+        duelThemePill: document.getElementById("obsDuelThemePill"),
+        duelHudName1: document.getElementById("obsDuelHudName1"),
+        duelHudName2: document.getElementById("obsDuelHudName2"),
+        duelHealth1: document.getElementById("obsDuelHealth1"),
+        duelHealth2: document.getElementById("obsDuelHealth2"),
+        duelTimerBadge: document.getElementById("obsDuelTimerBadge"),
+        duelFighter1: document.getElementById("obsDuelFighter1"),
+        duelFighter2: document.getElementById("obsDuelFighter2"),
+        duelCmd1: document.getElementById("obsDuelCmd1"),
+        duelCmd2: document.getElementById("obsDuelCmd2"),
+        duelCrown1: document.getElementById("obsDuelCrown1"),
+        duelCrown2: document.getElementById("obsDuelCrown2"),
+        duelBlur1: document.getElementById("obsDuelBlur1"),
+        duelBlur2: document.getElementById("obsDuelBlur2"),
+        duelImg1: document.getElementById("obsDuelImg1"),
+        duelImg2: document.getElementById("obsDuelImg2"),
+        duelVideo1: document.getElementById("obsDuelVideo1"),
+        duelVideo2: document.getElementById("obsDuelVideo2"),
+        duelName1: document.getElementById("obsDuelName1"),
+        duelName2: document.getElementById("obsDuelName2"),
+        duelBreed1: document.getElementById("obsDuelBreed1"),
+        duelBreed2: document.getElementById("obsDuelBreed2"),
+        duelWeight1: document.getElementById("obsDuelWeight1"),
+        duelWeight2: document.getElementById("obsDuelWeight2"),
+        duelSkills1: document.getElementById("obsDuelSkills1"),
+        duelSkills2: document.getElementById("obsDuelSkills2"),
+        duelCity1: document.getElementById("obsDuelCity1"),
+        duelCity2: document.getElementById("obsDuelCity2"),
+        duelScore1: document.getElementById("obsDuelScore1"),
+        duelScore2: document.getElementById("obsDuelScore2"),
+        duelRacer1: document.getElementById("obsDuelRacer1"),
+        duelRacer2: document.getElementById("obsDuelRacer2"),
+        duelRacerImg1: document.getElementById("obsDuelRacerImg1"),
+        duelRacerImg2: document.getElementById("obsDuelRacerImg2"),
+        duelRacerTag1: document.getElementById("obsDuelRacerTag1"),
+        duelRacerTag2: document.getElementById("obsDuelRacerTag2"),
+        duelTug1: document.getElementById("obsDuelTug1"),
+        duelTug2: document.getElementById("obsDuelTug2"),
+        duelVoterFeed: document.getElementById("obsDuelVoterFeed"),
+
+        quizLayer: document.getElementById("obsQuizLayer"),
+        quizTimerBadge: document.getElementById("obsQuizTimerBadge"),
+        quizQuestion: document.getElementById("obsQuizQuestion"),
+        quizOptA: document.getElementById("obsQuizOptA"),
+        quizOptB: document.getElementById("obsQuizOptB"),
+        quizOptC: document.getElementById("obsQuizOptC"),
+        quizFillA: document.getElementById("obsQuizFillA"),
+        quizFillB: document.getElementById("obsQuizFillB"),
+        quizFillC: document.getElementById("obsQuizFillC"),
+        quizTextA: document.getElementById("obsQuizTextA"),
+        quizTextB: document.getElementById("obsQuizTextB"),
+        quizTextC: document.getElementById("obsQuizTextC"),
+        quizPctA: document.getElementById("obsQuizPctA"),
+        quizPctB: document.getElementById("obsQuizPctB"),
+        quizPctC: document.getElementById("obsQuizPctC"),
+        quizExplain: document.getElementById("obsQuizExplain"),
+        quizVoterFeed: document.getElementById("obsQuizVoterFeed"),
+
+        petDetailsWrap: document.getElementById("obsPetDetailsWrap"),
+        gameDetailsWrap: document.getElementById("obsGameDetailsWrap"),
+        gameSideBadge: document.getElementById("obsGameSideBadge"),
+        gameSideTitle: document.getElementById("obsGameSideTitle"),
+        gameSideDesc: document.getElementById("obsGameSideDesc"),
+        gameRankingBox: document.getElementById("obsGameRankingBox"),
+        gameRankingList: document.getElementById("obsGameRankingList"),
+        miniRankingBox: document.getElementById("obsMiniRankingBox"),
+        miniRankingList: document.getElementById("obsMiniRankingList"),
+
         petRoleLabel: document.getElementById("obsPetRoleLabel"),
         petName: document.getElementById("obsPetName"),
         tutorMetaRow: document.getElementById("obsTutorMetaRow"),
@@ -298,6 +542,15 @@
         kenBurnsAlt: false,
         slideStartMs: 0,
         isTransitioning: false,
+        activeGameMode: "",
+        slidesSinceIntermission: 0,
+        nextIntermissionKind: "duel",
+        lastDuelPairKey: "",
+        quizDeckIndices: [],
+        gamePollTimer: null,
+        gamePhaseTimers: [],
+        waitingQuizIdleTimer: null,
+        leaderboard: [],
         rafId: null,
         settings: {
           motionEnabled: true,
@@ -306,7 +559,12 @@
           goalTarget: 15,
           goalManualCurrent: 0,
           tickerEnabled: true,
-          tickerCustomText: ""
+          tickerCustomText: "",
+          duelEnabled: true,
+          duelMediaMode: "static",
+          duelThemeTitle: "⚔️ Duelo de Fofuras",
+          quizEnabled: true,
+          intermissionEveryPets: 4
         }
       };
 
@@ -353,10 +611,22 @@
             recentNames.length > 0
               ? "🌟 ESTRELAS NO TELÃO: " + recentNames.join("  •  ") + "   ✦   "
               : "";
+          const rankSeg =
+            state.leaderboard && state.leaderboard.length > 0
+              ? "🏆 TOP FOFURAS: " +
+                state.leaderboard
+                  .slice(0, 3)
+                  .map(function (r, idx) {
+                    const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : "🥉 ";
+                    return medal + r.petName + " (" + (r.wins || 0) + " vit / " + (r.votes || 0) + " votos)";
+                  })
+                  .join("  •  ") +
+                "   ✦   "
+              : "";
           const customSeg =
             s.tickerCustomText ||
             "📸 Envie FOTO ou VÍDEO do seu pet grátis em shihtzuz.com.br/live  •  👑 Seja Membro do Canal e ganhe selos exclusivos  •  🛍️ Ofertas pet em shihtzuz.com.br";
-          const fullLine = petsSegment + customSeg + "   ✦   ";
+          const fullLine = rankSeg + petsSegment + customSeg + "   ✦   ";
           els.tickerCopyA.textContent = fullLine;
           els.tickerCopyB.textContent = fullLine;
         }
@@ -719,8 +989,610 @@
           "🐾 " + posLabel + " de " + state.approvedPets.length + " na vitrine da Live";
       }
 
+      /* ======================================================================
+         MOTOR DE DUELO DE FOFURAS (FOTOS ESTÁTICAS OU VÍDEO 15s) + RANKING + QUIZ
+         ====================================================================== */
+      function clearGameTimers() {
+        if (state.gamePollTimer) {
+          clearInterval(state.gamePollTimer);
+          state.gamePollTimer = null;
+        }
+        state.gamePhaseTimers.forEach(function (tid) {
+          clearTimeout(tid);
+        });
+        state.gamePhaseTimers = [];
+        [els.duelVideo1, els.duelVideo2].forEach(function (v) {
+          try {
+            v.pause();
+            v.removeAttribute("src");
+            v.load();
+          } catch (e) {}
+          v.hidden = true;
+        });
+        els.duelImg1.hidden = false;
+        els.duelImg2.hidden = false;
+      }
+
+      function renderLeaderboardDom(board) {
+        if (Array.isArray(board)) {
+          state.leaderboard = board;
+        }
+        const top3 = (state.leaderboard || []).slice(0, 3);
+        const medals = ["🥇", "🥈", "🥉"];
+
+        function fillContainer(container, emptyMsg) {
+          container.innerHTML = "";
+          if (top3.length === 0) {
+            const row = document.createElement("div");
+            row.className = "obs-ranking-row";
+            row.style.color = "#cfc5b4";
+            row.style.fontSize = "0.92rem";
+            row.textContent = emptyMsg;
+            container.appendChild(row);
+            return;
+          }
+          top3.forEach(function (entry, idx) {
+            const row = document.createElement("div");
+            row.className = "obs-ranking-row";
+            const left = document.createElement("span");
+            left.textContent = medals[idx] + " " + entry.petName;
+            const right = document.createElement("span");
+            right.className = "obs-ranking-score";
+            const w = Number(entry.wins) || 0;
+            const v = Number(entry.votes) || 0;
+            right.textContent = (w > 0 ? w + "🏆 • " : "") + v + " 🐾";
+            row.appendChild(left);
+            row.appendChild(right);
+            container.appendChild(row);
+          });
+        }
+
+        fillContainer(els.gameRankingList, "Vote 1 ou 2 para estrear o Pódio de hoje!");
+        fillContainer(els.miniRankingList, "");
+        els.miniRankingBox.hidden = state.activeGameMode !== "" || top3.length === 0;
+        renderGoalAndTicker();
+      }
+
+      Live.fetchGameState()
+        .then(function (gs) {
+          if (gs && gs.ok && Array.isArray(gs.leaderboard)) {
+            renderLeaderboardDom(gs.leaderboard);
+          }
+        })
+        .catch(function () {});
+
+      function closeInteractiveStage() {
+        clearGameTimers();
+        state.activeGameMode = "";
+        els.duelLayer.hidden = true;
+        els.quizLayer.hidden = true;
+        els.gameDetailsWrap.hidden = true;
+        els.petDetailsWrap.hidden = false;
+        els.miniRankingBox.hidden = (state.leaderboard || []).length === 0;
+      }
+
+      function pickDuelPair() {
+        const all = state.approvedPets;
+        if (all.length < 2) return null;
+        const wantVideo15 = state.settings.duelMediaMode === "video15";
+        const videoCandidates = wantVideo15 ? all.filter(isPlayableVideoPet) : [];
+        const pool = videoCandidates.length >= 2 ? videoCandidates : all;
+        const useVideoClips = wantVideo15 && videoCandidates.length >= 2;
+
+        // Escolhe par variado evitando repetir exatamente a mesma dupla seguida
+        const shuffled = pool.slice().sort(function () {
+          return Math.random() - 0.5;
+        });
+        let p1 = shuffled[0];
+        let p2 = shuffled[1];
+        if (pool.length > 2) {
+          for (let i = 0; i < shuffled.length - 1; i++) {
+            const keyA = shuffled[i].id + ":" + shuffled[i + 1].id;
+            const keyB = shuffled[i + 1].id + ":" + shuffled[i].id;
+            if (keyA !== state.lastDuelPairKey && keyB !== state.lastDuelPairKey) {
+              p1 = shuffled[i];
+              p2 = shuffled[i + 1];
+              break;
+            }
+          }
+        }
+        state.lastDuelPairKey = p1.id + ":" + p2.id;
+        return { pet1: p1, pet2: p2, useVideoClips: useVideoClips };
+      }
+
+      function pickNextQuizItem() {
+        const bank = Live.quizBank || [];
+        if (!bank.length) return null;
+        if (!state.quizDeckIndices.length) {
+          state.quizDeckIndices = bank.map(function (_, i) { return i; }).sort(function () {
+            return Math.random() - 0.5;
+          });
+        }
+        const idx = state.quizDeckIndices.pop();
+        return bank[idx] || bank[0];
+      }
+
+      const WORLD_STAGES = [
+        { key: "rio", label: "🇧🇷 RIO DE JANEIRO • CRISTO REDENTOR", src: "../assets/stages/stage-rio.webp" },
+        { key: "maceio", label: "🇧🇷 MACEIÓ • ORLA DE PAJUÇARA", src: "../assets/stages/stage-maceio.webp" },
+        { key: "saopaulo", label: "🇧🇷 SÃO PAULO • AVENIDA PAULISTA", src: "../assets/stages/stage-saopaulo.webp" },
+        { key: "paris", label: "🇫🇷 PARIS • TORRE EIFFEL", src: "../assets/stages/stage-paris.webp" },
+        { key: "ny", label: "🇺🇸 NOVA YORK • ESTÁTUA DA LIBERDADE", src: "../assets/stages/stage-ny.webp" },
+        { key: "berlim", label: "🇩🇪 BERLIM • PORTÃO DE BRANDEMBURGO", src: "../assets/stages/stage-berlim.webp" }
+      ];
+      let worldStageCursor = 0;
+
+      function pickWorldStage() {
+        const pref = String((state.settings && state.settings.duelWorldStage) || "auto");
+        if (pref && pref !== "auto") {
+          const found = WORLD_STAGES.find(function (s) { return s.key === pref; });
+          if (found) return found;
+        }
+        const st = WORLD_STAGES[worldStageCursor % WORLD_STAGES.length];
+        worldStageCursor += 1;
+        return st;
+      }
+
+      function renderFighterSkillsInto(container, pet) {
+        container.innerHTML = "";
+        [pet.fighterSkill1, pet.fighterSkill2].filter(Boolean).forEach(function (sk) {
+          const sp = document.createElement("span");
+          sp.className = "sf-move-pill";
+          sp.textContent = "⚡ " + sk;
+          container.appendChild(sp);
+        });
+      }
+
+      function updateDuelScoresUi(votesObj, recentVoters, raceProgressRatio) {
+        const v1 = Number((votesObj && votesObj["1"]) || 0);
+        const v2 = Number((votesObj && votesObj["2"]) || 0);
+        const total = v1 + v2;
+        const pct1 = total > 0 ? Math.round((v1 / total) * 100) : 50;
+        const pct2 = total > 0 ? 100 - pct1 : 50;
+        els.duelScore1.textContent = pct1 + "% • " + v1;
+        els.duelScore2.textContent = pct2 + "% • " + v2;
+
+        // Barras superiores estilo Street Fighter
+        const h1 = total === 0 ? 78 : Math.max(22, Math.min(100, 35 + Math.round(pct1 * 0.65)));
+        const h2 = total === 0 ? 78 : Math.max(22, Math.min(100, 35 + Math.round(pct2 * 0.65)));
+        els.duelHealth1.style.width = h1 + "%";
+        els.duelHealth2.style.width = h2 + "%";
+
+        // Posição dinâmica dos 2 pets na Pista de Corrida (avança com o tempo + vantagem de votos!)
+        const baseProg = typeof raceProgressRatio === "number" ? Math.max(0, Math.min(1, raceProgressRatio)) : 0.15;
+        const lead1 = total > 0 ? ((pct1 - 50) / 50) * 18 : 0;
+        const lead2 = total > 0 ? ((pct2 - 50) / 50) * 18 : 0;
+        const pos1 = Math.max(6, Math.min(93, 8 + baseProg * 72 + lead1));
+        const pos2 = Math.max(6, Math.min(93, 8 + baseProg * 72 + lead2));
+        els.duelRacer1.style.left = pos1.toFixed(1) + "%";
+        els.duelRacer2.style.left = pos2.toFixed(1) + "%";
+
+        if (Array.isArray(recentVoters) && recentVoters.length > 0) {
+          const last = recentVoters[recentVoters.length - 1];
+          els.duelVoterFeed.textContent =
+            "🔥 GOLPE DE VOTO! " + last.name + " apoiou o Lutador " + last.choice + "! Digite 1 ou 2 no chat!";
+        }
+      }
+
+      async function startDuelRound(forcedByAdmin) {
+        if (state.activeGameMode) {
+          if (!forcedByAdmin) return false;
+          closeInteractiveStage();
+        }
+        const pair = pickDuelPair();
+        if (!pair) return false;
+
+        stopActiveVideoElements();
+        clearGameTimers();
+        state.activeGameMode = "duel";
+
+        const pet1 = pair.pet1;
+        const pet2 = pair.pet2;
+        const useVideoClips = pair.useVideoClips;
+        const durationSec = useVideoClips ? 40 : 36;
+        const roundId = "duel_" + Date.now();
+        const themeTitle = state.settings.duelThemeTitle || "⚔️ Duelo de Fofuras";
+
+        const worldStage = pickWorldStage();
+        await Promise.all([
+          preloadPhoto(pet1.photoData),
+          preloadPhoto(pet2.photoData),
+          preloadPhoto(worldStage.src)
+        ]);
+
+        els.waitingView.hidden = true;
+        els.showcaseView.hidden = false;
+        els.showcaseView.classList.remove("is-transitioning");
+        els.photoMontageLayer.hidden = true;
+        els.priorityRibbon.hidden = true;
+
+        els.duelStageBg.src = worldStage.src;
+        els.duelStageChip.textContent = "✈️ ARENA: " + worldStage.label;
+        els.duelThemePill.textContent = themeTitle + (useVideoClips ? " (15s + 15s)" : "");
+        els.duelHudName1.textContent = "1P • " + pet1.petName;
+        els.duelHudName2.textContent = pet2.petName + " • 2P";
+        els.duelTimerBadge.textContent = String(durationSec);
+
+        els.duelFighter1.className = "obs-duel-fighter obs-duel-fighter--1";
+        els.duelFighter2.className = "obs-duel-fighter obs-duel-fighter--2";
+        els.duelCrown1.hidden = true;
+        els.duelCrown2.hidden = true;
+        els.duelCmd1.textContent = "1P • DIGITE 1";
+        els.duelCmd2.textContent = "2P • DIGITE 2";
+
+        // Sempre carrega foto estática limpa e ficha Street Fighter dos dois competidores
+        els.duelBlur1.src = pet1.photoData;
+        els.duelImg1.src = pet1.photoData;
+        els.duelName1.textContent = "1 • " + pet1.petName;
+        els.duelBreed1.textContent = "🐕 " + (pet1.fighterBreed || "Shih Tzu");
+        els.duelWeight1.textContent = "⚖️ " + (pet1.fighterWeight || "5 a 7 kg");
+        els.duelCity1.textContent = pet1.tutorCity ? "📍 " + pet1.tutorCity : "";
+        renderFighterSkillsInto(els.duelSkills1, pet1);
+        els.duelRacerImg1.src = pet1.photoData;
+        els.duelRacerTag1.textContent = "1 • " + pet1.petName;
+
+        els.duelBlur2.src = pet2.photoData;
+        els.duelImg2.src = pet2.photoData;
+        els.duelName2.textContent = "2 • " + pet2.petName;
+        els.duelBreed2.textContent = "🐕 " + (pet2.fighterBreed || "Shih Tzu");
+        els.duelWeight2.textContent = "⚖️ " + (pet2.fighterWeight || "5 a 7 kg");
+        els.duelCity2.textContent = pet2.tutorCity ? "📍 " + pet2.tutorCity : "";
+        renderFighterSkillsInto(els.duelSkills2, pet2);
+        els.duelRacerImg2.src = pet2.photoData;
+        els.duelRacerTag2.textContent = "2 • " + pet2.petName;
+
+        els.duelVoterFeed.textContent =
+          "💬 Digite 1 (" + pet1.petName + ") ou 2 (" + pet2.petName + ") no Chat ou em shihtzuz.com.br/live!";
+        updateDuelScoresUi({ "1": 0, "2": 0 }, [], 0.04);
+
+        els.petDetailsWrap.hidden = true;
+        els.miniRankingBox.hidden = true;
+        els.gameSideBadge.textContent = useVideoClips ? "🎬 Desafio Vídeo 15s" : "⚔️ Duelo de Fofuras";
+        els.gameSideTitle.textContent = pet1.petName + " vs " + pet2.petName;
+        els.gameSideDesc.textContent =
+          "Vote digitando 1 ou 2 no Chat do YouTube ou tocando no botão de voto em shihtzuz.com.br/live!";
+        els.gameDetailsWrap.hidden = false;
+        els.queueCounter.textContent = "⚔️ Rodada Interativa ao Vivo";
+        els.timerBadge.textContent = "Votação 1 vs 2";
+
+        els.quizLayer.hidden = true;
+        els.duelLayer.hidden = false;
+        playBroadcastAlertChime("reaction");
+
+        // Se estiver no modo Desafio Vídeo 15s (ex: Obedecendo comandos / Passeando), roda 15s Pet 1 -> 15s Pet 2 -> 10s final!
+        // No modo padrão ("static"), mantém 100% fotos estáticas leves!
+        if (useVideoClips) {
+          els.duelFighter1.classList.add("is-spotlight");
+          els.duelCmd1.textContent = "▶️ VÍDEO 1 (15s) • VOTE 1";
+          els.duelImg1.hidden = true;
+          els.duelVideo1.src = pet1.videoUrl;
+          els.duelVideo1.muted = Boolean(pet1.videoMuted);
+          els.duelVideo1.volume = 0.9;
+          els.duelVideo1.hidden = false;
+          els.duelVideo1.play().catch(function () {
+            els.duelVideo1.muted = true;
+            els.duelVideo1.play().catch(function () {});
+          });
+
+          state.gamePhaseTimers.push(
+            setTimeout(function () {
+              if (state.activeGameMode !== "duel") return;
+              try { els.duelVideo1.pause(); } catch (e) {}
+              els.duelVideo1.hidden = true;
+              els.duelImg1.hidden = false;
+              els.duelFighter1.classList.remove("is-spotlight");
+              els.duelCmd1.textContent = "DIGITE 1 NO CHAT";
+
+              els.duelFighter2.classList.add("is-spotlight");
+              els.duelCmd2.textContent = "▶️ VÍDEO 2 (15s) • VOTE 2";
+              els.duelImg2.hidden = true;
+              els.duelVideo2.src = pet2.videoUrl;
+              els.duelVideo2.muted = Boolean(pet2.videoMuted);
+              els.duelVideo2.volume = 0.9;
+              els.duelVideo2.hidden = false;
+              els.duelVideo2.play().catch(function () {
+                els.duelVideo2.muted = true;
+                els.duelVideo2.play().catch(function () {});
+              });
+            }, 15000)
+          );
+
+          state.gamePhaseTimers.push(
+            setTimeout(function () {
+              if (state.activeGameMode !== "duel") return;
+              try { els.duelVideo2.pause(); } catch (e) {}
+              els.duelVideo2.hidden = true;
+              els.duelImg2.hidden = false;
+              els.duelFighter2.classList.remove("is-spotlight");
+              els.duelCmd2.textContent = "DIGITE 2 NO CHAT";
+              els.duelVoterFeed.textContent = "🔥 ÚLTIMOS 10 SEGUNDOS! Quem fez melhor? Digite 1 ou 2!";
+            }, 30000)
+          );
+        }
+
+        state.slideStartMs = performance.now();
+        state.activeSlideDurationSec = durationSec;
+
+        Live.startInteractiveRound(
+          {
+            roundId: roundId,
+            mode: "duel",
+            themeTitle: themeTitle,
+            durationSec: durationSec,
+            pet1: { id: pet1.id, petName: pet1.petName, tutorCity: pet1.tutorCity || "" },
+            pet2: { id: pet2.id, petName: pet2.petName, tutorCity: pet2.tutorCity || "" }
+          },
+          forcedByAdmin
+        )
+          .then(function (gs) {
+            if (gs && gs.ok && gs.leaderboard) renderLeaderboardDom(gs.leaderboard);
+          })
+          .catch(function () {});
+
+        if (globalTtsEnabled && !isPlayingAlert && !useVideoClips) {
+          speakPortugueseText(
+            themeTitle.replace(/[^\p{L}\p{N}\s,!?-]/gu, "") +
+              "! Digite 1 no chat para " +
+              pet1.petName +
+              ", ou digite 2 para " +
+              pet2.petName +
+              "!"
+          );
+        }
+
+        const startedMs = Date.now();
+        let latestVotes = { "1": 0, "2": 0 };
+
+        state.gamePollTimer = setInterval(async function () {
+          if (state.activeGameMode !== "duel") return;
+          const elapsedSec = (Date.now() - startedMs) / 1000;
+          const remSec = Math.max(0, durationSec - Math.floor(elapsedSec));
+          const progRatio = Math.min(1, elapsedSec / durationSec);
+          els.duelTimerBadge.textContent = String(remSec);
+          updateDuelScoresUi(latestVotes, null, progRatio);
+          try {
+            const gs = await Live.fetchGameState();
+            if (gs && gs.ok) {
+              if (gs.leaderboard) renderLeaderboardDom(gs.leaderboard);
+              if (gs.round && gs.round.roundId === roundId && gs.round.votes) {
+                latestVotes = gs.round.votes;
+                updateDuelScoresUi(gs.round.votes, gs.round.recentVoters, progRatio);
+              }
+            }
+          } catch (e) {}
+        }, 1400);
+
+        // Encerramento e revelação do Campeão da Rodada
+        state.gamePhaseTimers.push(
+          setTimeout(async function () {
+            if (state.activeGameMode !== "duel") return;
+            if (state.gamePollTimer) {
+              clearInterval(state.gamePollTimer);
+              state.gamePollTimer = null;
+            }
+            try {
+              const fin = await Live.finishInteractiveRound(roundId);
+              if (fin && fin.ok) {
+                if (fin.leaderboard) renderLeaderboardDom(fin.leaderboard);
+                if (fin.round && fin.round.votes) {
+                  latestVotes = fin.round.votes;
+                }
+              }
+            } catch (e) {}
+
+            updateDuelScoresUi(latestVotes, null, 1);
+            const v1 = Number(latestVotes["1"]) || 0;
+            const v2 = Number(latestVotes["2"]) || 0;
+            els.duelTimerBadge.textContent = "KO";
+            spawnCelebrationBurst("paws", 20);
+            playBroadcastAlertChime("subscriber");
+
+            if (v1 > v2) {
+              els.duelRacer1.style.left = "94%";
+              els.duelFighter1.classList.add("is-winner");
+              els.duelFighter2.classList.add("is-runnerup");
+              els.duelCrown1.textContent = "👑 K.O. FOFURA!";
+              els.duelCrown1.hidden = false;
+              els.duelVoterFeed.textContent = "🏆 " + pet1.petName + " cruzou a linha de chegada em 1º e subiu no Ranking!";
+            } else if (v2 > v1) {
+              els.duelRacer2.style.left = "94%";
+              els.duelFighter2.classList.add("is-winner");
+              els.duelFighter1.classList.add("is-runnerup");
+              els.duelCrown2.textContent = "👑 K.O. FOFURA!";
+              els.duelCrown2.hidden = false;
+              els.duelVoterFeed.textContent = "🏆 " + pet2.petName + " cruzou a linha de chegada em 1º e subiu no Ranking!";
+            } else {
+              els.duelRacer1.style.left = "93%";
+              els.duelRacer2.style.left = "93%";
+              els.duelFighter1.classList.add("is-winner");
+              els.duelFighter2.classList.add("is-winner");
+              els.duelCrown1.textContent = "💛 EMPATE DUPLO!";
+              els.duelCrown2.textContent = "💛 EMPATE DUPLO!";
+              els.duelCrown1.hidden = false;
+              els.duelCrown2.hidden = false;
+              els.duelVoterFeed.textContent = "💛 Empate Técnico na Bandeirada! Carinho pros dois lutadores!";
+            }
+
+            state.gamePhaseTimers.push(
+              setTimeout(function () {
+                closeInteractiveStage();
+                transitionToNext(true);
+              }, 6200)
+            );
+          }, durationSec * 1000)
+        );
+
+        return true;
+      }
+
+      async function startQuizRound(forcedByAdmin) {
+        if (state.activeGameMode) {
+          if (!forcedByAdmin) return false;
+          closeInteractiveStage();
+        }
+        const qItem = pickNextQuizItem();
+        if (!qItem) return false;
+
+        stopActiveVideoElements();
+        clearGameTimers();
+        state.activeGameMode = "quiz";
+
+        const durationSec = 16;
+        const roundId = "quiz_" + Date.now();
+
+        els.waitingView.hidden = true;
+        els.showcaseView.hidden = false;
+        els.showcaseView.classList.remove("is-transitioning");
+        els.photoMontageLayer.hidden = true;
+        els.priorityRibbon.hidden = true;
+
+        els.quizQuestion.textContent = qItem.q;
+        els.quizTextA.textContent = qItem.A;
+        els.quizTextB.textContent = qItem.B;
+        els.quizTextC.textContent = qItem.C;
+        ["A", "B", "C"].forEach(function (letter) {
+          els["quizOpt" + letter].className = "obs-quiz-opt";
+          els["quizFill" + letter].style.width = "0%";
+          els["quizPct" + letter].textContent = "";
+        });
+        els.quizExplain.hidden = true;
+        els.quizTimerBadge.textContent = "⏱️ " + durationSec + "s";
+        els.quizVoterFeed.textContent =
+          "💬 Digite A, B ou C no Chat do YouTube (ou responda em shihtzuz.com.br/live)!";
+
+        els.petDetailsWrap.hidden = true;
+        els.miniRankingBox.hidden = true;
+        els.gameSideBadge.textContent = "🧠 Quiz Educativo Pet";
+        els.gameSideTitle.textContent = "Qual a letra certa?";
+        els.gameSideDesc.textContent =
+          "Responda A, B ou C no chat antes do cronômetro zerar! Curiosidades reais sobre saúde e comportamento pet.";
+        els.gameDetailsWrap.hidden = false;
+        els.queueCounter.textContent = "🧠 Quiz Pet ao Vivo";
+        els.timerBadge.textContent = "Responda A, B ou C";
+
+        els.duelLayer.hidden = true;
+        els.quizLayer.hidden = false;
+        playBroadcastAlertChime("reaction");
+
+        state.slideStartMs = performance.now();
+        state.activeSlideDurationSec = durationSec;
+
+        Live.startInteractiveRound(
+          {
+            roundId: roundId,
+            mode: "quiz",
+            durationSec: durationSec,
+            question: qItem.q,
+            options: { A: qItem.A, B: qItem.B, C: qItem.C },
+            answer: qItem.ans,
+            explanation: qItem.exp
+          },
+          forcedByAdmin
+        ).catch(function () {});
+
+        if (globalTtsEnabled && !isPlayingAlert) {
+          speakPortugueseText("Quiz Pet na tela! Digite A, B ou C no chat: " + qItem.q);
+        }
+
+        const startedMs = Date.now();
+        let firstCorrect = "";
+
+        function renderQuizVotes(votesObj, recentVoters, firstOk) {
+          if (firstOk) firstCorrect = firstOk;
+          const vA = Number((votesObj && votesObj.A) || 0);
+          const vB = Number((votesObj && votesObj.B) || 0);
+          const vC = Number((votesObj && votesObj.C) || 0);
+          const tot = vA + vB + vC;
+          if (tot > 0) {
+            const pA = Math.round((vA / tot) * 100);
+            const pB = Math.round((vB / tot) * 100);
+            const pC = Math.max(0, 100 - pA - pB);
+            els.quizFillA.style.width = pA + "%";
+            els.quizFillB.style.width = pB + "%";
+            els.quizFillC.style.width = pC + "%";
+            els.quizPctA.textContent = pA + "%";
+            els.quizPctB.textContent = pB + "%";
+            els.quizPctC.textContent = pC + "%";
+          }
+          if (Array.isArray(recentVoters) && recentVoters.length > 0) {
+            const last = recentVoters[recentVoters.length - 1];
+            els.quizVoterFeed.textContent = "💬 " + last.name + " chutou Letra " + last.choice + "!";
+          }
+        }
+
+        state.gamePollTimer = setInterval(async function () {
+          if (state.activeGameMode !== "quiz") return;
+          const remSec = Math.max(0, durationSec - Math.floor((Date.now() - startedMs) / 1000));
+          els.quizTimerBadge.textContent = "⏱️ " + remSec + "s";
+          try {
+            const gs = await Live.fetchGameState();
+            if (gs && gs.ok && gs.round && gs.round.roundId === roundId) {
+              renderQuizVotes(gs.round.votes, gs.round.recentVoters, gs.round.firstCorrectAuthor);
+            }
+          } catch (e) {}
+        }, 1800);
+
+        state.gamePhaseTimers.push(
+          setTimeout(async function () {
+            if (state.activeGameMode !== "quiz") return;
+            if (state.gamePollTimer) {
+              clearInterval(state.gamePollTimer);
+              state.gamePollTimer = null;
+            }
+            try {
+              const fin = await Live.finishInteractiveRound(roundId);
+              if (fin && fin.ok && fin.round && fin.round.roundId === roundId) {
+                renderQuizVotes(fin.round.votes, fin.round.recentVoters, fin.round.firstCorrectAuthor);
+              }
+            } catch (e) {}
+
+            els.quizTimerBadge.textContent = "✅ Letra " + qItem.ans + "!";
+            ["A", "B", "C"].forEach(function (letter) {
+              if (letter === qItem.ans) {
+                els["quizOpt" + letter].classList.add("is-correct");
+              } else {
+                els["quizOpt" + letter].classList.add("is-dimmed");
+              }
+            });
+            els.quizExplain.textContent = "✅ Resposta certa: Letra " + qItem.ans + "! " + qItem.exp;
+            els.quizExplain.hidden = false;
+            els.quizVoterFeed.textContent = firstCorrect
+              ? "🎯 Primeiro acerto da rodada: " + firstCorrect + "! Parabéns!"
+              : "🐾 Fique ligado — logo tem mais Quiz e Duelo de Fofuras!";
+            playBroadcastAlertChime("subscriber");
+
+            state.gamePhaseTimers.push(
+              setTimeout(function () {
+                closeInteractiveStage();
+                transitionToNext(true);
+              }, 6500)
+            );
+          }, durationSec * 1000)
+        );
+
+        return true;
+      }
+
+      function tryRunScheduledIntermission() {
+        const duelOn = state.settings.duelEnabled !== false && state.approvedPets.length >= 2;
+        const quizOn = state.settings.quizEnabled !== false;
+        if (!duelOn && !quizOn) return false;
+
+        let chosen = state.nextIntermissionKind;
+        if (chosen === "duel" && !duelOn) chosen = "quiz";
+        if (chosen === "quiz" && !quizOn) chosen = "duel";
+
+        state.nextIntermissionKind = chosen === "duel" ? "quiz" : "duel";
+        if (chosen === "duel") {
+          startDuelRound(false);
+          return true;
+        }
+        startQuizRound(false);
+        return true;
+      }
+
       async function transitionToNext(immediate) {
-        if (state.isTransitioning) return;
+        if (state.isTransitioning || state.activeGameMode) return;
 
         if (state.approvedPets.length === 0) {
           stopActiveVideoElements();
@@ -732,8 +1604,24 @@
           return;
         }
 
+        // Verifica se há pet inédito ("✨ Novo na Live") aguardando prioridade imediata
+        const hasBrandNewPet = state.approvedPets.some(function (p) {
+          return !state.shownSignatures.has(getPetSig(p));
+        });
+
+        // A cada N pets exibidos (sem atrasar pets inéditos), roda automaticamente Duelo de Fofuras ou Quiz Pet!
+        const everyN = Math.max(2, Number(state.settings.intermissionEveryPets) || 4);
+        if (!immediate && !hasBrandNewPet && state.slidesSinceIntermission >= everyN) {
+          state.slidesSinceIntermission = 0;
+          if (tryRunScheduledIntermission()) {
+            return;
+          }
+        }
+
         const pick = pickNextPet();
         if (!pick) return;
+
+        state.slidesSinceIntermission += 1;
 
         const nextSig = getPetSig(pick.pet);
         if (
@@ -816,7 +1704,12 @@
       }
 
       function tickLoop(now) {
-        if (state.currentPet && state.approvedPets.length > 0 && !state.isTransitioning) {
+        if (state.activeGameMode) {
+          const durationMs = Math.max(4, state.activeSlideDurationSec || 15) * 1000;
+          const elapsed = Math.max(0, now - state.slideStartMs);
+          const pct = Math.min(100, (elapsed / durationMs) * 100);
+          els.progressBar.style.width = pct.toFixed(1) + "%";
+        } else if (state.currentPet && state.approvedPets.length > 0 && !state.isTransitioning) {
           const durationMs = Math.max(4, state.activeSlideDurationSec || state.intervalSeconds) * 1000;
           const elapsed = Math.max(0, now - state.slideStartMs);
           const pct = Math.min(100, (elapsed / durationMs) * 100);
@@ -1051,6 +1944,19 @@
 
         const alert = alertQueue.shift();
         const t = alert.type || "superchat";
+
+        if (t === "duel_now") {
+          await startDuelRound(true);
+          isPlayingAlert = false;
+          processAlertQueue();
+          return;
+        }
+        if (t === "quiz_now") {
+          await startQuizRound(true);
+          isPlayingAlert = false;
+          processAlertQueue();
+          return;
+        }
 
         // Reações rápidas de palco (Chuva de patinhas / Corações / Chamada Loja / Chamada QR Code)
         if (t === "reaction") {

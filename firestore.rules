@@ -41,6 +41,10 @@ service cloud.firestore {
           'curiositySleep',
           'curiosityLove',
           'curiosityVibe',
+          'fighterBreed',
+          'fighterWeight',
+          'fighterSkill1',
+          'fighterSkill2',
           'message',
           'authorized',
           'photoData',
@@ -86,6 +90,22 @@ service cloud.firestore {
         && (!('curiosityVibe' in request.resource.data) || (
           request.resource.data.curiosityVibe is string
           && request.resource.data.curiosityVibe.size() <= 45
+        ))
+        && (!('fighterBreed' in request.resource.data) || (
+          request.resource.data.fighterBreed is string
+          && request.resource.data.fighterBreed.size() <= 40
+        ))
+        && (!('fighterWeight' in request.resource.data) || (
+          request.resource.data.fighterWeight is string
+          && request.resource.data.fighterWeight.size() <= 40
+        ))
+        && (!('fighterSkill1' in request.resource.data) || (
+          request.resource.data.fighterSkill1 is string
+          && request.resource.data.fighterSkill1.size() <= 48
+        ))
+        && (!('fighterSkill2' in request.resource.data) || (
+          request.resource.data.fighterSkill2 is string
+          && request.resource.data.fighterSkill2.size() <= 48
         ))
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 90

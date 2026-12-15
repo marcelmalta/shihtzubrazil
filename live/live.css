@@ -3201,3 +3201,867 @@ html.obs-transparent .obs-ambient-layer {
   color: var(--ink-muted);
   line-height: 1.35;
 }
+
+/* ============================================================================
+   V39: DUELO DE FOFURAS (FOTOS ESTÁTICAS OU DESAFIO VÍDEO 15S) + RANKING + QUIZ
+   ============================================================================ */
+.obs-interactive-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  padding: 22px 24px;
+  background:
+    radial-gradient(640px 440px at 20% 18%, rgba(240, 193, 75, 0.22), transparent 72%),
+    radial-gradient(640px 440px at 82% 80%, rgba(239, 68, 68, 0.16), transparent 74%),
+    linear-gradient(145deg, #16110d 0%, #0d0a08 55%, #19120c 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.obs-interactive-layer[hidden] {
+  display: none !important;
+}
+
+.obs-game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.obs-game-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(240, 193, 75, 0.24) 0%, rgba(212, 155, 39, 0.14) 100%);
+  border: 2px solid rgba(240, 193, 75, 0.78);
+  color: #fff3c4;
+  font-size: 1.16rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.obs-game-timer {
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.24);
+  border: 2px solid rgba(248, 113, 113, 0.85);
+  color: #ffe4e6;
+  font-size: 1.18rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grade Lado a Lado do Duelo de Fofuras */
+.obs-duel-arena {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.obs-duel-vs-badge {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff0a8 0%, #f0c14b 48%, #b7791f 100%);
+  border: 4px solid #14110e;
+  color: #14110e;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72), 0 0 0 3px rgba(240, 193, 75, 0.55);
+}
+
+.obs-duel-fighter {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  background: #120e0b;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease;
+}
+
+.obs-duel-fighter--1 {
+  border-color: rgba(56, 189, 248, 0.75);
+}
+
+.obs-duel-fighter--2 {
+  border-color: rgba(251, 113, 133, 0.75);
+}
+
+.obs-duel-fighter.is-spotlight {
+  border-color: #fde047;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.48), 0 18px 44px rgba(0, 0, 0, 0.65);
+}
+
+.obs-duel-fighter.is-winner {
+  border-color: #fde047;
+  transform: scale(1.022);
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.75), 0 22px 54px rgba(240, 193, 75, 0.35);
+}
+
+.obs-duel-fighter.is-runnerup {
+  opacity: 0.72;
+}
+
+.obs-duel-media-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.obs-duel-blur {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  filter: blur(22px) saturate(1.2) brightness(0.5);
+}
+
+.obs-duel-img,
+.obs-duel-video {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.6));
+}
+
+.obs-duel-vote-cmd {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 1.06rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.obs-duel-fighter--1 .obs-duel-vote-cmd {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(186, 230, 253, 0.75);
+}
+
+.obs-duel-fighter--2 .obs-duel-vote-cmd {
+  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(254, 205, 211, 0.75);
+}
+
+.obs-duel-crown {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+  color: #14110e;
+  font-size: 0.96rem;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.obs-duel-footer {
+  position: relative;
+  z-index: 3;
+  padding: 13px 18px;
+  background: rgba(16, 12, 9, 0.92);
+  border-top: 1px solid rgba(240, 193, 75, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.obs-duel-pet-name {
+  font-size: 1.58rem;
+  font-weight: 800;
+  color: #fffdf7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.obs-duel-pet-city {
+  font-size: 0.9rem;
+  color: #d6cbb8;
+  font-weight: 600;
+}
+
+.obs-duel-score-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(240, 193, 75, 0.16);
+  border: 1.5px solid rgba(240, 193, 75, 0.55);
+  color: #ffe588;
+  font-size: 1.12rem;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra Cabo-de-Guerra do Duelo */
+.obs-duel-tug-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.obs-duel-tug-bar {
+  height: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(240, 193, 75, 0.42);
+}
+
+.obs-duel-tug-1 {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+  transition: width 0.4s ease;
+}
+
+.obs-duel-tug-2 {
+  background: linear-gradient(90deg, #fb7185 0%, #e11d48 100%);
+  transition: width 0.4s ease;
+}
+
+.obs-game-voter-feed {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #f3ead8;
+  text-align: center;
+  min-height: 1.4em;
+}
+
+/* Estágio do Quiz Pet A / B / C */
+.obs-quiz-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 8px 18px;
+}
+
+.obs-quiz-question {
+  margin: 0;
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 1.22;
+  color: #fffdf7;
+  text-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.obs-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.obs-quiz-opt {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 2px solid rgba(240, 193, 75, 0.4);
+  background: rgba(27, 21, 16, 0.92);
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.obs-quiz-opt-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: rgba(240, 193, 75, 0.18);
+  transition: width 0.4s ease;
+  pointer-events: none;
+}
+
+.obs-quiz-opt.is-correct {
+  border-color: #34d399;
+  background: rgba(6, 78, 59, 0.88);
+  transform: scale(1.015);
+  box-shadow: 0 12px 32px rgba(16, 185, 129, 0.32);
+}
+
+.obs-quiz-opt.is-dimmed {
+  opacity: 0.52;
+}
+
+.obs-quiz-opt-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.obs-quiz-letter {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ffe588 0%, #d49b27 100%);
+  color: #14110e;
+  font-size: 1.42rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.obs-quiz-opt.is-correct .obs-quiz-letter {
+  background: #34d399;
+  color: #052e16;
+}
+
+.obs-quiz-text {
+  font-size: 1.36rem;
+  font-weight: 700;
+  color: #fffdf7;
+}
+
+.obs-quiz-pct {
+  position: relative;
+  z-index: 2;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffe588;
+  font-variant-numeric: tabular-nums;
+}
+
+.obs-quiz-explain {
+  padding: 13px 18px;
+  border-radius: 18px;
+  background: rgba(6, 78, 59, 0.85);
+  border: 1.5px solid #34d399;
+  color: #ecfdf5;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Ranking Top 3 Fofuras no Painel Lateral do OBS */
+.obs-ranking-box {
+  margin-top: auto;
+  padding: 12px 15px;
+  border-radius: 20px;
+  background: rgba(240, 193, 75, 0.09);
+  border: 1.5px solid rgba(240, 193, 75, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.obs-ranking-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--brand-gold-bright);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.obs-ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.obs-ranking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fff8e7;
+}
+
+.obs-ranking-score {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+/* Card de Votação ao Vivo em 1 Toque no Celular (/live) */
+.live-vote-banner {
+  margin-bottom: 14px;
+  padding: 14px 15px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #1b1510 0%, #120e0a 100%);
+  border: 2px solid var(--brand-gold);
+  color: #fffdf7;
+  box-shadow: 0 12px 28px rgba(20, 17, 14, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.live-vote-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-vote-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--brand-gold-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.live-vote-timer {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.25);
+  border: 1px solid rgba(248, 113, 113, 0.8);
+  color: #ffe4e6;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.live-vote-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.live-vote-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.live-vote-btns--quiz {
+  grid-template-columns: 1fr;
+}
+
+.live-vote-btn {
+  padding: 11px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(240, 193, 75, 0.65);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fffdf7;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.live-vote-btn:hover:not(:disabled) {
+  background: rgba(240, 193, 75, 0.24);
+}
+
+.live-vote-btn.is-voted {
+  background: var(--brand-gold);
+  color: #14110e;
+  border-color: #fff3c4;
+}
+
+.live-vote-status {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #fde68a;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ============================================================================
+   STREET FIGHTER WORLD TOUR EDITION: ARENAS MUNDIAIS + BARRA K.O. + PISTA + GOLPES
+   ============================================================================ */
+.sf-form-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 460px) {
+  .sf-form-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sf-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 5px;
+}
+
+@media (max-width: 440px) {
+  .sf-skills-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sf-skill-chip {
+  padding: 8px 9px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.sf-skill-chip.is-active {
+  background: var(--brand-dark);
+  border-color: var(--brand-gold);
+  color: var(--brand-gold-bright);
+  box-shadow: 0 3px 10px rgba(20, 17, 14, 0.16);
+}
+
+/* Fundo Cenário Mundial Street Fighter */
+.obs-duel-stage-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.16) contrast(1.06) brightness(0.68);
+  transform: scale(1.03);
+}
+
+.obs-duel-stage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(10, 8, 6, 0.74) 0%, rgba(10, 8, 6, 0.25) 45%, rgba(10, 8, 6, 0.86) 100%);
+}
+
+#obsDuelLayer > *:not(.obs-duel-stage-bg):not(.obs-duel-stage-scrim) {
+  position: relative;
+  z-index: 2;
+}
+
+/* HUD Superior Estilo Street Fighter (Barra 1P | K.O. + Relógio | Barra 2P) */
+.sf-hud-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-world-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sf-stage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: rgba(14, 11, 8, 0.88);
+  border: 1.5px solid rgba(250, 204, 21, 0.85);
+  color: #fef08a;
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.sf-bars-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.sf-bar-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sf-bar-col--2 {
+  align-items: flex-end;
+}
+
+.sf-player-label {
+  font-size: 1.02rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.sf-health-shell {
+  width: 100%;
+  height: 22px;
+  background: rgba(12, 10, 8, 0.9);
+  border: 2.5px solid #fef08a;
+  padding: 2px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+.sf-health-shell--1 {
+  transform: skewX(-16deg);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sf-health-shell--2 {
+  transform: skewX(16deg);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.sf-health-fill {
+  height: 100%;
+  transition: width 0.38s ease;
+}
+
+.sf-health-fill--1 {
+  background: linear-gradient(90deg, #38bdf8 0%, #facc15 60%, #fef08a 100%);
+}
+
+.sf-health-fill--2 {
+  background: linear-gradient(90deg, #fef08a 0%, #facc15 40%, #f43f5e 100%);
+}
+
+.sf-ko-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #271d12 0%, #120d08 100%);
+  border: 2.5px solid #facc15;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+}
+
+.sf-ko-tag {
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #f87171;
+  line-height: 1;
+}
+
+.sf-ko-timer {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #fef08a;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes sfVsPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  50% { transform: translate(-50%, -50%) scale(1.1) rotate(3deg); }
+}
+
+.obs-duel-vs-badge {
+  animation: sfVsPulse 1.5s ease-in-out infinite;
+}
+
+/* Placa de Atributos Street Fighter dentro do Card de cada Lutador */
+.sf-fighter-stats {
+  position: relative;
+  z-index: 3;
+  padding: 10px 14px 12px;
+  background: linear-gradient(180deg, rgba(16, 12, 9, 0.92) 0%, rgba(10, 8, 6, 0.97) 100%);
+  border-top: 2px solid rgba(250, 204, 21, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-fighter-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sf-fighter-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sf-stat-badge {
+  padding: 2px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #fef3c7;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.sf-skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sf-move-pill {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.22) 0%, rgba(217, 119, 6, 0.16) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  color: #fde047;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* Pista Neon de Corrida de Patinhas em Tempo Real */
+@keyframes sfTrackDash {
+  0% { background-position: 0 0; }
+  100% { background-position: -80px 0; }
+}
+
+.sf-race-box {
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(12, 9, 7, 0.9);
+  border: 2px solid rgba(250, 204, 21, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-race-lanes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 38px;
+}
+
+.sf-race-finish {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  border-radius: 8px;
+  background: repeating-conic-gradient(#ffffff 0% 25%, #14110e 0% 50%) 50% / 12px 12px;
+  border: 1.5px solid #facc15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.sf-race-lane {
+  position: relative;
+  height: 30px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 24px,
+    rgba(250, 204, 21, 0.25) 24px 40px
+  );
+  animation: sfTrackDash 1.4s linear infinite;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: visible;
+}
+
+.sf-race-lane--1 {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.sf-race-lane--2 {
+  border-color: rgba(251, 113, 133, 0.55);
+}
+
+.sf-racer {
+  position: absolute;
+  top: 50%;
+  left: 4%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: left 0.55s ease;
+  z-index: 3;
+}
+
+.sf-racer-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid #facc15;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+  background: #14110e;
+}
+
+.sf-race-lane--1 .sf-racer-avatar {
+  border-color: #38bdf8;
+}
+
+.sf-race-lane--2 .sf-racer-avatar {
+  border-color: #fb7185;
+}
+
+.sf-racer-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(14, 11, 8, 0.92);
+  color: #fef08a;
+  font-size: 0.68rem;
+  font-weight: 900;
+  white-space: nowrap;
+}

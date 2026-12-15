@@ -878,4 +878,349 @@ if ($action === 'delete_video') {
     respondJson(200, ['ok' => true, 'deletedFiles' => $deleted]);
 }
 
+// ============================================================================
+// 10. MOTOR AO VIVO: DUELO DE FOFURAS (1 vs 2) + RANKING TOP PETS + QUIZ (A/B/C)
+// ============================================================================
+function loadGameState(string $rawDir): array {
+    $file = $rawDir . '/.live_games.json';
+    $default = [
+        'round' => null,
+        'leaderboard' => [],
+        'updatedAtMs' => (int)round(microtime(true) * 1000),
+    ];
+    if (!is_file($file)) {
+        return $default;
+    }
+    $data = json_decode((string)@file_get_contents($file), true);
+    if (!is_array($data)) {
+        return $default;
+    }
+    if (!isset($data['leaderboard']) || !is_array($data['leaderboard'])) {
+        $data['leaderboard'] = [];
+    }
+    return array_merge($default, $data);
+}
+
+function saveGameState(string $rawDir, array $state): void {
+    $state['updatedAtMs'] = (int)round(microtime(true) * 1000);
+    @file_put_contents(
+        $rawDir . '/.live_games.json',
+        json_encode($state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        LOCK_EX
+    );
+}
+
+function publicGamePayload(array $state): array {
+    $round = is_array($state['round'] ?? null) ? $state['round'] : null;
+    if ($round !== null) {
+        unset($round['voterHashes']);
+    }
+    $board = array_values(array_slice($state['leaderboard'] ?? [], 0, 10));
+    return [
+        'ok' => true,
+        'serverNowMs' => (int)round(microtime(true) * 1000),
+        'round' => $round,
+        'leaderboard' => $board,
+    ];
+}
+
+if ($action === 'game_state') {
+    $state = loadGameState($rawDir);
+    respondJson(200, publicGamePayload($state));
+}
+
+if ($action === 'start_round') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $body = readJsonBody();
+    $mode = (string)($body['mode'] ?? '');
+    if (!in_array($mode, ['duel', 'quiz'], true)) {
+        respondJson(400, ['ok' => false, 'error' => 'Modo inválido.']);
+    }
+
+    $nowMs = (int)round(microtime(true) * 1000);
+    $state = loadGameState($rawDir);
+    $cur = is_array($state['round'] ?? null) ? $state['round'] : null;
+
+    $idToken = getBearerToken();
+    $isAdminForce = $idToken !== '' && verifyFirebaseAdminToken($idToken) !== null;
+    if (!$isAdminForce && $cur !== null && empty($cur['finished']) && (($cur['endsAtMs'] ?? 0) - $nowMs) > 4000) {
+        respondJson(200, publicGamePayload($state));
+    }
+
+    $roundId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($body['roundId'] ?? ''));
+    if ($roundId === '' || strlen($roundId) > 48) {
+        $roundId = $mode . '_' . $nowMs;
+    }
+    $durationSec = max(8, min(60, (int)($body['durationSec'] ?? ($mode === 'duel' ? 40 : 15))));
+
+    if ($mode === 'duel') {
+        $p1 = is_array($body['pet1'] ?? null) ? $body['pet1'] : [];
+        $p2 = is_array($body['pet2'] ?? null) ? $body['pet2'] : [];
+        $p1Id = mb_substr(trim((string)($p1['id'] ?? 'pet1')), 0, 48);
+        $p2Id = mb_substr(trim((string)($p2['id'] ?? 'pet2')), 0, 48);
+        $p1Name = mb_substr(trim((string)($p1['petName'] ?? 'Pet 1')), 0, 28);
+        $p2Name = mb_substr(trim((string)($p2['petName'] ?? 'Pet 2')), 0, 28);
+        $p1City = mb_substr(trim((string)($p1['tutorCity'] ?? '')), 0, 36);
+        $p2City = mb_substr(trim((string)($p2['tutorCity'] ?? '')), 0, 36);
+
+        $themeTitle = mb_substr(trim((string)($body['themeTitle'] ?? '⚔️ Duelo de Fofuras')), 0, 60);
+        if ($themeTitle === '') {
+            $themeTitle = '⚔️ Duelo de Fofuras';
+        }
+
+        $p1Breed = mb_substr(trim((string)($p1['fighterBreed'] ?? 'Shih Tzu')), 0, 40);
+        $p2Breed = mb_substr(trim((string)($p2['fighterBreed'] ?? 'Shih Tzu')), 0, 40);
+        $p1Weight = mb_substr(trim((string)($p1['fighterWeight'] ?? '')), 0, 40);
+        $p2Weight = mb_substr(trim((string)($p2['fighterWeight'] ?? '')), 0, 40);
+
+        $state['round'] = [
+            'roundId' => $roundId,
+            'mode' => 'duel',
+            'themeTitle' => $themeTitle,
+            'startedAtMs' => $nowMs,
+            'endsAtMs' => $nowMs + ($durationSec * 1000),
+            'finished' => false,
+            'pet1' => ['id' => $p1Id, 'petName' => $p1Name, 'tutorCity' => $p1City, 'fighterBreed' => $p1Breed, 'fighterWeight' => $p1Weight],
+            'pet2' => ['id' => $p2Id, 'petName' => $p2Name, 'tutorCity' => $p2City, 'fighterBreed' => $p2Breed, 'fighterWeight' => $p2Weight],
+            'votes' => ['1' => 0, '2' => 0],
+            'recentVoters' => [],
+            'voterHashes' => [],
+        ];
+    } else {
+        $question = mb_substr(trim((string)($body['question'] ?? '')), 0, 180);
+        $opts = is_array($body['options'] ?? null) ? $body['options'] : [];
+        $optA = mb_substr(trim((string)($opts['A'] ?? $opts[0] ?? 'Opção A')), 0, 90);
+        $optB = mb_substr(trim((string)($opts['B'] ?? $opts[1] ?? 'Opção B')), 0, 90);
+        $optC = mb_substr(trim((string)($opts['C'] ?? $opts[2] ?? 'Opção C')), 0, 90);
+        $answer = strtoupper(trim((string)($body['answer'] ?? 'A')));
+        if (!in_array($answer, ['A', 'B', 'C'], true)) {
+            $answer = 'A';
+        }
+        $explain = mb_substr(trim((string)($body['explanation'] ?? '')), 0, 200);
+
+        $state['round'] = [
+            'roundId' => $roundId,
+            'mode' => 'quiz',
+            'startedAtMs' => $nowMs,
+            'endsAtMs' => $nowMs + ($durationSec * 1000),
+            'finished' => false,
+            'question' => $question,
+            'options' => ['A' => $optA, 'B' => $optB, 'C' => $optC],
+            'answer' => $answer,
+            'explanation' => $explain,
+            'votes' => ['A' => 0, 'B' => 0, 'C' => 0],
+            'firstCorrectAuthor' => '',
+            'recentVoters' => [],
+            'voterHashes' => [],
+        ];
+    }
+
+    saveGameState($rawDir, $state);
+    respondJson(200, publicGamePayload($state));
+}
+
+if ($action === 'cast_vote') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $body = readJsonBody();
+    $state = loadGameState($rawDir);
+    $round = is_array($state['round'] ?? null) ? $state['round'] : null;
+    $nowMs = (int)round(microtime(true) * 1000);
+
+    if ($round === null || !empty($round['finished']) || $nowMs > ((int)($round['endsAtMs'] ?? 0) + 3500)) {
+        respondJson(400, ['ok' => false, 'error' => 'A rodada de votação já encerrou. Aguarde a próxima!']);
+    }
+
+    $reqRoundId = (string)($body['roundId'] ?? '');
+    if ($reqRoundId !== '' && $reqRoundId !== (string)($round['roundId'] ?? '')) {
+        respondJson(400, ['ok' => false, 'error' => 'Rodada atualizada.']);
+    }
+
+    $choice = strtoupper(trim((string)($body['choice'] ?? '')));
+    $mode = (string)($round['mode'] ?? '');
+    if ($mode === 'duel' && !in_array($choice, ['1', '2'], true)) {
+        respondJson(400, ['ok' => false, 'error' => 'Escolha 1 ou 2 para votar.']);
+    }
+    if ($mode === 'quiz' && !in_array($choice, ['A', 'B', 'C'], true)) {
+        respondJson(400, ['ok' => false, 'error' => 'Escolha A, B ou C.']);
+    }
+
+    $idToken = getBearerToken();
+    $isAdminChatBridge = $idToken !== '' && verifyFirebaseAdminToken($idToken) !== null;
+    $chatAuthorId = trim((string)($body['chatAuthorId'] ?? ''));
+    $voterLabel = '';
+
+    if ($isAdminChatBridge && $chatAuthorId !== '') {
+        $voterHash = substr(hash('sha256', 'yt:' . $chatAuthorId . ':' . $round['roundId']), 0, 24);
+        $voterLabel = mb_substr(trim((string)($body['chatAuthorName'] ?? 'Chat YouTube')), 0, 26);
+    } else {
+        $deviceToken = substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($body['deviceToken'] ?? '')), 0, 36);
+        $ipHash = getClientIpHash();
+        $voterHash = substr(hash('sha256', 'web:' . $ipHash . ':' . $deviceToken . ':' . $round['roundId']), 0, 24);
+        $rawNick = mb_substr(trim((string)($body['voterName'] ?? '')), 0, 22);
+        $voterLabel = $rawNick !== '' ? $rawNick : 'Voto pelo Celular';
+    }
+
+    $hashes = is_array($round['voterHashes'] ?? null) ? $round['voterHashes'] : [];
+    if (in_array($voterHash, $hashes, true)) {
+        respondJson(200, array_merge(publicGamePayload($state), ['alreadyVoted' => true]));
+    }
+    $hashes[] = $voterHash;
+    if (count($hashes) > 600) {
+        $hashes = array_slice($hashes, -600);
+    }
+    $round['voterHashes'] = $hashes;
+    $round['votes'][$choice] = (int)($round['votes'][$choice] ?? 0) + 1;
+
+    $recent = is_array($round['recentVoters'] ?? null) ? $round['recentVoters'] : [];
+    $recent[] = ['name' => $voterLabel, 'choice' => $choice];
+    if (count($recent) > 6) {
+        $recent = array_slice($recent, -6);
+    }
+    $round['recentVoters'] = $recent;
+
+    if ($mode === 'quiz' && empty($round['firstCorrectAuthor']) && $choice === (string)($round['answer'] ?? '')) {
+        $round['firstCorrectAuthor'] = $voterLabel;
+    }
+
+    // Soma voto imediato também no Ranking Geral do Duelo de Fofuras
+    if ($mode === 'duel') {
+        $chosenPet = $choice === '1' ? ($round['pet1'] ?? null) : ($round['pet2'] ?? null);
+        if (is_array($chosenPet) && !empty($chosenPet['id'])) {
+            $board = is_array($state['leaderboard'] ?? null) ? $state['leaderboard'] : [];
+            $foundIdx = -1;
+            foreach ($board as $idx => $entry) {
+                if (($entry['petId'] ?? '') === $chosenPet['id']) {
+                    $foundIdx = $idx;
+                    break;
+                }
+            }
+            if ($foundIdx >= 0) {
+                $board[$foundIdx]['votes'] = (int)($board[$foundIdx]['votes'] ?? 0) + 1;
+                $board[$foundIdx]['petName'] = (string)($chosenPet['petName'] ?? $board[$foundIdx]['petName']);
+                if (!empty($chosenPet['tutorCity'])) {
+                    $board[$foundIdx]['tutorCity'] = (string)$chosenPet['tutorCity'];
+                }
+            } else {
+                $board[] = [
+                    'petId' => (string)$chosenPet['id'],
+                    'petName' => (string)($chosenPet['petName'] ?? 'Pet'),
+                    'tutorCity' => (string)($chosenPet['tutorCity'] ?? ''),
+                    'wins' => 0,
+                    'votes' => 1,
+                ];
+            }
+            usort($board, static function (array $a, array $b): int {
+                $wDiff = ((int)($b['wins'] ?? 0)) <=> ((int)($a['wins'] ?? 0));
+                if ($wDiff !== 0) {
+                    return $wDiff;
+                }
+                return ((int)($b['votes'] ?? 0)) <=> ((int)($a['votes'] ?? 0));
+            });
+            $state['leaderboard'] = array_slice($board, 0, 30);
+        }
+    }
+
+    $state['round'] = $round;
+    saveGameState($rawDir, $state);
+    respondJson(200, array_merge(publicGamePayload($state), ['votedChoice' => $choice]));
+}
+
+if ($action === 'finish_round') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $body = readJsonBody();
+    $state = loadGameState($rawDir);
+    $round = is_array($state['round'] ?? null) ? $state['round'] : null;
+    if ($round === null) {
+        respondJson(200, publicGamePayload($state));
+    }
+
+    $reqRoundId = (string)($body['roundId'] ?? '');
+    if ($reqRoundId !== '' && $reqRoundId !== (string)($round['roundId'] ?? '')) {
+        respondJson(200, publicGamePayload($state));
+    }
+
+    if (empty($round['finished'])) {
+        $round['finished'] = true;
+        if (($round['mode'] ?? '') === 'duel') {
+            $v1 = (int)($round['votes']['1'] ?? 0);
+            $v2 = (int)($round['votes']['2'] ?? 0);
+            $winners = [];
+            if ($v1 > $v2) {
+                $winners[] = $round['pet1'] ?? null;
+                $round['winnerSlot'] = '1';
+            } elseif ($v2 > $v1) {
+                $winners[] = $round['pet2'] ?? null;
+                $round['winnerSlot'] = '2';
+            } else {
+                $round['winnerSlot'] = 'tie';
+                if ($v1 > 0) {
+                    $winners[] = $round['pet1'] ?? null;
+                    $winners[] = $round['pet2'] ?? null;
+                }
+            }
+
+            $board = is_array($state['leaderboard'] ?? null) ? $state['leaderboard'] : [];
+            foreach ($winners as $wPet) {
+                if (!is_array($wPet) || empty($wPet['id'])) {
+                    continue;
+                }
+                $foundIdx = -1;
+                foreach ($board as $idx => $entry) {
+                    if (($entry['petId'] ?? '') === $wPet['id']) {
+                        $foundIdx = $idx;
+                        break;
+                    }
+                }
+                if ($foundIdx >= 0) {
+                    $board[$foundIdx]['wins'] = (int)($board[$foundIdx]['wins'] ?? 0) + 1;
+                    $board[$foundIdx]['petName'] = (string)($wPet['petName'] ?? $board[$foundIdx]['petName']);
+                } else {
+                    $board[] = [
+                        'petId' => (string)$wPet['id'],
+                        'petName' => (string)($wPet['petName'] ?? 'Pet'),
+                        'tutorCity' => (string)($wPet['tutorCity'] ?? ''),
+                        'wins' => 1,
+                        'votes' => max(1, $round['winnerSlot'] === '1' ? $v1 : $v2),
+                    ];
+                }
+            }
+            usort($board, static function (array $a, array $b): int {
+                $wDiff = ((int)($b['wins'] ?? 0)) <=> ((int)($a['wins'] ?? 0));
+                if ($wDiff !== 0) {
+                    return $wDiff;
+                }
+                return ((int)($b['votes'] ?? 0)) <=> ((int)($a['votes'] ?? 0));
+            });
+            $state['leaderboard'] = array_slice($board, 0, 30);
+        }
+        $state['round'] = $round;
+        saveGameState($rawDir, $state);
+    }
+
+    respondJson(200, publicGamePayload($state));
+}
+
+if ($action === 'reset_leaderboard') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        respondJson(405, ['ok' => false, 'error' => 'Método inválido.']);
+    }
+    $idToken = getBearerToken();
+    if (!verifyFirebaseAdminToken($idToken)) {
+        respondJson(403, ['ok' => false, 'error' => 'Apenas o administrador pode zerar o ranking.']);
+    }
+    $state = loadGameState($rawDir);
+    $state['leaderboard'] = [];
+    if (is_array($state['round'] ?? null)) {
+        $state['round']['finished'] = true;
+    }
+    saveGameState($rawDir, $state);
+    respondJson(200, publicGamePayload($state));
+}
+
 respondJson(400, ['ok' => false, 'error' => 'Ação desconhecida.']);

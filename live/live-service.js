@@ -42,7 +42,9 @@
     demoPets: "shihtzuz_live_demo_pets_v1",
     demoAlerts: "shihtzuz_live_demo_alerts_v1",
     demoSettings: "shihtzuz_live_demo_settings_v1",
-    demoAuth: "shihtzuz_live_demo_auth_v1"
+    demoAuth: "shihtzuz_live_demo_auth_v1",
+    demoGame: "shihtzuz_live_demo_game_v1",
+    voterDeviceToken: "shihtzuz_live_voter_tok_v1"
   };
 
   const CHANNEL_NAME = "shihtzuz_live_sync_v1";
@@ -107,6 +109,16 @@
         src.tickerCustomText !== undefined ? src.tickerCustomText : DEFAULT_TICKER_TEXT,
         240
       ),
+      duelEnabled: src.duelEnabled !== false,
+      duelMediaMode: src.duelMediaMode === "video15" ? "video15" : "static",
+      duelWorldStage: sanitizeText(src.duelWorldStage || "auto", 24) || "auto",
+      duelThemeTitle:
+        sanitizeText(src.duelThemeTitle || "⚔️ Duelo de Fofuras", 56) || "⚔️ Duelo de Fofuras",
+      quizEnabled: src.quizEnabled !== false,
+      intermissionEveryPets:
+        Number(src.intermissionEveryPets) >= 2 && Number(src.intermissionEveryPets) <= 12
+          ? Math.round(Number(src.intermissionEveryPets))
+          : 4,
       updatedAtMs: Number(src.updatedAtMs) || Date.now()
     };
   }
@@ -832,6 +844,25 @@
     if (partial.tickerCustomText !== undefined) {
       payload.tickerCustomText = sanitizeText(partial.tickerCustomText, 240);
     }
+    if (partial.duelEnabled !== undefined) {
+      payload.duelEnabled = Boolean(partial.duelEnabled);
+    }
+    if (partial.duelMediaMode !== undefined) {
+      payload.duelMediaMode = partial.duelMediaMode === "video15" ? "video15" : "static";
+    }
+    if (partial.duelWorldStage !== undefined) {
+      payload.duelWorldStage = sanitizeText(partial.duelWorldStage, 24) || "auto";
+    }
+    if (partial.duelThemeTitle !== undefined) {
+      payload.duelThemeTitle = sanitizeText(partial.duelThemeTitle, 56) || "⚔️ Duelo de Fofuras";
+    }
+    if (partial.quizEnabled !== undefined) {
+      payload.quizEnabled = Boolean(partial.quizEnabled);
+    }
+    if (partial.intermissionEveryPets !== undefined) {
+      const iep = Math.round(Number(partial.intermissionEveryPets) || 4);
+      payload.intermissionEveryPets = Math.min(12, Math.max(2, iep));
+    }
     await fb.fs.setDoc(ref, payload, { merge: true });
     return payload;
   }
@@ -962,6 +993,50 @@
     }
   };
 
+  const FIGHTER_PRESETS = {
+    breeds: [
+      "Shih Tzu",
+      "Vira-Lata Caramelo",
+      "SRD / Pet Resgatado",
+      "Gatinho(a)",
+      "Pinscher",
+      "Yorkshire",
+      "Lhasa Apso",
+      "Spitz / Lulu",
+      "Pug / Bulldog",
+      "Salsicha (Dachshund)",
+      "Poodle / Maltês",
+      "Golden / Labrador",
+      "Outra Raça"
+    ],
+    weights: [
+      "Até 3 kg (Peso Pena)",
+      "3 a 5 kg",
+      "5 a 7 kg",
+      "7 a 10 kg",
+      "10 a 18 kg",
+      "Acima de 18 kg (Peso Pesado)"
+    ],
+    skills: [
+      "🥰 Mordida de carinho",
+      "🦷 Mordida no desconhecido",
+      "🔊 Late alto pra tudo",
+      "💦 Faz xixi dentro de casa",
+      "💩 Faz cocô dentro de casa",
+      "🙈 Come cocô (clássico!)",
+      "🍖 Rouba petisco e corre",
+      "🛋️ Dono do sofá e da cama",
+      "🧦 Destruidor de chinelo",
+      "👀 Olhar pidão no almoço"
+    ]
+  };
+
+  function sanitizePresetValue(val, allowedList, fallbackVal) {
+    const clean = sanitizeText(val, 48);
+    if (allowedList.indexOf(clean) >= 0) return clean;
+    return fallbackVal || "";
+  }
+
   function sanitizeText(str, maxLen) {
     return String(str || "")
       .replace(/\s+/g, " ")
@@ -983,6 +1058,15 @@
     const curiositySleep = sanitizeText(input.curiositySleep, 45);
     const curiosityLove = sanitizeText(input.curiosityLove, 45);
     const curiosityVibe = sanitizeText(input.curiosityVibe, 45);
+    const fighterBreed = sanitizePresetValue(input.fighterBreed, FIGHTER_PRESETS.breeds, "Shih Tzu");
+    const fighterWeight = sanitizePresetValue(input.fighterWeight, FIGHTER_PRESETS.weights, "5 a 7 kg");
+    const fighterSkill1 = sanitizePresetValue(
+      input.fighterSkill1,
+      FIGHTER_PRESETS.skills,
+      "🥰 Mordida de carinho"
+    );
+    let fighterSkill2 = sanitizePresetValue(input.fighterSkill2, FIGHTER_PRESETS.skills, "");
+    if (fighterSkill2 === fighterSkill1) fighterSkill2 = "";
     const message = sanitizeText(input.message, 90);
     const authorized = input.authorized === true;
     const photoData = String(input.photoData || "");
@@ -1032,6 +1116,10 @@
         curiositySleep: curiositySleep,
         curiosityLove: curiosityLove,
         curiosityVibe: curiosityVibe,
+        fighterBreed: fighterBreed,
+        fighterWeight: fighterWeight,
+        fighterSkill1: fighterSkill1,
+        fighterSkill2: fighterSkill2,
         message: message,
         authorized: true,
         photoData: photoData,
@@ -1089,7 +1177,21 @@
       createdAtMs: now,
       approvedAtMs: null
     };
-    const docRef = await fb.fs.addDoc(colRef, docData);
+    let docRef;
+    try {
+      docRef = await fb.fs.addDoc(colRef, docData);
+    } catch (err) {
+      if (err && /permission|insufficient/i.test(String(err.message || ""))) {
+        const legacyDoc = Object.assign({}, docData);
+        delete legacyDoc.fighterBreed;
+        delete legacyDoc.fighterWeight;
+        delete legacyDoc.fighterSkill1;
+        delete legacyDoc.fighterSkill2;
+        docRef = await fb.fs.addDoc(colRef, legacyDoc);
+      } else {
+        throw err;
+      }
+    }
     recordSubmissionCooldown();
     return Object.assign({ id: docRef.id }, docData);
   }
@@ -1108,6 +1210,27 @@
     const photosList = [p1, p2, p3].filter(function (x) {
       return x.indexOf("data:image/") === 0;
     });
+    let hash = 0;
+    const hSeed = String(id || d.petName || "pet");
+    for (let hi = 0; hi < hSeed.length; hi++) hash = (hash * 31 + hSeed.charCodeAt(hi)) >>> 0;
+    const fBreed =
+      FIGHTER_PRESETS.breeds.indexOf(d.fighterBreed) >= 0 ? String(d.fighterBreed) : "Shih Tzu";
+    const fWeight =
+      FIGHTER_PRESETS.weights.indexOf(d.fighterWeight) >= 0
+        ? String(d.fighterWeight)
+        : FIGHTER_PRESETS.weights[1 + (hash % 3)];
+    const fSkill1 =
+      FIGHTER_PRESETS.skills.indexOf(d.fighterSkill1) >= 0
+        ? String(d.fighterSkill1)
+        : FIGHTER_PRESETS.skills[hash % FIGHTER_PRESETS.skills.length];
+    let fSkill2 =
+      FIGHTER_PRESETS.skills.indexOf(d.fighterSkill2) >= 0
+        ? String(d.fighterSkill2)
+        : d.fighterSkill1
+        ? ""
+        : FIGHTER_PRESETS.skills[(hash + 3) % FIGHTER_PRESETS.skills.length];
+    if (fSkill2 === fSkill1) fSkill2 = "";
+
     return {
       id: id,
       petName: String(d.petName || "Pet"),
@@ -1117,6 +1240,10 @@
       curiositySleep: String(d.curiositySleep || ""),
       curiosityLove: String(d.curiosityLove || ""),
       curiosityVibe: String(d.curiosityVibe || ""),
+      fighterBreed: fBreed,
+      fighterWeight: fWeight,
+      fighterSkill1: fSkill1,
+      fighterSkill2: fSkill2,
       message: String(d.message || ""),
       authorized: Boolean(d.authorized),
       photoData: p1,
@@ -1970,7 +2097,7 @@
      ALERTAS EM TEMPO REAL NO OBS (NOVOS INSCRITOS, SUPER CHAT, MEMBROS E PIX)
      ========================================================================== */
   async function triggerLiveAlert(input) {
-    const allowedTypes = ["subscriber", "superchat", "pix", "member", "reaction"];
+    const allowedTypes = ["subscriber", "superchat", "pix", "member", "reaction", "duel_now", "quiz_now"];
     const type = allowedTypes.indexOf(input.type) >= 0 ? input.type : "superchat";
     const modAuthor = moderateAlertText(input.authorName || "Inscrito do Canal", 45);
     const authorName = modAuthor.hadBlockedContent ? "Apoiador do Canal" : (modAuthor.text || "Inscrito do Canal");
@@ -2092,6 +2219,348 @@
     };
   }
 
+  /* ==========================================================================
+     BANCO DE PERGUNTAS QUIZ PET (100% EDUCATIVO & SEGURO P/ DIRETRIZES YOUTUBE)
+     + CLIENTE DO DUELO DE FOFURAS & RANKING TOP PETS
+     ========================================================================== */
+  const LIVE_QUIZ_BANK = [
+    {
+      q: "Qual destas frutas o cachorro NUNCA pode comer por ser tóxica aos rins?",
+      A: "Maçã sem sementes",
+      B: "Uva (e uva-passa)",
+      C: "Banana madura",
+      ans: "B",
+      exp: "Uvas e passas podem causar insuficiência renal aguda em cães!"
+    },
+    {
+      q: "Qual é o sentido mais poderoso e desenvolvido dos cachorros?",
+      A: "Visão noturna",
+      B: "Paladar para doces",
+      C: "Olfato (faro)",
+      ans: "C",
+      exp: "O olfato canino é até 100 mil vezes mais sensível que o humano!"
+    },
+    {
+      q: "De qual região do mundo surgiram os ancestrais da raça Shih Tzu?",
+      A: "Tibete e China Imperial",
+      B: "Escócia e Inglaterra",
+      C: "Egito Antigo",
+      ans: "A",
+      exp: "O nome Shih Tzu significa 'Pequeno Leão' e eles viviam nos palácios imperiais!"
+    },
+    {
+      q: "Por que os cachorros giram em círculos antes de deitar para dormir?",
+      A: "Para esticar a coluna",
+      B: "Instinto ancestral de ajeitar o ninho e checar o redor",
+      C: "Porque estão com frio nas patas",
+      ans: "B",
+      exp: "Na natureza, os ancestrais amassavam a grama para afastar insetos e dormir seguros!"
+    },
+    {
+      q: "Por onde os cães eliminam a maior parte do calor quando estão ofegantes?",
+      A: "Pelos ouvidos e cauda",
+      B: "Pela respiração (língua) e coxins das patinhas",
+      C: "Suando pelas costas como humanos",
+      ans: "B",
+      exp: "Cães quase não suam pela pele: regulam o calor ofegando e pelas almofadinhas das patas!"
+    },
+    {
+      q: "O que significa quando um gato pisca bem devagar olhando para você?",
+      A: "Confiança total e 'beijo de carinho' felino",
+      B: "Sono atrasado",
+      C: "Irritação com a luz",
+      ans: "A",
+      exp: "O piscar lento é o famoso 'sorriso do gato', sinal máximo de afeto e paz!"
+    },
+    {
+      q: "Por que o chocolate é proibido para cães e gatos?",
+      A: "Porque dá cárie rápida",
+      B: "Contém teobromina, substância tóxica que eles não metabolizam",
+      C: "Apenas deixa o pelo oleoso",
+      ans: "B",
+      exp: "A teobromina do cacau afeta coração e sistema nervoso dos pets — nunca ofereça!"
+    },
+    {
+      q: "Como cada cachorro pode ser identificado de forma única, igual à nossa digital?",
+      A: "Pelo desenho do focinho (trufa nasal)",
+      B: "Pelo tamanho das unhas",
+      C: "Pelo formato dos caninos",
+      ans: "A",
+      exp: "As linhas do focinho de cada cão e gato são únicas no mundo, igual impressão digital!"
+    },
+    {
+      q: "Quando o cachorro mostra a barriga deitado de costas para o tutor, geralmente indica:",
+      A: "Dor nas patas traseiras",
+      B: "Confiança, relaxamento e pedido de carinho",
+      C: "Vontade de beber água",
+      ans: "B",
+      exp: "Expor a barriga mostra que o pet se sente 100% seguro ao seu lado!"
+    },
+    {
+      q: "Quantas horas por dia, em média, um cachorro adulto saudável costuma dormir ou cochilar?",
+      A: "Apenas 5 a 6 horas",
+      B: "Cerca de 12 a 14 horas por dia",
+      C: "22 horas seguidas",
+      ans: "B",
+      exp: "Cães adultos tiram vários cochilos somando 12 a 14h (e filhotes chegam a 18h)!"
+    },
+    {
+      q: "Para que servem os bigodes (vibrissas) dos gatos e cachorros?",
+      A: "Sensores táteis de espaço e correntes de ar",
+      B: "Apenas enfeite da pelagem",
+      C: "Proteger contra pulgas",
+      ans: "A",
+      exp: "As vibrissas funcionam como radares super sensíveis — nunca devem ser cortadas!"
+    },
+    {
+      q: "Qual o horário mais seguro para passear com o pet em dias muito quentes?",
+      A: "Ao meio-dia no sol forte",
+      B: "Bem cedinho (antes das 9h) ou após as 17h",
+      C: "Entre 13h e 15h",
+      ans: "B",
+      exp: "O asfalto quente pode queimar os coxins das patinhas — faça sempre o teste dos 5 segundos com a mão!"
+    },
+    {
+      q: "Os cachorros enxergam o mundo apenas em preto e branco?",
+      A: "Sim, zero cores",
+      B: "Não! Eles enxergam tons de azul e amarelo",
+      C: "Eles enxergam mais cores que os humanos",
+      ans: "B",
+      exp: "Cães distinguem muito bem azul e amarelo, por isso adoram brinquedos nessas cores!"
+    },
+    {
+      q: "Qual tempero comum da cozinha humana faz mal para o sangue de cães e gatos?",
+      A: "Cebola e alho",
+      B: "Cenoura cozida",
+      C: "Abóbora cozida sem sal",
+      ans: "A",
+      exp: "Cebola e alho oxidam os glóbulos vermelhos dos pets e causam anemia!"
+    },
+    {
+      q: "O famoso 'Vira-Lata Caramelo' (SRD) costuma ter qual grande vantagem genética?",
+      A: "Não precisa tomar vacinas",
+      B: "Alta diversidade genética e ótima resistência",
+      C: "Nasce sabendo falar",
+      ans: "B",
+      exp: "A mistura genética reduz doenças hereditárias — mas vacinas e check-up continuam essenciais!"
+    },
+    {
+      q: "Por que muitos cães inclinam a cabecinha para o lado quando falamos com eles?",
+      A: "Para captar melhor o tom da voz e ver nossa expressão",
+      B: "Porque estão com água na orelha",
+      C: "Para pedir banho",
+      ans: "A",
+      exp: "Inclinar a cabeça ajuda a localizar o som e enxergar nosso sorriso além do focinho!"
+    },
+    {
+      q: "Na raça Shih Tzu, qual cuidado diário ajuda a evitar nós na pelagem longa?",
+      A: "Escovação suave regular e hidratação",
+      B: "Dar banho com detergente",
+      C: "Deixar o pelo molhado no vento",
+      ans: "A",
+      exp: "Escovar com carinho mantém o pelo sedoso, ventilado e vira um momento de vínculo com o pet!"
+    },
+    {
+      q: "O ronronar dos gatos serve apenas para demonstrar alegria?",
+      A: "Sim, só quando comem sachê",
+      B: "Não: além de prazer, a frequência do ronronar ajuda a acalmar e recuperar o corpo",
+      C: "É sinal de gripe",
+      ans: "B",
+      exp: "As vibrações entre 25 e 150 Hz liberam endorfina e ajudam até na recuperação óssea e muscular!"
+    },
+    {
+      q: "Cachorros sonham enquanto dormem e mexem as patinhas?",
+      A: "Sim! Eles têm fase REM e sonham com passeios e donos",
+      B: "Não, cães nunca sonham",
+      C: "Só sonham depois dos 10 anos",
+      ans: "A",
+      exp: "Estudos mostram que o cérebro canino entra em sono REM e revive momentos do dia com a família!"
+    },
+    {
+      q: "Qual destes petiscos naturais (sem tempero e sem sementes) é seguro em pedacinhos para a maioria dos cães?",
+      A: "Cenoura crua ou cozida",
+      B: "Abacate com caroço",
+      C: "Bombom ao leite",
+      ans: "A",
+      exp: "Cenoura em pedacinhos é leve, crocante e adorada por muitos cães!"
+    }
+  ];
+
+  function getVoterDeviceToken() {
+    try {
+      let tok = localStorage.getItem(STORAGE_KEYS.voterDeviceToken);
+      if (!tok || tok.length < 8) {
+        tok = "v_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(STORAGE_KEYS.voterDeviceToken, tok);
+      }
+      return tok;
+    } catch (e) {
+      return "v_anon";
+    }
+  }
+
+  function readDemoGameState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.demoGame);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { ok: true, serverNowMs: Date.now(), round: null, leaderboard: [] };
+  }
+
+  function writeDemoGameState(next) {
+    const payload = Object.assign({ ok: true, serverNowMs: Date.now() }, next);
+    try {
+      localStorage.setItem(STORAGE_KEYS.demoGame, JSON.stringify(payload));
+    } catch (e) {}
+    if (demoBus) demoBus.postMessage({ type: "game" });
+    return payload;
+  }
+
+  async function fetchGameState() {
+    if (!isFirebaseConfigured()) {
+      return readDemoGameState();
+    }
+    const resp = await fetch(resolveVideoApiUrl() + "?action=game_state", { cache: "no-store" });
+    const data = await resp.json().catch(function () { return null; });
+    if (!resp.ok || !data || !data.ok) {
+      return { ok: false, serverNowMs: Date.now(), round: null, leaderboard: [] };
+    }
+    return data;
+  }
+
+  async function startInteractiveRound(spec, forceWithAdmin) {
+    const nowMs = Date.now();
+    if (!isFirebaseConfigured()) {
+      const cur = readDemoGameState();
+      const dur = Math.max(8, Math.min(60, Number(spec.durationSec) || (spec.mode === "duel" ? 40 : 15)));
+      const round = spec.mode === "duel"
+        ? {
+            roundId: spec.roundId || "duel_" + nowMs,
+            mode: "duel",
+            startedAtMs: nowMs,
+            endsAtMs: nowMs + dur * 1000,
+            finished: false,
+            themeTitle: sanitizeText(spec.themeTitle || "⚔️ Duelo de Fofuras", 56),
+            pet1: spec.pet1,
+            pet2: spec.pet2,
+            votes: { "1": 0, "2": 0 },
+            recentVoters: []
+          }
+        : {
+            roundId: spec.roundId || "quiz_" + nowMs,
+            mode: "quiz",
+            startedAtMs: nowMs,
+            endsAtMs: nowMs + dur * 1000,
+            finished: false,
+            question: spec.question,
+            options: spec.options,
+            answer: spec.answer,
+            explanation: spec.explanation,
+            votes: { A: 0, B: 0, C: 0 },
+            firstCorrectAuthor: "",
+            recentVoters: []
+          };
+      return writeDemoGameState({ round: round, leaderboard: cur.leaderboard || [] });
+    }
+
+    const headers = { "Content-Type": "application/json" };
+    if (forceWithAdmin) {
+      try {
+        const tok = await getAdminIdToken(false);
+        if (tok) headers.Authorization = "Bearer " + tok;
+      } catch (e) {}
+    }
+    const resp = await fetch(resolveVideoApiUrl() + "?action=start_round", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(spec)
+    });
+    const data = await resp.json().catch(function () { return null; });
+    return data && data.ok ? data : { ok: false };
+  }
+
+  async function castInteractiveVote(voteInput) {
+    const choice = String(voteInput.choice || "").trim().toUpperCase();
+    if (!isFirebaseConfigured()) {
+      const cur = readDemoGameState();
+      if (!cur.round || cur.round.finished) throw new Error("A rodada já encerrou.");
+      cur.round.votes[choice] = (Number(cur.round.votes[choice]) || 0) + 1;
+      cur.round.recentVoters = (cur.round.recentVoters || []).concat([
+        { name: voteInput.chatAuthorName || voteInput.voterName || "Inscrito", choice: choice }
+      ]).slice(-6);
+      if (cur.round.mode === "quiz" && !cur.round.firstCorrectAuthor && choice === cur.round.answer) {
+        cur.round.firstCorrectAuthor = voteInput.chatAuthorName || "Inscrito";
+      }
+      return writeDemoGameState(cur);
+    }
+
+    const headers = { "Content-Type": "application/json" };
+    if (voteInput.useAdminToken) {
+      try {
+        const tok = await getAdminIdToken(false);
+        if (tok) headers.Authorization = "Bearer " + tok;
+      } catch (e) {}
+    }
+    const resp = await fetch(resolveVideoApiUrl() + "?action=cast_vote", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({
+        roundId: voteInput.roundId || "",
+        choice: choice,
+        deviceToken: getVoterDeviceToken(),
+        voterName: sanitizeText(voteInput.voterName || "", 22),
+        chatAuthorId: voteInput.chatAuthorId || "",
+        chatAuthorName: sanitizeText(voteInput.chatAuthorName || "", 26)
+      })
+    });
+    const data = await resp.json().catch(function () { return null; });
+    if (!resp.ok || !data || !data.ok) {
+      throw new Error((data && data.error) || "Não foi possível registrar seu voto agora.");
+    }
+    return data;
+  }
+
+  async function finishInteractiveRound(roundId) {
+    if (!isFirebaseConfigured()) {
+      const cur = readDemoGameState();
+      if (cur.round && !cur.round.finished) {
+        cur.round.finished = true;
+        if (cur.round.mode === "duel") {
+          const v1 = Number(cur.round.votes["1"]) || 0;
+          const v2 = Number(cur.round.votes["2"]) || 0;
+          cur.round.winnerSlot = v1 > v2 ? "1" : v2 > v1 ? "2" : "tie";
+        }
+      }
+      return writeDemoGameState(cur);
+    }
+
+    const resp = await fetch(resolveVideoApiUrl() + "?action=finish_round", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ roundId: roundId || "" })
+    });
+    const data = await resp.json().catch(function () { return null; });
+    return data && data.ok ? data : { ok: false };
+  }
+
+  async function resetInteractiveLeaderboard() {
+    if (!isFirebaseConfigured()) {
+      const cur = readDemoGameState();
+      cur.leaderboard = [];
+      return writeDemoGameState(cur);
+    }
+    const tok = await getAdminIdToken(false);
+    const resp = await fetch(resolveVideoApiUrl() + "?action=reset_leaderboard", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {})
+    });
+    const data = await resp.json().catch(function () { return null; });
+    if (!resp.ok || !data || !data.ok) {
+      throw new Error((data && data.error) || "Erro ao zerar ranking.");
+    }
+    return data;
+  }
+
   function formatTimeHHMM(ms) {
     if (!ms) return "--:--";
     try {
@@ -2109,6 +2578,7 @@
     socialNetworks: SOCIAL_NETWORKS,
     photoAnimStyles: PHOTO_ANIM_STYLES,
     petCuriosities: PET_CURIOSITIES,
+    fighterPresets: FIGHTER_PRESETS,
     getSocialMeta: getSocialMeta,
     normalizeSocialHandle: normalizeSocialHandle,
     isFirebaseConfigured: isFirebaseConfigured,
@@ -2141,6 +2611,12 @@
     signOutAdmin: signOutAdmin,
     triggerLiveAlert: triggerLiveAlert,
     subscribeLiveAlerts: subscribeLiveAlerts,
+    quizBank: LIVE_QUIZ_BANK,
+    fetchGameState: fetchGameState,
+    startInteractiveRound: startInteractiveRound,
+    castInteractiveVote: castInteractiveVote,
+    finishInteractiveRound: finishInteractiveRound,
+    resetInteractiveLeaderboard: resetInteractiveLeaderboard,
     renderQrSvg: renderQrSvg,
     formatTimeHHMM: formatTimeHHMM
   };
