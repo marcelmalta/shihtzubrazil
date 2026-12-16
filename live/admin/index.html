@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=19">
+  <link rel="stylesheet" href="../live.css?v=21">
 </head>
 <body>
 
@@ -254,11 +254,11 @@
               type="number"
               id="intermissionEveryPetsInput"
               class="admin-yt-input"
-              min="2"
+              min="1"
               max="12"
               style="flex:0 1 165px;"
               title="Quantos pets passam antes de entrar Duelo ou Quiz"
-              placeholder="A cada X pets (4)"
+              placeholder="A cada X pets (2)"
             >
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
@@ -452,8 +452,8 @@
 
   <div id="adminToast" class="live-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="../live-config.js?v=19"></script>
-  <script src="../live-service.js?v=19"></script>
+  <script src="../live-config.js?v=21"></script>
+  <script src="../live-service.js?v=21"></script>
   <script>
     (function () {
       "use strict";
@@ -646,7 +646,7 @@
           els.duelThemeTitleInput.value = state.settings.duelThemeTitle || "⚔️ Duelo de Fofuras";
         }
         if (document.activeElement !== els.intermissionEveryPetsInput) {
-          els.intermissionEveryPetsInput.value = String(state.settings.intermissionEveryPets || 4);
+          els.intermissionEveryPetsInput.value = String(state.settings.intermissionEveryPets || 2);
         }
 
         const goalOn = state.settings.goalEnabled !== false;
@@ -1518,7 +1518,7 @@
             duelMediaMode: els.duelMediaModeSelect.value === "video15" ? "video15" : "static",
             duelWorldStage: els.duelWorldStageSelect.value || "auto",
             duelThemeTitle: els.duelThemeTitleInput.value.trim() || "⚔️ Duelo de Fofuras",
-            intermissionEveryPets: Math.min(12, Math.max(2, Number(els.intermissionEveryPetsInput.value) || 4)),
+            intermissionEveryPets: Math.min(12, Math.max(1, Number(els.intermissionEveryPetsInput.value) || 2)),
             goalTitle: els.goalTitleInput.value.trim() || "🎯 Meta da Live: Pets no Telão",
             goalManualCurrent: Number(els.goalManualCurrentInput.value) || 0,
             goalTarget: Math.max(1, Number(els.goalTargetInput.value) || 15),

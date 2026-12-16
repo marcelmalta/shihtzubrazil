@@ -1,11 +1,14 @@
-# Desativa cache de HTML/JS/CSS no LiteSpeed (Hostinger) para /live, /live/admin e /live/tela
+# Desativa cache de HTML/JS/CSS no Chrome e no LiteSpeed (Hostinger) para /live, /live/admin e /live/tela
 DirectoryIndex index.html
 
 <IfModule mod_headers.c>
+  Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  Header set Pragma "no-cache"
   Header set X-LiteSpeed-Cache-Control "no-cache"
 
   <FilesMatch "\.(png|jpg|jpeg|webp|svg|ico|mp4|webm|mov)$">
     Header set Cache-Control "public, max-age=604800"
+    Header unset Pragma
     Header unset X-LiteSpeed-Cache-Control
   </FilesMatch>
 </IfModule>

@@ -116,9 +116,9 @@
         sanitizeText(src.duelThemeTitle || "⚔️ Duelo de Fofuras", 56) || "⚔️ Duelo de Fofuras",
       quizEnabled: src.quizEnabled !== false,
       intermissionEveryPets:
-        Number(src.intermissionEveryPets) >= 2 && Number(src.intermissionEveryPets) <= 12
+        Number(src.intermissionEveryPets) >= 1 && Number(src.intermissionEveryPets) <= 12
           ? Math.round(Number(src.intermissionEveryPets))
-          : 4,
+          : 2,
       updatedAtMs: Number(src.updatedAtMs) || Date.now()
     };
   }
