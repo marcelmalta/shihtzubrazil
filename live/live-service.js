@@ -996,6 +996,10 @@
   const FIGHTER_PRESETS = {
     breeds: [
       "Shih Tzu",
+      "Shih Tzu • Preto e Branco",
+      "Shih Tzu • Dourado/Branco",
+      "Shih Tzu • Branquinho",
+      "Shih Tzu • Pretinho",
       "Vira-Lata Caramelo",
       "SRD / Pet Resgatado",
       "Gatinho(a)",

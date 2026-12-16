@@ -4461,3 +4461,7 @@ html.obs-transparent .obs-ambient-layer {
   text-transform: uppercase;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
 }
+
+.sf-sprite-img.is-mirror-2p {
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px rgba(244, 63, 94, 0.72));
+}

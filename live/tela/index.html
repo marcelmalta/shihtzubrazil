@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=21">
+  <link rel="stylesheet" href="../live.css?v=22">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -387,8 +387,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=21"></script>
-  <script src="../live-service.js?v=21"></script>
+  <script src="../live-config.js?v=22"></script>
+  <script src="../live-service.js?v=22"></script>
   <script>
     (function () {
       "use strict";
@@ -1143,20 +1143,140 @@
 
       const FIGHTER_SPRITES = {
         shihtzu: "../assets/fighters/fighter-shihtzu.webp",
+        shihtzuPb: "../assets/fighters/fighter-shihtzu-pb.webp",
+        shihtzuBranco: "../assets/fighters/fighter-shihtzu-branco.webp",
+        shihtzuPreto: "../assets/fighters/fighter-shihtzu-preto.webp",
         caramelo: "../assets/fighters/fighter-caramelo.webp",
         gato: "../assets/fighters/fighter-gato.webp",
         guard: "../assets/fighters/fighter-guard.webp"
       };
 
-      function resolveFighterSpriteForPet(pet) {
+      const petCoatCache = new Map();
+
+      function analyzePhotoCoatPalette(photoSrc) {
+        return new Promise(function (resolve) {
+          if (!photoSrc) {
+            resolve("dourado");
+            return;
+          }
+          const cacheKey = photoSrc.length > 140 ? photoSrc.slice(0, 140) + ":" + photoSrc.length : photoSrc;
+          if (petCoatCache.has(cacheKey)) {
+            resolve(petCoatCache.get(cacheKey));
+            return;
+          }
+          const img = new Image();
+          if (!/^data:/i.test(photoSrc)) {
+            img.crossOrigin = "anonymous";
+          }
+          const timer = setTimeout(function () {
+            resolve("dourado");
+          }, 1800);
+
+          img.onload = function () {
+            clearTimeout(timer);
+            try {
+              const cv = document.createElement("canvas");
+              cv.width = 48;
+              cv.height = 48;
+              const ctx = cv.getContext("2d", { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, 48, 48);
+              const data = ctx.getImageData(0, 0, 48, 48).data;
+
+              let total = 0;
+              let jetBlack = 0;
+              let dark = 0;
+              let brightWhite = 0;
+              let warmTan = 0;
+
+              for (let y = 7; y <= 41; y++) {
+                for (let x = 9; x <= 39; x++) {
+                  const idx = (y * 48 + x) * 4;
+                  const r = data[idx];
+                  const g = data[idx + 1];
+                  const b = data[idx + 2];
+                  const a = data[idx + 3];
+                  if (a < 128) continue;
+
+                  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                  // Ignora grama/folhagem verde e céu azul intenso ao fundo da foto do pet
+                  if (g > r * 1.09 && g > b * 1.13) continue;
+                  if (b > r * 1.24 && b > g * 1.08 && luma > 92) continue;
+
+                  const maxC = Math.max(r, g, b);
+                  const minC = Math.min(r, g, b);
+                  const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+
+                  total += 1;
+                  if (luma < 68 && sat < 0.36) jetBlack += 1;
+                  if (luma < 82) dark += 1;
+                  if (luma > 152 && sat < 0.30) brightWhite += 1;
+                  if (r - b >= 28 && r > g && sat >= 0.23 && luma >= 65 && luma <= 212) warmTan += 1;
+                }
+              }
+
+              let coat = "dourado";
+              if (total >= 40) {
+                const jetR = jetBlack / total;
+                const darkR = dark / total;
+                const whiteR = brightWhite / total;
+                const warmR = warmTan / total;
+
+                if (darkR >= 0.44 && whiteR < 0.11 && warmR < 0.22) {
+                  coat = "preto";
+                } else if (whiteR >= 0.46 && jetR < 0.07 && warmR < 0.23) {
+                  coat = "branco";
+                } else if ((jetR >= 0.075 && whiteR >= 0.09) || (darkR >= 0.16 && whiteR >= 0.14 && warmR < darkR + whiteR)) {
+                  coat = "pb";
+                } else if (warmR >= 0.50 && whiteR < 0.10 && jetR < 0.06) {
+                  coat = "caramelo_puro";
+                }
+              }
+              petCoatCache.set(cacheKey, coat);
+              resolve(coat);
+            } catch (e) {
+              resolve("dourado");
+            }
+          };
+          img.onerror = function () {
+            clearTimeout(timer);
+            resolve("dourado");
+          };
+          img.src = photoSrc;
+        });
+      }
+
+      async function resolveFighterSpriteAsync(pet) {
+        if (pet && pet.customSpriteUrl) return pet.customSpriteUrl;
         const b = String(((pet && pet.fighterBreed) || "") + " " + ((pet && pet.petName) || "")).toLowerCase();
         if (b.indexOf("gat") >= 0) return FIGHTER_SPRITES.gato;
-        if (b.indexOf("caramelo") >= 0 || b.indexOf("srd") >= 0 || b.indexOf("resgat") >= 0 || b.indexOf("salsicha") >= 0 || b.indexOf("golden") >= 0) {
+        if (
+          b.indexOf("caramelo") >= 0 ||
+          b.indexOf("vira-lata") >= 0 ||
+          b.indexOf("srd") >= 0 ||
+          b.indexOf("resgat") >= 0 ||
+          b.indexOf("salsicha") >= 0 ||
+          b.indexOf("golden") >= 0
+        ) {
           return FIGHTER_SPRITES.caramelo;
         }
         if (b.indexOf("pinscher") >= 0 || b.indexOf("pug") >= 0 || b.indexOf("bulldog") >= 0 || b.indexOf("outra") >= 0) {
           return FIGHTER_SPRITES.guard;
         }
+        if (b.indexOf("preto e branco") >= 0 || b.indexOf("panda") >= 0 || b.indexOf("frajola") >= 0) {
+          return FIGHTER_SPRITES.shihtzuPb;
+        }
+        if (b.indexOf("branquinho") >= 0 || b.indexOf("neve") >= 0 || b.indexOf("maltês") >= 0 || b.indexOf("poodle") >= 0) {
+          return FIGHTER_SPRITES.shihtzuBranco;
+        }
+        if (b.indexOf("pretinho") >= 0 || b.indexOf("escuro") >= 0) {
+          return FIGHTER_SPRITES.shihtzuPreto;
+        }
+
+        // Analisa automaticamente as cores reais da foto enviada do pet (zero custo de IA!)
+        const coat = await analyzePhotoCoatPalette(pet && pet.photoData);
+        if (coat === "pb") return FIGHTER_SPRITES.shihtzuPb;
+        if (coat === "branco") return FIGHTER_SPRITES.shihtzuBranco;
+        if (coat === "preto") return FIGHTER_SPRITES.shihtzuPreto;
         return FIGHTER_SPRITES.shihtzu;
       }
 
@@ -1374,8 +1494,12 @@
         const themeTitle = state.settings.duelThemeTitle || "⚔️ Duelo de Fofuras";
 
         const worldStage = pickWorldStage();
-        const sprite1Src = resolveFighterSpriteForPet(pet1);
-        const sprite2Src = resolveFighterSpriteForPet(pet2);
+        const resolvedSprites = await Promise.all([
+          resolveFighterSpriteAsync(pet1),
+          resolveFighterSpriteAsync(pet2)
+        ]);
+        const sprite1Src = resolvedSprites[0];
+        const sprite2Src = resolvedSprites[1];
         await Promise.all([
           preloadPhoto(pet1.photoData),
           preloadPhoto(pet2.photoData),
@@ -1425,7 +1549,8 @@
         els.duelSprite1.src = sprite1Src;
         els.duelSprite2.src = sprite2Src;
         els.duelSprite1.className = "sf-sprite-img sf-sprite-img--1";
-        els.duelSprite2.className = "sf-sprite-img sf-sprite-img--2";
+        els.duelSprite2.className =
+          "sf-sprite-img sf-sprite-img--2" + (sprite1Src === sprite2Src ? " is-mirror-2p" : "");
 
         // Sempre carrega foto estática limpa e ficha Street Fighter dos dois competidores
         els.duelBlur1.src = pet1.photoData;

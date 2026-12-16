@@ -28,9 +28,13 @@ Documento técnico das próximas evoluções planejadas para a **Live Automátic
 
 ---
 
-## 🏆 Fase 3 (Anotada — Cadastro de Tutores, Perfil & Ranking Semanal/Mensal)
-- **Login Social no Firebase Auth** (Entrar com Google em 1 toque no celular).
-- **Perfil do Pet & Coleção**:
-  - Histórico de vitórias, votos recebidos, card colecionável com o Bonequinho IA do pet para compartilhar nos Stories/WhatsApp (trazendo tráfego viral orgânico para a Live!).
+## 🏆 Fase 3 (Anotada — Login Anti-Robô, Perfil do Tutor & Barra de Energia / Cooldown)
+- **Blindagem Anti-Robô no Banco de Dados (Firebase Auth + Firestore Rules)**:
+  - Exigir `request.auth != null && request.auth.token.email_verified == true` no `allow create` de `live_pets` barra **100% dos bots e scripts automatizados** direto na borda do Google Cloud antes de gravar qualquer dado no Firestore (gratuito até 50.000 usuários ativos/mês no plano Spark).
+  - Limite por `tutorUid` autenticado (ex: máximo de 2 ou 3 pets cadastrados na garagem do tutor, reutilizando os mesmos pets já aprovados nas próximas batalhas sem reenviar foto repetida pro banco!).
+- **Painel "Meu Perfil & Meus Lutadores" (`shihtzuz.com.br/live`)**:
+  - Ao entrar com Google em 1 toque, o tutor vê a própria garagem de pets cadastrados, histórico de duelos disputados, **vitórias acumuladas**, votos recebidos e posição atual no Ranking.
+- **⚡ Barra de Energia / Tempo de Descanso (Cooldown RPG para Duelar de Novo)**:
+  - Após um duelo na arena, o pet entra em **tempo de recuperação de energia** (ex: barra visual de Stamina/Descanso de 15 a 30 minutos recarregando no perfil do tutor antes de poder puxar novo desafio manual, mantendo a fila justa para todos os inscritos e estimulando o tutor a continuar assistindo à live!).
 - **Temporadas Semanais / Mensais (100% dentro das Regras do YouTube)**:
   - Premiação por mérito/votação gratuita com regulamento público no site e aviso oficial de isenção do YouTube.
