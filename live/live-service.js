@@ -87,7 +87,9 @@
   }
 
   const DEFAULT_TICKER_TEXT =
-    "📸 Envie FOTO ou VÍDEO do seu pet grátis em shihtzuz.com.br/live • 👑 Seja Membro do Canal e ganhe selos exclusivos • 🛍️ Ofertas e achadinhos pet em shihtzuz.com.br";
+    "📸 Envie FOTO ou VÍDEO do seu pet grátis em shihtzuz.com.br/live • 👑 Seja Membro do Canal e ganhe selos exclusivos • 🛍️ Ofertas e achadinhos pet em shihtzuz.com.br/loja";
+
+  const DUEL_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutos de recuperação da Barra de Energia RPG
 
   function normalizeSettingsObj(d) {
     const src = d || {};
@@ -96,6 +98,7 @@
     return {
       intervalSeconds: clampInterval(src.intervalSeconds),
       acceptingSubmissions: src.acceptingSubmissions !== false,
+      requireTutorLogin: src.requireTutorLogin !== false,
       youtubeLiveUrl: sanitizeYoutubeUrl(src.youtubeLiveUrl),
       youtubeOAuthClientId: String(src.youtubeOAuthClientId || CFG.youtubeOAuthClientId || "").trim(),
       ttsEnabled: src.ttsEnabled !== false,
@@ -860,8 +863,11 @@
       payload.quizEnabled = Boolean(partial.quizEnabled);
     }
     if (partial.intermissionEveryPets !== undefined) {
-      const iep = Math.round(Number(partial.intermissionEveryPets) || 4);
-      payload.intermissionEveryPets = Math.min(12, Math.max(2, iep));
+      const iep = Math.round(Number(partial.intermissionEveryPets) || 2);
+      payload.intermissionEveryPets = Math.min(12, Math.max(1, iep));
+    }
+    if (partial.requireTutorLogin !== undefined) {
+      payload.requireTutorLogin = Boolean(partial.requireTutorLogin);
     }
     await fb.fs.setDoc(ref, payload, { merge: true });
     return payload;
@@ -1147,6 +1153,10 @@
     }
 
     const fb = await loadFirebase();
+    const currentUser = fb.auth && fb.auth.currentUser;
+    if (input.requireTutorLogin !== false && !currentUser) {
+      throw new Error("Faça login rápido com sua conta Google acima para cadastrar seu pet na Arena e acompanhar suas vitórias!");
+    }
     const colRef = fb.fs.collection(fb.db, "live_pets");
     const readyDirectUrl =
       mediaType === "video" &&
@@ -1164,6 +1174,10 @@
       curiositySleep: curiositySleep,
       curiosityLove: curiosityLove,
       curiosityVibe: curiosityVibe,
+      fighterBreed: fighterBreed,
+      fighterWeight: fighterWeight,
+      fighterSkill1: fighterSkill1,
+      fighterSkill2: fighterSkill2,
       message: message,
       authorized: true,
       photoData: photoData,
@@ -1181,16 +1195,20 @@
       createdAtMs: now,
       approvedAtMs: null
     };
+    if (currentUser && currentUser.uid) {
+      docData.tutorUid = String(currentUser.uid);
+      docData.tutorDisplayName = sanitizeText(currentUser.displayName || "Tutor", 40);
+      docData.lastDuelBoostAtMs = 0;
+    }
     let docRef;
     try {
       docRef = await fb.fs.addDoc(colRef, docData);
     } catch (err) {
       if (err && /permission|insufficient/i.test(String(err.message || ""))) {
         const legacyDoc = Object.assign({}, docData);
-        delete legacyDoc.fighterBreed;
-        delete legacyDoc.fighterWeight;
-        delete legacyDoc.fighterSkill1;
-        delete legacyDoc.fighterSkill2;
+        delete legacyDoc.tutorUid;
+        delete legacyDoc.tutorDisplayName;
+        delete legacyDoc.lastDuelBoostAtMs;
         docRef = await fb.fs.addDoc(colRef, legacyDoc);
       } else {
         throw err;
@@ -1262,6 +1280,9 @@
       videoDurationSec: Math.min(65, Math.max(0, Number(d.videoDurationSec) || 0)),
       videoMuted: Boolean(d.videoMuted),
       status: String(d.status || "pending"),
+      tutorUid: String(d.tutorUid || ""),
+      tutorDisplayName: String(d.tutorDisplayName || ""),
+      lastDuelBoostAtMs: Number(d.lastDuelBoostAtMs) || 0,
       createdAtMs: createdMs || Date.now(),
       approvedAtMs: Number(d.approvedAtMs) || null
     };
@@ -1626,6 +1647,268 @@
     const existing = readDemoPets();
     writeDemoPets(samples.concat(existing));
     return samples.length;
+  }
+
+  /* ==========================================================================
+     AUTENTICAÇÃO & PERFIL PÚBLICO DO TUTOR (GOOGLE LOGIN + BARRA DE ENERGIA RPG)
+     ========================================================================== */
+  function onTutorAuthChanged(callback) {
+    if (!isFirebaseConfigured()) {
+      callback({
+        uid: "demo-tutor-uid",
+        displayName: "Tutor Visitante (Demo)",
+        email: "tutor@shihtzuz.com.br",
+        photoURL: "",
+        isDemo: true
+      });
+      return function () {};
+    }
+
+    let unsub = null;
+    let cancelled = false;
+    loadFirebase()
+      .then(function (fb) {
+        if (cancelled) return;
+        if (typeof fb.authMod.getRedirectResult === "function") {
+          fb.authMod.getRedirectResult(fb.auth).catch(function () {});
+        }
+        unsub = fb.authMod.onAuthStateChanged(fb.auth, function (user) {
+          callback(user || null);
+        });
+      })
+      .catch(function () {
+        callback(null);
+      });
+
+    return function () {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
+  async function signInTutorWithGoogle() {
+    if (!isFirebaseConfigured()) {
+      return { uid: "demo-tutor-uid", displayName: "Tutor Demo", isDemo: true };
+    }
+    const fb = await loadFirebase();
+    const provider = new fb.authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      const cred = await fb.authMod.signInWithPopup(fb.auth, provider);
+      return cred && cred.user;
+    } catch (err) {
+      const code = (err && err.code) || "";
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        await fb.authMod.signInWithRedirect(fb.auth, provider);
+        return null;
+      }
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        throw new Error("Login cancelado antes de concluir. Toque novamente para entrar.");
+      }
+      throw new Error(err.message || ("Não foi possível entrar com o Google: " + code));
+    }
+  }
+
+  async function signOutTutor() {
+    if (!isFirebaseConfigured()) return;
+    const fb = await loadFirebase();
+    await fb.authMod.signOut(fb.auth);
+  }
+
+  async function registerTutorWithEmail(nameInput, emailInput, passwordInput) {
+    const cleanName = sanitizeText(nameInput, 40);
+    const cleanEmail = String(emailInput || "").trim().toLowerCase();
+    const pass = String(passwordInput || "");
+    if (!cleanName) throw new Error("Informe seu nome ou apelido.");
+    if (!cleanEmail || cleanEmail.indexOf("@") < 1) throw new Error("Informe um e-mail válido.");
+    if (pass.length < 6) throw new Error("Crie uma senha com pelo menos 6 caracteres.");
+    if (!isFirebaseConfigured()) {
+      return { uid: "demo-email-uid", displayName: cleanName, email: cleanEmail, isDemo: true };
+    }
+    const fb = await loadFirebase();
+    try {
+      const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, cleanEmail, pass);
+      if (cred && cred.user && typeof fb.authMod.updateProfile === "function") {
+        await fb.authMod.updateProfile(cred.user, { displayName: cleanName }).catch(function () {});
+      }
+      if (cred && cred.user && typeof fb.authMod.sendEmailVerification === "function") {
+        fb.authMod.sendEmailVerification(cred.user).catch(function () {});
+      }
+      return cred && cred.user;
+    } catch (err) {
+      const code = (err && err.code) || "";
+      if (code === "auth/email-already-in-use") {
+        throw new Error("Este e-mail já possui conta! Troque para 'Já tenho conta' para entrar.");
+      }
+      if (code === "auth/invalid-email") {
+        throw new Error("Formato de e-mail inválido.");
+      }
+      if (code === "auth/weak-password") {
+        throw new Error("Escolha uma senha mais forte (mínimo de 6 caracteres).");
+      }
+      if (code === "auth/operation-not-allowed") {
+        throw new Error("Cadastro por e-mail sendo ativado — você também pode entrar em 1 toque com o Google!");
+      }
+      throw new Error(err.message || "Erro ao criar conta por e-mail.");
+    }
+  }
+
+  async function signInTutorWithEmail(emailInput, passwordInput) {
+    const cleanEmail = String(emailInput || "").trim().toLowerCase();
+    const pass = String(passwordInput || "");
+    if (!cleanEmail || cleanEmail.indexOf("@") < 1) throw new Error("Digite seu e-mail.");
+    if (!pass) throw new Error("Digite sua senha.");
+    if (!isFirebaseConfigured()) {
+      return { uid: "demo-email-uid", displayName: cleanEmail.split("@")[0], email: cleanEmail, isDemo: true };
+    }
+    const fb = await loadFirebase();
+    try {
+      const cred = await fb.authMod.signInWithEmailAndPassword(fb.auth, cleanEmail, pass);
+      return cred && cred.user;
+    } catch (err) {
+      const code = (err && err.code) || "";
+      if (
+        code === "auth/invalid-credential" ||
+        code === "auth/wrong-password" ||
+        code === "auth/user-not-found"
+      ) {
+        throw new Error("E-mail ou senha incorretos. Confira os dados ou clique em 'Esqueci a senha'.");
+      }
+      throw new Error(err.message || "Erro ao entrar com e-mail e senha.");
+    }
+  }
+
+  async function resetTutorPassword(emailInput) {
+    const cleanEmail = String(emailInput || "").trim().toLowerCase();
+    if (!cleanEmail || cleanEmail.indexOf("@") < 1) {
+      throw new Error("Digite seu e-mail no campo acima para receber o link de redefinição.");
+    }
+    if (!isFirebaseConfigured()) return true;
+    const fb = await loadFirebase();
+    await fb.authMod.sendPasswordResetEmail(fb.auth, cleanEmail);
+    return true;
+  }
+
+  function subscribeMyPets(tutorUid, callback, onError) {
+    const cleanUid = String(tutorUid || "").trim();
+    if (!cleanUid) {
+      callback([]);
+      return function () {};
+    }
+    if (!isFirebaseConfigured()) {
+      const all = readDemoPets();
+      callback(all);
+      return function () {};
+    }
+
+    let unsub = null;
+    let cancelled = false;
+    loadFirebase()
+      .then(function (fb) {
+        if (cancelled) return;
+        const q = fb.fs.query(
+          fb.fs.collection(fb.db, "live_pets"),
+          fb.fs.where("tutorUid", "==", cleanUid)
+        );
+        unsub = fb.fs.onSnapshot(
+          q,
+          function (snap) {
+            const items = [];
+            snap.forEach(function (docSnap) {
+              items.push(normalizePetDoc(docSnap.id, docSnap.data()));
+            });
+            items.sort(function (a, b) {
+              return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+            });
+            callback(items);
+          },
+          function (err) {
+            if (onError) onError(err);
+            else callback([]);
+          }
+        );
+      })
+      .catch(function (err) {
+        if (onError) onError(err);
+        else callback([]);
+      });
+
+    return function () {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
+  function getPetDuelEnergyState(pet, nowMs) {
+    const now = Number(nowMs) || Date.now();
+    const last = Number((pet && pet.lastDuelBoostAtMs) || 0);
+    if (!last) {
+      return { ready: true, remainingMs: 0, remainingSec: 0, pct: 100 };
+    }
+    const elapsed = Math.max(0, now - last);
+    if (elapsed >= DUEL_COOLDOWN_MS) {
+      return { ready: true, remainingMs: 0, remainingSec: 0, pct: 100 };
+    }
+    const remMs = DUEL_COOLDOWN_MS - elapsed;
+    const pct = Math.max(4, Math.min(99, Math.round((elapsed / DUEL_COOLDOWN_MS) * 100)));
+    return {
+      ready: false,
+      remainingMs: remMs,
+      remainingSec: Math.ceil(remMs / 1000),
+      pct: pct
+    };
+  }
+
+  async function boostMyPetForDuel(petId) {
+    const cleanId = String(petId || "").trim();
+    if (!cleanId) throw new Error("Pet inválido.");
+    const now = Date.now();
+
+    if (!isFirebaseConfigured()) {
+      const list = readDemoPets().map(function (p) {
+        if (p.id === cleanId) {
+          return Object.assign({}, p, { approvedAtMs: now, lastDuelBoostAtMs: now });
+        }
+        return p;
+      });
+      writeDemoPets(list);
+      return { ok: true, boostedAtMs: now };
+    }
+
+    const fb = await loadFirebase();
+    const user = fb.auth && fb.auth.currentUser;
+    if (!user) throw new Error("Entre na sua conta Google para enviar seu pet para um novo duelo.");
+
+    const ref = fb.fs.doc(fb.db, "live_pets", cleanId);
+    const snap = await fb.fs.getDoc(ref);
+    if (!snap.exists()) throw new Error("Pet não encontrado.");
+    const data = snap.data() || {};
+    if (data.tutorUid && data.tutorUid !== user.uid && !isAuthorizedAdminUser(user)) {
+      throw new Error("Este pet pertence a outro tutor.");
+    }
+    if (data.status !== "approved") {
+      throw new Error("Aguarde a aprovação inicial da moderação para entrar nos duelos!");
+    }
+    const energy = getPetDuelEnergyState({ lastDuelBoostAtMs: data.lastDuelBoostAtMs }, now);
+    if (!energy.ready) {
+      const mins = Math.floor(energy.remainingSec / 60);
+      const secs = energy.remainingSec % 60;
+      throw new Error(
+        "⚡ Energia recarregando! Aguarde " +
+          (mins > 0 ? mins + "m " : "") +
+          secs +
+          "s para puxar novo duelo com este pet."
+      );
+    }
+
+    await fb.fs.updateDoc(ref, {
+      approvedAtMs: now,
+      lastDuelBoostAtMs: now
+    });
+    return { ok: true, boostedAtMs: now };
   }
 
   /* ==========================================================================
@@ -2613,6 +2896,16 @@
     signInAdminWithGoogle: signInAdminWithGoogle,
     signInAdmin: signInAdmin,
     signOutAdmin: signOutAdmin,
+    duelCooldownMs: DUEL_COOLDOWN_MS,
+    onTutorAuthChanged: onTutorAuthChanged,
+    signInTutorWithGoogle: signInTutorWithGoogle,
+    signOutTutor: signOutTutor,
+    registerTutorWithEmail: registerTutorWithEmail,
+    signInTutorWithEmail: signInTutorWithEmail,
+    resetTutorPassword: resetTutorPassword,
+    subscribeMyPets: subscribeMyPets,
+    getPetDuelEnergyState: getPetDuelEnergyState,
+    boostMyPetForDuel: boostMyPetForDuel,
     triggerLiveAlert: triggerLiveAlert,
     subscribeLiveAlerts: subscribeLiveAlerts,
     quizBank: LIVE_QUIZ_BANK,

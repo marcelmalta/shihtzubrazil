@@ -33,13 +33,17 @@
       </a>
 
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <a href="../" class="store-cta-chip" aria-label="Voltar ao Portal Inicial Shihtzuz">
+          <span aria-hidden="true">🏠</span>
+          <span>Portal</span>
+        </a>
         <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="yt-header-chip" aria-label="Assistir à Live no YouTube">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>
           <span>YouTube</span>
         </a>
-        <a href="../" class="store-cta-chip" aria-label="Ver ofertas da loja Shihtzuz">
+        <a href="../loja/" class="store-cta-chip" aria-label="Ver ofertas da loja Shihtzuz">
           <span aria-hidden="true">🛍️</span>
-          <span>Ofertas</span>
+          <span>Loja</span>
         </a>
       </div>
     </div>
@@ -105,6 +109,63 @@
       <span aria-hidden="true">⚠️</span>
       <span id="errorBannerText"></span>
     </div>
+
+    <!-- PORTÃO DE LOGIN OBRIGATÓRIO DO TUTOR (Google 1 Toque + Cadastro por E-mail e Senha) -->
+    <section id="tutorAuthGateCard" class="submit-card tutor-auth-gate" aria-label="Login do Tutor para participar da Arena">
+      <div class="tutor-auth-badge">🔒 Comunidade Protegida • Anti-Robô</div>
+      <h3 class="tutor-auth-title">Entre na sua Conta de Tutor para Cadastrar seu Pet! 🐾🥊</h3>
+      <p class="tutor-auth-desc">
+        Entre com <strong>Google</strong> ou <strong>E-mail e Senha</strong> para liberar o cadastro dos seus pets na Arena RPG, acompanhar suas vitórias no Ranking e usar a Barra de Energia para duelar de novo!
+      </p>
+
+      <button type="button" id="tutorGoogleLoginBtn" class="btn-google-tutor">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+        </svg>
+        <span id="tutorGoogleLoginLabel">Entrar com Google (1 Toque Grátis)</span>
+      </button>
+
+      <div class="tutor-auth-divider"><span>ou entre com seu E-mail</span></div>
+
+      <div class="tutor-email-tabs" id="tutorEmailTabs">
+        <button type="button" class="tutor-email-tab is-active" data-auth-tab="login">Já tenho conta</button>
+        <button type="button" class="tutor-email-tab" data-auth-tab="register">Criar conta grátis</button>
+      </div>
+
+      <div class="tutor-email-box">
+        <input type="text" id="tutorAuthNameInput" class="field-input" placeholder="Seu nome (Ex: Marcel)" maxlength="40" hidden>
+        <input type="email" id="tutorAuthEmailInput" class="field-input" placeholder="Seu melhor e-mail" autocomplete="email">
+        <input type="password" id="tutorAuthPassInput" class="field-input" placeholder="Sua senha (mín. 6 caracteres)" autocomplete="current-password">
+        <div class="tutor-email-actions">
+          <button type="button" id="tutorEmailSubmitBtn" class="tutor-email-submit-btn">Entrar com E-mail</button>
+          <button type="button" id="tutorForgotPassBtn" class="tutor-forgot-btn">Esqueci a senha</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAINEL MEU PERFIL DO TUTOR, MEUS LUTADORES, VITÓRIAS & BARRA DE ENERGIA RPG -->
+    <section id="tutorProfileCard" class="submit-card tutor-profile-card" aria-label="Perfil do Tutor e Meus Pets" hidden>
+      <div class="tutor-profile-header">
+        <div class="tutor-profile-user">
+          <div id="tutorAvatarBox" class="tutor-avatar-box">🐾</div>
+          <div>
+            <div class="tutor-welcome-kicker">👤 Perfil Oficial do Tutor</div>
+            <strong id="tutorDisplayNameText" class="tutor-display-name">Tutor</strong>
+          </div>
+        </div>
+        <button type="button" id="tutorLogoutBtn" class="tutor-logout-btn">Sair</button>
+      </div>
+
+      <div id="myPetsProfileSection" class="tutor-mypets-wrap">
+        <div class="tutor-mypets-head">
+          <span>⚔️ Meus Pets na Arena &amp; Barra de Energia</span>
+          <span id="myPetsCountChip" class="tutor-mypets-chip">0 pets</span>
+        </div>
+        <div id="myPetsProfileList" class="tutor-mypets-list">
+          <p class="tutor-mypets-empty">Cadastre seu primeiro pet no formulário abaixo para entrar na Arena RPG e pontuar no Ranking!</p>
+        </div>
+      </div>
+    </section>
 
     <!-- Card do Formulário -->
     <section id="formCard" class="submit-card" aria-label="Formulário de envio do pet">
@@ -429,7 +490,7 @@
         <span>Assistir à Live agora no YouTube ↗</span>
       </a>
 
-      <a href="../" class="btn-store-gold">
+      <a href="../loja/" class="btn-store-gold">
         <span aria-hidden="true">🔥</span>
         <span>Ver achadinhos e ofertas pet na loja Shihtzuz</span>
       </a>
@@ -441,7 +502,7 @@
   </main>
 
   <footer class="live-footer">
-    <p>Canal <strong>ShihTzu Brazil</strong> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../">🛍️ Ofertas pet em shihtzuz.com.br ↗</a></p>
+    <p>Canal <strong>ShihTzu Brazil</strong> • <a href="../">🏠 Portal Inicial</a> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../loja/">🛍️ Loja Pet em shihtzuz.com.br/loja ↗</a></p>
   </footer>
 
   <script src="live-config.js?v=22"></script>
@@ -506,7 +567,22 @@
         recapPetName: document.getElementById("recapPetName"),
         recapTutorCity: document.getElementById("recapTutorCity"),
         recapSocialChip: document.getElementById("recapSocialChip"),
-        sendAnotherBtn: document.getElementById("sendAnotherBtn")
+        sendAnotherBtn: document.getElementById("sendAnotherBtn"),
+        tutorAuthGateCard: document.getElementById("tutorAuthGateCard"),
+        tutorGoogleLoginBtn: document.getElementById("tutorGoogleLoginBtn"),
+        tutorGoogleLoginLabel: document.getElementById("tutorGoogleLoginLabel"),
+        tutorEmailTabs: document.getElementById("tutorEmailTabs"),
+        tutorAuthNameInput: document.getElementById("tutorAuthNameInput"),
+        tutorAuthEmailInput: document.getElementById("tutorAuthEmailInput"),
+        tutorAuthPassInput: document.getElementById("tutorAuthPassInput"),
+        tutorEmailSubmitBtn: document.getElementById("tutorEmailSubmitBtn"),
+        tutorForgotPassBtn: document.getElementById("tutorForgotPassBtn"),
+        tutorProfileCard: document.getElementById("tutorProfileCard"),
+        tutorAvatarBox: document.getElementById("tutorAvatarBox"),
+        tutorDisplayNameText: document.getElementById("tutorDisplayNameText"),
+        tutorLogoutBtn: document.getElementById("tutorLogoutBtn"),
+        myPetsCountChip: document.getElementById("myPetsCountChip"),
+        myPetsProfileList: document.getElementById("myPetsProfileList")
       };
 
       const state = {
@@ -523,6 +599,12 @@
         isCompressing: false,
         isSubmitting: false,
         acceptingSubmissions: true,
+        requireTutorLogin: true,
+        emailAuthMode: "login",
+        tutorUser: null,
+        myPets: [],
+        unsubMyPets: null,
+        latestLeaderboard: [],
         cooldownTimerId: null
       };
 
@@ -614,13 +696,268 @@
 
       Live.subscribeSettings(function (settings) {
         state.acceptingSubmissions = settings.acceptingSubmissions !== false;
+        state.requireTutorLogin = settings.requireTutorLogin !== false;
         if (settings.youtubeLiveUrl) {
           document.querySelectorAll("[data-yt-live-link]").forEach(function (a) {
             a.href = settings.youtubeLiveUrl;
           });
         }
+        syncTutorGateAndProfileUI();
         syncSubmitAvailability();
       });
+
+      function formatEnergyCountdown(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m > 0 ? m + "m " + String(s).padStart(2, "0") + "s" : s + "s";
+      }
+
+      function renderMyPetsProfileList() {
+        const list = state.myPets || [];
+        els.myPetsCountChip.textContent = list.length + (list.length === 1 ? " pet" : " pets");
+        els.myPetsProfileList.innerHTML = "";
+        if (!list.length) {
+          const emptyP = document.createElement("p");
+          emptyP.className = "tutor-mypets-empty";
+          emptyP.textContent =
+            "Cadastre seu primeiro pet no formulário abaixo para entrar na Arena RPG e pontuar no Ranking!";
+          els.myPetsProfileList.appendChild(emptyP);
+          return;
+        }
+
+        const lb = Array.isArray(state.latestLeaderboard) ? state.latestLeaderboard : [];
+        const now = Date.now();
+
+        list.forEach(function (pet) {
+          const row = document.createElement("div");
+          row.className = "tutor-pet-item";
+
+          const top = document.createElement("div");
+          top.className = "tutor-pet-top";
+
+          const thumb = document.createElement("img");
+          thumb.className = "tutor-pet-thumb";
+          thumb.src = pet.photoData;
+          thumb.alt = pet.petName;
+
+          const meta = document.createElement("div");
+          meta.className = "tutor-pet-meta";
+
+          const nameLine = document.createElement("div");
+          nameLine.className = "tutor-pet-name-line";
+          const nm = document.createElement("strong");
+          nm.textContent = pet.petName;
+          const stBadge = document.createElement("span");
+          stBadge.className =
+            "tutor-pet-status tutor-pet-status--" + (pet.status === "approved" ? "ok" : pet.status);
+          stBadge.textContent =
+            pet.status === "approved"
+              ? "🟢 Na Arena"
+              : pet.status === "rejected"
+              ? "⚪ Revisar"
+              : "⏳ Em aprovação";
+          nameLine.appendChild(nm);
+          nameLine.appendChild(stBadge);
+
+          const rankIdx = lb.findIndex(function (item) {
+            return (
+              (item.id && item.id === pet.id) ||
+              String(item.petName || "").toLowerCase() === String(pet.petName || "").toLowerCase()
+            );
+          });
+          const rankEntry = rankIdx >= 0 ? lb[rankIdx] : null;
+          const statsLine = document.createElement("div");
+          statsLine.className = "tutor-pet-stats";
+          statsLine.textContent = rankEntry
+            ? "🏆 " +
+              (rankEntry.wins || 0) +
+              " vitória(s) • ❤️ " +
+              (rankEntry.votes || 0) +
+              " votos • #" +
+              (rankIdx + 1) +
+              " no Ranking!"
+            : "🐕 " + (pet.fighterBreed || "Shih Tzu") + " • ⚔️ 0 vitórias hoje";
+
+          meta.appendChild(nameLine);
+          meta.appendChild(statsLine);
+          top.appendChild(thumb);
+          top.appendChild(meta);
+          row.appendChild(top);
+
+          if (pet.status === "approved") {
+            const energy = Live.getPetDuelEnergyState(pet, now);
+            const energyWrap = document.createElement("div");
+            energyWrap.className = "tutor-energy-wrap";
+
+            const barRow = document.createElement("div");
+            barRow.className = "tutor-energy-bar-row";
+            const track = document.createElement("div");
+            track.className = "tutor-energy-track";
+            const fill = document.createElement("div");
+            fill.className = "tutor-energy-fill" + (energy.ready ? " is-ready" : " is-charging");
+            fill.style.width = energy.pct + "%";
+            track.appendChild(fill);
+
+            const lbl = document.createElement("span");
+            lbl.className = "tutor-energy-label";
+            lbl.textContent = energy.ready
+              ? "⚡ Energia 100% — Pronto pro Duelo!"
+              : "⏳ Recuperando energia: " + formatEnergyCountdown(energy.remainingSec) + " (" + energy.pct + "%)";
+
+            barRow.appendChild(track);
+            barRow.appendChild(lbl);
+
+            const boostBtn = document.createElement("button");
+            boostBtn.type = "button";
+            boostBtn.className = "tutor-duel-boost-btn";
+            boostBtn.disabled = !energy.ready;
+            boostBtn.textContent = energy.ready
+              ? "⚔️ Colocar para Duelar Agora!"
+              : "⏳ Descansando (" + formatEnergyCountdown(energy.remainingSec) + ")";
+            boostBtn.addEventListener("click", async function () {
+              boostBtn.disabled = true;
+              boostBtn.textContent = "⚔️ Entrando na fila da Arena...";
+              try {
+                await Live.boostMyPetForDuel(pet.id);
+              } catch (err) {
+                showError(err.message || "Não foi possível entrar na fila agora.");
+                renderMyPetsProfileList();
+              }
+            });
+
+            energyWrap.appendChild(barRow);
+            energyWrap.appendChild(boostBtn);
+            row.appendChild(energyWrap);
+          }
+
+          els.myPetsProfileList.appendChild(row);
+        });
+      }
+
+      function syncTutorGateAndProfileUI() {
+        const logged = Boolean(state.tutorUser);
+        const mustLogin = state.requireTutorLogin !== false;
+
+        if (logged) {
+          els.tutorAuthGateCard.hidden = true;
+          els.tutorProfileCard.hidden = false;
+          els.tutorDisplayNameText.textContent =
+            state.tutorUser.displayName || state.tutorUser.email || "Tutor Shihtzuz";
+          if (state.tutorUser.photoURL) {
+            els.tutorAvatarBox.innerHTML = "";
+            const av = document.createElement("img");
+            av.src = state.tutorUser.photoURL;
+            av.alt = "";
+            av.referrerPolicy = "no-referrer";
+            els.tutorAvatarBox.appendChild(av);
+          } else {
+            els.tutorAvatarBox.textContent = "🐾";
+          }
+          if (els.successCard.hidden) {
+            els.formCard.hidden = false;
+          }
+        } else {
+          els.tutorProfileCard.hidden = true;
+          if (mustLogin) {
+            els.tutorAuthGateCard.hidden = false;
+            els.formCard.hidden = true;
+          } else {
+            els.tutorAuthGateCard.hidden = true;
+            if (els.successCard.hidden) {
+              els.formCard.hidden = false;
+            }
+          }
+        }
+      }
+
+      els.tutorEmailTabs.addEventListener("click", function (ev) {
+        const tab = ev.target.closest("[data-auth-tab]");
+        if (!tab) return;
+        state.emailAuthMode = tab.getAttribute("data-auth-tab") === "register" ? "register" : "login";
+        els.tutorEmailTabs.querySelectorAll(".tutor-email-tab").forEach(function (b) {
+          b.classList.toggle("is-active", b === tab);
+        });
+        const isReg = state.emailAuthMode === "register";
+        els.tutorAuthNameInput.hidden = !isReg;
+        els.tutorEmailSubmitBtn.textContent = isReg ? "Criar Conta e Entrar" : "Entrar com E-mail";
+        els.tutorForgotPassBtn.hidden = isReg;
+      });
+
+      els.tutorEmailSubmitBtn.addEventListener("click", async function () {
+        showError("");
+        els.tutorEmailSubmitBtn.disabled = true;
+        try {
+          if (state.emailAuthMode === "register") {
+            await Live.registerTutorWithEmail(
+              els.tutorAuthNameInput.value,
+              els.tutorAuthEmailInput.value,
+              els.tutorAuthPassInput.value
+            );
+          } else {
+            await Live.signInTutorWithEmail(
+              els.tutorAuthEmailInput.value,
+              els.tutorAuthPassInput.value
+            );
+          }
+        } catch (err) {
+          showError(err.message || "Erro na autenticação por e-mail.");
+        } finally {
+          els.tutorEmailSubmitBtn.disabled = false;
+        }
+      });
+
+      els.tutorForgotPassBtn.addEventListener("click", async function () {
+        showError("");
+        try {
+          await Live.resetTutorPassword(els.tutorAuthEmailInput.value);
+          showError("✅ Link de redefinição enviado para " + els.tutorAuthEmailInput.value.trim() + "!");
+        } catch (err) {
+          showError(err.message || "Informe seu e-mail acima para recuperar a senha.");
+        }
+      });
+
+      els.tutorGoogleLoginBtn.addEventListener("click", async function () {
+        showError("");
+        els.tutorGoogleLoginBtn.disabled = true;
+        els.tutorGoogleLoginLabel.textContent = "Conectando com Google...";
+        try {
+          await Live.signInTutorWithGoogle();
+        } catch (err) {
+          showError(err.message || "Falha ao entrar com Google.");
+        } finally {
+          els.tutorGoogleLoginBtn.disabled = false;
+          els.tutorGoogleLoginLabel.textContent = "Entrar com Google (1 Toque Grátis)";
+        }
+      });
+
+      els.tutorLogoutBtn.addEventListener("click", async function () {
+        await Live.signOutTutor();
+      });
+
+      Live.onTutorAuthChanged(function (user) {
+        state.tutorUser = user || null;
+        if (state.unsubMyPets) {
+          state.unsubMyPets();
+          state.unsubMyPets = null;
+        }
+        if (user && user.uid) {
+          state.unsubMyPets = Live.subscribeMyPets(user.uid, function (pets) {
+            state.myPets = pets || [];
+            renderMyPetsProfileList();
+          });
+        } else {
+          state.myPets = [];
+          renderMyPetsProfileList();
+        }
+        syncTutorGateAndProfileUI();
+        syncSubmitAvailability();
+      });
+
+      setInterval(function () {
+        if (state.tutorUser && state.myPets.length > 0) {
+          renderMyPetsProfileList();
+        }
+      }, 1000);
 
       function bindCounter(inputEl, counterEl, max) {
         function update() {
@@ -1178,6 +1515,7 @@
           }
 
           const saved = await Live.submitPet({
+            requireTutorLogin: state.requireTutorLogin,
             petName: petName,
             tutorCity: tutorCity,
             socialNetwork: state.selectedSocialNet,
@@ -1299,6 +1637,9 @@
         if (document.visibilityState === "hidden") return;
         try {
           const gs = await Live.fetchGameState();
+          if (gs && gs.ok && Array.isArray(gs.leaderboard)) {
+            state.latestLeaderboard = gs.leaderboard;
+          }
           const r = gs && gs.ok ? gs.round : null;
           const nowServer = (gs && gs.serverNowMs) || Date.now();
           if (!r || r.finished || (r.endsAtMs || 0) <= nowServer) {

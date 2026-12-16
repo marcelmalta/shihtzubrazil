@@ -28,14 +28,24 @@ service cloud.firestore {
 
     // Fila de pets enviados para a Live (Fotos + Vídeos tratados pelo Bot Local)
     match /live_pets/{petId} {
-      allow read: if resource.data.get('status', '') == 'approved' || isAdmin();
+      allow read: if resource.data.get('status', '') == 'approved'
+        || (request.auth != null && resource.data.get('tutorUid', '') == request.auth.uid)
+        || isAdmin();
 
       allow create: if isAdmin() || (
         (!exists(/databases/$(database)/documents/live_config/settings)
           || get(/databases/$(database)/documents/live_config/settings).data.get('acceptingSubmissions', true) != false)
+        && (
+          (exists(/databases/$(database)/documents/live_config/settings)
+            && get(/databases/$(database)/documents/live_config/settings).data.get('requireTutorLogin', true) == false)
+          || request.auth != null
+        )
         && request.resource.data.keys().hasOnly([
           'petName',
           'tutorCity',
+          'tutorUid',
+          'tutorDisplayName',
+          'lastDuelBoostAtMs',
           'socialNetwork',
           'socialHandle',
           'curiositySleep',
@@ -162,10 +172,35 @@ service cloud.firestore {
         && (!('videoMuted' in request.resource.data) || (
           request.resource.data.videoMuted is bool
         ))
+        && (!('tutorUid' in request.resource.data) || (
+          request.auth != null
+          && request.resource.data.tutorUid is string
+          && request.resource.data.tutorUid == request.auth.uid
+        ))
+        && (!('tutorDisplayName' in request.resource.data) || (
+          request.resource.data.tutorDisplayName is string
+          && request.resource.data.tutorDisplayName.size() <= 45
+        ))
+        && (!('lastDuelBoostAtMs' in request.resource.data) || (
+          request.resource.data.lastDuelBoostAtMs is number
+        ))
         && request.resource.data.createdAtMs is number
       );
 
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.auth != null
+        && resource.data.get('tutorUid', '') == request.auth.uid
+        && resource.data.get('status', '') == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvedAtMs', 'lastDuelBoostAtMs'])
+        && request.resource.data.approvedAtMs is number
+        && request.resource.data.lastDuelBoostAtMs is number
+        && (
+          resource.data.get('lastDuelBoostAtMs', 0) == 0
+          || request.resource.data.lastDuelBoostAtMs - resource.data.get('lastDuelBoostAtMs', 0) >= 895000
+        )
+      );
+
+      allow delete: if isAdmin();
     }
   }
 }

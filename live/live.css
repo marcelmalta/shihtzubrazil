@@ -4465,3 +4465,391 @@ html.obs-transparent .obs-ambient-layer {
 .sf-sprite-img.is-mirror-2p {
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px rgba(244, 63, 94, 0.72));
 }
+
+/* ============================================================================
+   LOGIN OBRIGATÓRIO DO TUTOR (GOOGLE + E-MAIL) + PERFIL & BARRA DE ENERGIA RPG
+   ============================================================================ */
+.tutor-auth-gate {
+  text-align: center;
+  border: 2px solid rgba(240, 193, 75, 0.45);
+  background: linear-gradient(180deg, #fffdf9 0%, #fff6e5 100%);
+}
+
+.tutor-auth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(20, 17, 14, 0.9);
+  color: #fef08a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.tutor-auth-title {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.tutor-auth-desc {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.btn-google-tutor {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 2px solid #14110e;
+  background: #ffffff;
+  color: #14110e;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(20, 17, 14, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-google-tutor:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(20, 17, 14, 0.18);
+}
+
+.tutor-auth-divider {
+  margin: 14px 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tutor-auth-divider::before,
+.tutor-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.tutor-email-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tutor-email-tab {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutor-email-tab.is-active {
+  background: #14110e;
+  border-color: #14110e;
+  color: #fef08a;
+}
+
+.tutor-email-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.tutor-email-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tutor-email-submit-btn {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #14110e 0%, #31251b 100%);
+  color: #fef08a;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tutor-forgot-btn {
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tutor-profile-card {
+  border: 2px solid rgba(240, 193, 75, 0.55);
+  background: linear-gradient(180deg, #fffdf9 0%, #fff8eb 100%);
+  margin-bottom: 14px;
+}
+
+.tutor-profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tutor-profile-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tutor-avatar-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #14110e;
+  color: #fef08a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #f0c14b;
+}
+
+.tutor-avatar-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tutor-welcome-kicker {
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #9a6b00;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tutor-display-name {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tutor-logout-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutor-mypets-wrap {
+  margin-top: 12px;
+}
+
+.tutor-mypets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.tutor-mypets-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(20, 17, 14, 0.08);
+  font-size: 0.74rem;
+}
+
+.tutor-mypets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tutor-mypets-empty {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(20, 17, 14, 0.04);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.tutor-pet-item {
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tutor-pet-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tutor-pet-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid #f0c14b;
+  flex-shrink: 0;
+}
+
+.tutor-pet-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.tutor-pet-name-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tutor-pet-name-line strong {
+  font-size: 0.94rem;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tutor-pet-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.tutor-pet-status--ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tutor-pet-status--pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.tutor-pet-status--rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tutor-pet-stats {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.tutor-energy-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+}
+
+.tutor-energy-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tutor-energy-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e7e0d6;
+  overflow: hidden;
+}
+
+.tutor-energy-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.tutor-energy-fill.is-ready {
+  background: linear-gradient(90deg, #16a34a 0%, #22c55e 60%, #a3e635 100%);
+}
+
+.tutor-energy-fill.is-charging {
+  background: linear-gradient(90deg, #d97706 0%, #f59e0b 60%, #fde047 100%);
+}
+
+.tutor-energy-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.tutor-duel-boost-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: none;
+  background: linear-gradient(135deg, #b91c1c 0%, #ea580c 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tutor-duel-boost-btn:disabled {
+  background: #e5ded4;
+  color: #7c7166;
+  cursor: not-allowed;
+}

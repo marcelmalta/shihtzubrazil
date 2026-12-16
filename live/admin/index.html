@@ -180,6 +180,9 @@
           <button type="button" id="toggleDuelBtn" class="ctrl-btn ctrl-btn--live-on" title="Ativa/desativa o Duelo de Fofuras automático (1 vs 2)">
             ⚔️ Duelo Fofuras: ON
           </button>
+          <button type="button" id="toggleRequireLoginBtn" class="ctrl-btn ctrl-btn--live-on" title="Exige Login Google verificado do tutor para cadastrar pets na Arena (proteção anti-robô)">
+            🔒 Login Tutor: ON
+          </button>
           <button type="button" id="toggleQuizBtn" class="ctrl-btn ctrl-btn--live-on" title="Ativa/desativa o Quiz Pet educativo automático (A/B/C)">
             🧠 Quiz Pet: ON
           </button>
@@ -542,7 +545,8 @@
         zoomCaption: document.getElementById("zoomCaption"),
         closeZoomBtn: document.getElementById("closeZoomBtn"),
 
-        toast: document.getElementById("adminToast")
+        toast: document.getElementById("adminToast"),
+        toggleRequireLoginBtn: document.getElementById("toggleRequireLoginBtn")
       };
 
       const state = {
@@ -656,6 +660,12 @@
         const tickerOn = state.settings.tickerEnabled !== false;
         els.toggleTickerBtn.className = tickerOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
         els.toggleTickerBtn.textContent = tickerOn ? "📺 Letreiro TV: ON" : "⚪ Letreiro TV: OFF";
+
+        const reqLoginOn = state.settings.requireTutorLogin !== false;
+        if (els.toggleRequireLoginBtn) {
+          els.toggleRequireLoginBtn.className = reqLoginOn ? "ctrl-btn ctrl-btn--live-on" : "ctrl-btn";
+          els.toggleRequireLoginBtn.textContent = reqLoginOn ? "🔒 Login Tutor: ON" : "🔓 Login Tutor: OFF";
+        }
 
         if (document.activeElement !== els.goalTitleInput) {
           els.goalTitleInput.value = state.settings.goalTitle || "🎯 Meta da Live: Pets no Telão";
@@ -1445,6 +1455,22 @@
           showToast("⚠️ Erro ao alternar Duelo.");
         }
       });
+
+      if (els.toggleRequireLoginBtn) {
+        els.toggleRequireLoginBtn.addEventListener("click", async function () {
+          const nextVal = state.settings.requireTutorLogin === false;
+          try {
+            await Live.updateSettings({ requireTutorLogin: nextVal });
+            showToast(
+              nextVal
+                ? "🔒 Blindagem Anti-Robô ativa: tutores precisam estar logados com Google para cadastrar pets!"
+                : "🔓 Cadastro aberto temporariamente sem exigir login."
+            );
+          } catch (err) {
+            showToast("⚠️ Erro ao alternar exigência de login.");
+          }
+        });
+      }
 
       els.toggleQuizBtn.addEventListener("click", async function () {
         const nextVal = state.settings.quizEnabled === false;
