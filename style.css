@@ -106,6 +106,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -121,6 +123,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body.modal-open {
@@ -3433,5 +3437,414 @@ button {
 
   .carousel-track .product-card {
     flex: 0 0 calc((100% - 60px) / 6);
+  }
+}
+
+/* ============================================================================
+   V47 — APP SHELL LOJA PET: ÍCONES VETORIAIS HD, FAIXA DE CONFIANÇA,
+   4 CARTÕES BENTO DE OFERTAS (+50% OFF, ATÉ R$25, ATÉ R$200, +10 MIL VENDIDOS)
+   & BARRA INFERIOR MOBILE UNIFICADA
+   ============================================================================ */
+
+@media (min-width: 860px) {
+  .header-row {
+    grid-template-rows: auto;
+    padding: 2px 0;
+  }
+
+  .header-brand-bar {
+    grid-row: 1;
+  }
+}
+
+.header-store-chip {
+  padding: 2px 7px 2px 4px;
+  gap: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.header-store-chip svg {
+  height: 13px;
+}
+
+.header-store-chip--ml {
+  background: #ffe600;
+  color: #1f2461;
+  border: 1px solid rgba(45, 50, 119, 0.35);
+}
+
+.header-store-chip--amazon {
+  background: #131921;
+  color: #ffffff;
+  border: 1px solid rgba(255, 153, 0, 0.82);
+}
+
+.store-mark--ml {
+  width: 21px;
+  height: 14px;
+}
+
+@media (min-width: 600px) {
+  .header-store-chip svg {
+    height: 15px;
+  }
+
+  .store-mark--ml {
+    width: 25px;
+    height: 17px;
+  }
+}
+
+/* Faixa de Segurança & Confiança (Redirecionamento Oficial Verificado) */
+.official-trust-strip {
+  margin: 10px 0 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f2fbf6 0%, #fffdf7 100%);
+  border: 1.5px solid #bbf7d0;
+  box-shadow: 0 4px 14px rgba(15, 118, 74, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trust-strip-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.trust-shield-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.trust-strip-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.trust-strip-copy strong {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0f5132;
+}
+
+.trust-strip-copy span {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.trust-strip-copy span strong {
+  color: var(--ink);
+  font-size: inherit;
+}
+
+.trust-strip-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.trust-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #15803d;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.trust-verified-pill--gold {
+  background: var(--brand-dark);
+  color: var(--brand-gold-bright);
+  border: 1px solid rgba(240, 193, 75, 0.55);
+}
+
+/* Bento Grid de 4 Botões de Ofertas com Grande Ênfase Visual */
+.deal-magnets-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.deal-magnets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 760px) {
+  .deal-magnets-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.deal-magnet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 11px 12px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 4px 14px rgba(23, 19, 15, 0.05);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  min-width: 0;
+}
+
+.deal-magnet-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-gold-deep);
+  background: #fffdf7;
+  color: var(--ink);
+  box-shadow: 0 10px 22px rgba(23, 19, 15, 0.1);
+}
+
+.deal-magnet-card--fire {
+  background: linear-gradient(135deg, #fff5f2 0%, #ffffff 100%);
+  border-color: #fdba74;
+}
+
+.deal-magnet-card--cheap {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+  border-color: #86efac;
+}
+
+.deal-magnet-card--mid {
+  background: linear-gradient(135deg, #fefce8 0%, #ffffff 100%);
+  border-color: #fde047;
+}
+
+.deal-magnet-card--top {
+  background: linear-gradient(135deg, #fff8eb 0%, #ffffff 100%);
+  border-color: #f59e0b;
+}
+
+.deal-magnet-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.deal-magnet-emoji {
+  font-size: 1.28rem;
+  line-height: 1;
+}
+
+.deal-magnet-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(20, 17, 14, 0.08);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.deal-magnet-title {
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.deal-magnet-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.deal-magnet-card.is-active {
+  background: linear-gradient(135deg, #1b1510 0%, #2d2114 100%) !important;
+  border: 2px solid var(--brand-gold) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(20, 17, 14, 0.24), 0 0 0 2px rgba(240, 193, 75, 0.28);
+}
+
+.deal-magnet-card.is-active .deal-magnet-title {
+  color: var(--brand-gold-bright);
+}
+
+.deal-magnet-card.is-active .deal-magnet-sub {
+  color: #e6dac8;
+}
+
+.deal-magnet-card.is-active .deal-magnet-count {
+  background: var(--brand-gold);
+  color: var(--brand-dark);
+}
+
+.deal-secondary-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.deal-secondary-row::-webkit-scrollbar {
+  display: none;
+}
+
+.deal-extra-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.deal-extra-pill:hover {
+  border-color: var(--brand-gold-deep);
+  background: var(--brand-gold-soft);
+  color: var(--ink);
+}
+
+.deal-extra-pill.is-active {
+  background: var(--brand-dark);
+  border-color: var(--brand-gold);
+  color: var(--brand-gold-bright);
+}
+
+.deal-extra-pill.shortcut-pill--clear {
+  background: #fff1f2;
+  border-style: solid;
+  border-color: #fda4af;
+  color: #be123c;
+}
+
+.results-bar--clean {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+}
+
+/* Selo de segurança dentro do modal de produto */
+.modal-trust-seal {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: #f2fbf6;
+  border: 1px solid #bbf7d0;
+  color: #14532d;
+  font-size: 0.73rem;
+  line-height: 1.35;
+}
+
+.modal-trust-seal strong {
+  color: #0f5132;
+}
+
+/* Barra Inferior Fixa no Celular (App Shell Unificado) */
+.store-mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body.store-has-bottom-nav {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .store-mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 75;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: rgba(18, 15, 12, 0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1.5px solid rgba(240, 193, 75, 0.48);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.35);
+  }
+
+  .store-mb-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 4px;
+    border-radius: 11px;
+    color: #cbbba8;
+    font-size: 0.69rem;
+    font-weight: 800;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .store-mb-item--active {
+    background: rgba(240, 193, 75, 0.18);
+    color: #fde047;
+  }
+
+  .store-mb-icon {
+    font-size: 1.14rem;
+    line-height: 1.1;
+  }
+
+  .back-to-top-btn {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .ui-toast {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .official-trust-strip {
+    padding: 8px 10px;
+    margin: 7px 0 5px;
+  }
+
+  .trust-strip-pills {
+    display: none;
   }
 }
