@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmação de Conta 🐾 — Portal Oficial Shihtzuz • Canal ShihTzu Brazil</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../logo-shihtzuz.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #120f0c;
+      --gold: #f0c14b;
+      --gold-bright: #fde047;
+      --ink: #18130f;
+      --text-light: #fdf8f0;
+      --text-muted: #d1c2b0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 18%, #2d2116 0%, #120f0c 72%);
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .account-card {
+      width: 100%;
+      max-width: 470px;
+      background: linear-gradient(180deg, #1f1914 0%, #15110d 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 24px;
+      padding: 30px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .account-logo {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold-bright);
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(240, 193, 75, 0.25);
+    }
+    .account-kicker {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(240, 193, 75, 0.16);
+      border: 1px solid rgba(240, 193, 75, 0.45);
+      color: var(--gold-bright);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.48rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    p {
+      margin: 0 0 20px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .account-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(240, 193, 75, 0.4);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .btn-gold {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #fde047 0%, #f0c14b 55%, #d97706 100%);
+      color: #14110e;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(240, 193, 75, 0.28);
+    }
+    .btn-outline {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .status-pill {
+      display: inline-block;
+      margin-bottom: 12px;
+      font-size: 2.1rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="account-card">
+    <img src="../logo-shihtzuz.png" alt="Logo Canal ShihTzu Brazil" class="account-logo">
+    <div><span class="account-kicker">🐾 PORTAL OFICIAL • CANAL SHIHTZU BRAZIL</span></div>
+
+    <div id="statusIcon" class="status-pill" aria-hidden="true">⏳</div>
+    <h1 id="statusTitle">Validando sua solicitação...</h1>
+    <p id="statusDesc">Aguarde um instante enquanto confirmamos seu código oficial de segurança.</p>
+
+    <form id="resetPassForm" hidden>
+      <input type="password" id="newPassInput" class="account-input" placeholder="Digite sua nova senha (mín. 6 caracteres)" minlength="6" required>
+      <button type="submit" id="saveNewPassBtn" class="btn-gold">🔐 Salvar Nova Senha</button>
+    </form>
+
+    <div id="ctaButtonsBox" hidden>
+      <a href="../live/?modo=duelo" class="btn-gold">🥊 Ir para a Arena de Duelos &amp; Cadastrar Pet →</a>
+      <a href="../" class="btn-outline">🏠 Ir para o Portal Inicial (Meu Perfil)</a>
+    </div>
+  </main>
+
+  <script src="../live/live-config.js?v=23"></script>
+  <script type="module">
+    const CFG = window.SHIHTZUZ_LIVE_CONFIG || {};
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") || "";
+    const oobCode = params.get("oobCode") || "";
+
+    const iconEl = document.getElementById("statusIcon");
+    const titleEl = document.getElementById("statusTitle");
+    const descEl = document.getElementById("statusDesc");
+    const resetForm = document.getElementById("resetPassForm");
+    const newPassInput = document.getElementById("newPassInput");
+    const saveNewPassBtn = document.getElementById("saveNewPassBtn");
+    const ctaBox = document.getElementById("ctaButtonsBox");
+
+    async function initAction() {
+      if (!oobCode || !CFG.firebaseConfig || !CFG.firebaseConfig.apiKey) {
+        iconEl.textContent = "🐾";
+        titleEl.textContent = "Central de Conta do Tutor";
+        descEl.textContent = "Acesse seu Perfil Oficial no Portal Shihtzuz para gerenciar seus pets, vitórias e Barra de Energia na Arena RPG!";
+        ctaBox.hidden = false;
+        return;
+      }
+
+      try {
+        const base = "https://www.gstatic.com/firebasejs/10.14.1";
+        const [appMod, authMod] = await Promise.all([
+          import(base + "/firebase-app.js"),
+          import(base + "/firebase-auth.js")
+        ]);
+        const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CFG.firebaseConfig);
+        const auth = authMod.getAuth(app);
+
+        if (mode === "verifyEmail") {
+          await authMod.applyActionCode(auth, oobCode);
+          iconEl.textContent = "✅";
+          titleEl.textContent = "E-mail Confirmado com Sucesso!";
+          descEl.textContent = "Bem-vindo(a) oficialmente à Comunidade ShihTzu Brazil! Seu Perfil de Tutor já está verificado para cadastrar seus pets na Arena de Duelos RPG e subir no Ranking.";
+          ctaBox.hidden = false;
+        } else if (mode === "resetPassword") {
+          const email = await authMod.verifyPasswordResetCode(auth, oobCode);
+          iconEl.textContent = "🔐";
+          titleEl.textContent = "Criar Nova Senha";
+          descEl.textContent = "Defina uma nova senha segura para a conta " + email + ":";
+          resetForm.hidden = false;
+
+          resetForm.addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            const pw = newPassInput.value || "";
+            if (pw.length < 6) return;
+            saveNewPassBtn.disabled = true;
+            saveNewPassBtn.textContent = "Salvando...";
+            try {
+              await authMod.confirmPasswordReset(auth, oobCode, pw);
+              resetForm.hidden = true;
+              iconEl.textContent = "✅";
+              titleEl.textContent = "Nova Senha Salva!";
+              descEl.textContent = "Sua senha foi atualizada com sucesso. Agora é só entrar no seu Perfil de Tutor!";
+              ctaBox.hidden = false;
+            } catch (err) {
+              saveNewPassBtn.disabled = false;
+              saveNewPassBtn.textContent = "🔐 Salvar Nova Senha";
+              descEl.textContent = "Este link expirou ou já foi utilizado. Solicite um novo link no portal.";
+            }
+          });
+        } else {
+          iconEl.textContent = "🐾";
+          titleEl.textContent = "Portal Oficial Shihtzuz";
+          descEl.textContent = "Link processado. Continue para a Arena de Duelos ou seu Perfil!";
+          ctaBox.hidden = false;
+        }
+      } catch (err) {
+        iconEl.textContent = "⚠️";
+        titleEl.textContent = "Link Já Confirmado ou Expirado";
+        descEl.textContent = "Este link de confirmação já foi usado anteriormente ou expirou — sua conta já pode acessar normalmente o Portal Shihtzuz!";
+        ctaBox.hidden = false;
+      }
+    }
+
+    initAction();
+  </script>
+</body>
+</html>
