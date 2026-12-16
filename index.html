@@ -739,51 +739,121 @@
       cursor: not-allowed;
     }
 
-    /* RANKING LIST */
+    /* HALL DA FAMA & RANKING TOP FOFURAS COM BONEQUINHO 2D + FOTO REAL */
     .ranking-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      margin-top: 12px;
+      gap: 11px;
+      margin-top: 14px;
     }
 
-    .ranking-row {
+    .ranking-fighter-card {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 13px;
-      border-radius: 13px;
-      background: #fffaf2;
-      border: 1px solid var(--border-light);
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #1b1510 0%, #261c13 100%);
+      border: 1.5px solid rgba(240, 193, 75, 0.35);
+      color: #fdf8f0;
+      box-shadow: 0 8px 20px rgba(18, 15, 12, 0.14);
     }
 
-    .ranking-row--1 {
-      background: linear-gradient(90deg, #fef9c3 0%, #fffbeb 100%);
-      border-color: #facc15;
+    .ranking-fighter-card--1 {
+      background: linear-gradient(90deg, #2d1f0a 0%, #422b0b 100%);
+      border: 2.5px solid #fde047;
+      box-shadow: 0 12px 26px rgba(245, 158, 11, 0.25);
     }
 
-    .ranking-medal {
-      font-size: 1.25rem;
-      width: 28px;
+    .ranking-medal-badge {
+      font-size: 1.45rem;
+      width: 34px;
       text-align: center;
+      flex-shrink: 0;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .ranking-avatar-stage {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 65%, rgba(253, 224, 71, 0.28) 0%, rgba(18, 15, 12, 0.9) 75%);
+      border: 1.5px solid rgba(253, 224, 71, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
-    .ranking-name {
+    .ranking-sprite-img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.8));
+      animation: heroFighterBounce1 1.45s ease-in-out infinite;
+    }
+
+    .ranking-real-photo {
+      position: absolute;
+      bottom: -5px;
+      right: -6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fde047;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+      background: #120f0c;
+    }
+
+    .ranking-info {
       flex: 1;
-      font-weight: 800;
-      font-size: 0.94rem;
+      min-width: 0;
+    }
+
+    .ranking-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ranking-pet-name {
+      font-weight: 900;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .ranking-city-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(253, 224, 71, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .ranking-meta-sub {
+      font-size: 0.76rem;
+      color: #d6c5b2;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ranking-score {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #92400e;
-      background: rgba(245, 158, 11, 0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 900;
+      color: #14110e;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      padding: 6px 11px;
+      border-radius: 12px;
       white-space: nowrap;
+      text-align: center;
+      flex-shrink: 0;
     }
 
     /* ================= 3 ATRAÇÕES DA LIVE 24H ================= */
@@ -1010,10 +1080,10 @@
         </a>
 
         <div class="portal-links">
+          <a href="#ranking" class="portal-nav-link" style="color:#fde047;">🏆 Ranking &amp; Lutadores</a>
+          <a href="live/?modo=duelo" class="portal-nav-link">🥊 Cadastrar pro Duelo</a>
+          <a href="live/?modo=vitrine" class="portal-nav-link">📺 Enviar p/ Live 24h</a>
           <a href="#perfil" class="portal-nav-link">👤 Meu Perfil</a>
-          <a href="#arena" class="portal-nav-link">⚔️ Duelo RPG</a>
-          <a href="#ranking" class="portal-nav-link">🏆 Ranking</a>
-          <a href="live/" class="portal-nav-link">📸 Enviar Pet</a>
           <a href="loja/" class="portal-nav-link portal-nav-link--store">🛍️ Loja Pet</a>
         </div>
 
@@ -1047,14 +1117,14 @@
           </p>
 
           <div class="hero-cta-row">
-            <a href="#perfil" id="heroMainCtaBtn" class="btn-hero-primary">
-              <span>🥊 Entrar &amp; Cadastrar Meu Pet</span>
+            <a href="live/?modo=duelo" id="heroMainCtaBtn" class="btn-hero-primary">
+              <span>🥊 Cadastrar Pet na Arena de Duelos</span>
             </a>
-            <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="btn-hero-secondary">
-              <span>▶️ Assistir Live no YouTube</span>
+            <a href="live/?modo=vitrine" class="btn-hero-secondary">
+              <span>📺 Mandar Foto/Vídeo p/ Live 24h</span>
             </a>
             <a href="loja/" class="btn-hero-secondary">
-              <span>🛍️ Visitar Loja Pet (/loja)</span>
+              <span>🛍️ Loja Pet (/loja)</span>
             </a>
           </div>
 
@@ -1085,8 +1155,8 @@
               <span id="heroRoundTimerChip" style="font-size:0.76rem;color:#cbd5e1;">Ao Vivo</span>
             </div>
             <div id="heroQuickVoteRow" class="hero-quick-vote-btns">
-              <a href="live/" class="hero-quick-vote-btn" style="text-align:center;">📸 Enviar Meu Pet p/ Arena →</a>
-              <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="hero-quick-vote-btn" style="text-align:center;">💬 Votar 1 ou 2 na Live ↗</a>
+              <a href="live/?modo=duelo" class="hero-quick-vote-btn" style="text-align:center;">🥊 Entrar na Arena de Duelos →</a>
+              <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="hero-quick-vote-btn" style="text-align:center;">▶️ Assistir Live no YouTube ↗</a>
             </div>
             <div id="heroVoteFeedback" style="font-size:0.78rem;color:#86efac;font-weight:800;" hidden></div>
           </div>
@@ -1154,32 +1224,31 @@
 
             <div id="homeMyPetsList"></div>
 
-            <a href="live/" class="btn-hero-primary" style="width:100%;margin-top:10px;">
-              <span>📸🎬 Cadastrar Novo Pet ou Vídeo na Arena →</span>
-            </a>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+              <a href="live/?modo=duelo" class="btn-hero-primary" style="padding:12px 10px;font-size:0.84rem;text-align:center;">
+                <span>🥊 Cadastrar pro Duelo</span>
+              </a>
+              <a href="live/?modo=vitrine" class="btn-go-store" style="padding:12px 10px;font-size:0.84rem;justify-content:center;text-align:center;">
+                <span>📺 Enviar p/ Live 24h</span>
+              </a>
+            </div>
           </div>
 
           <div id="homeAuthFeedback" class="portal-auth-msg" hidden></div>
         </div>
 
-        <!-- COLUNA DIREITA: RANKING TOP FOFURAS EM TEMPO REAL -->
-        <div id="ranking" class="portal-card">
-          <span class="section-kicker">🏆 Pódio Oficial da Transmissão</span>
+        <!-- COLUNA DIREITA: HALL DA FAMA & RANKING TOP FOFURAS COM BONEQUINHOS 2D -->
+        <div id="ranking" class="portal-card" style="border:2px solid rgba(240,193,75,0.55);">
+          <span class="section-kicker">🏆 Hall da Fama &amp; Estrelas da Comunidade</span>
           <h2 class="section-title" style="font-size:1.45rem;">Ranking Top Fofuras da Arena</h2>
           <p class="section-sub">
-            Atualizado automaticamente a cada rodada do Duelo de Fofuras! Vote digitando <strong>1</strong> ou <strong>2</strong> no chat da Live ou aqui pelo site.
+            Conheça os pets famosos da nossa Arena RPG com seu <strong>bonequinho lutador personalizado</strong> e foto oficial! Vote <strong>1</strong> ou <strong>2</strong> na Live para subir seu favorito no pódio.
           </p>
 
-          <div id="homeRankingList" class="ranking-list">
-            <div class="ranking-row">
-              <span class="ranking-medal">🐾</span>
-              <span class="ranking-name">Carregando campeões da Arena...</span>
-              <span class="ranking-score">Ao vivo</span>
-            </div>
-          </div>
+          <div id="homeRankingList" class="ranking-list"></div>
 
           <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="live/" class="btn-go-store" style="flex:1;justify-content:center;">⚔️ Participar do Próximo Duelo</a>
+            <a href="live/?modo=duelo" class="btn-hero-primary" style="flex:1;">🥊 Colocar Meu Cachorro no Ranking!</a>
           </div>
         </div>
 
@@ -1258,8 +1327,8 @@
   </footer>
 
   <script src="produtos.js?v=17"></script>
-  <script src="live/live-config.js?v=22"></script>
-  <script src="live/live-service.js?v=22"></script>
+  <script src="live/live-config.js?v=23"></script>
+  <script src="live/live-service.js?v=23"></script>
   <script>
     (function () {
       "use strict";
@@ -1269,6 +1338,8 @@
         user: null,
         myPets: [],
         unsubMyPets: null,
+        approvedArenaPets: [],
+        spriteCache: {},
         leaderboard: [],
         votedRounds: {}
       };
@@ -1434,8 +1505,9 @@
           info.style.minWidth = "0";
 
           var rankIdx = state.leaderboard.findIndex(function (x) {
+            var lid = x.petId || x.id || "";
             return (
-              (x.id && x.id === pet.id) ||
+              (lid && lid === pet.id) ||
               String(x.petName || "").toLowerCase() === String(pet.petName || "").toLowerCase()
             );
           });
@@ -1583,8 +1655,8 @@
           els.homeLoggedInBox.hidden = false;
           var firstName = String(user.displayName || user.email || "Tutor").split(" ")[0];
           els.headerAuthJumpLabel.textContent = "👤 " + firstName;
-          els.heroMainCtaBtn.href = "live/";
-          els.heroMainCtaBtn.innerHTML = "<span>📸 Cadastrar Meu Pet na Arena →</span>";
+          els.heroMainCtaBtn.href = "live/?modo=duelo";
+          els.heroMainCtaBtn.innerHTML = "<span>🥊 Cadastrar Meu Pet na Arena →</span>";
           els.homeUserName.textContent = user.displayName || user.email || "Tutor Shihtzuz";
           if (user.photoURL) {
             els.homeAvatarBox.innerHTML = '<img src="' + user.photoURL + '" alt="" referrerpolicy="no-referrer">';
@@ -1599,8 +1671,8 @@
           els.homeLoggedOutBox.hidden = false;
           els.homeLoggedInBox.hidden = true;
           els.headerAuthJumpLabel.textContent = "🔑 Entrar";
-          els.heroMainCtaBtn.href = "#perfil";
-          els.heroMainCtaBtn.innerHTML = "<span>🥊 Entrar &amp; Cadastrar Meu Pet</span>";
+          els.heroMainCtaBtn.href = "live/?modo=duelo";
+          els.heroMainCtaBtn.innerHTML = "<span>🥊 Cadastrar Pet na Arena de Duelos</span>";
           state.myPets = [];
           renderHomeMyPets();
         }
@@ -1612,37 +1684,217 @@
         }
       }, 1000);
 
-      /* ================= RANKING & VOTAÇÃO AO VIVO DIRETO NA HOME ================= */
-      function renderHomeRanking(lb) {
-        els.homeRankingList.innerHTML = "";
-        if (!Array.isArray(lb) || !lb.length) {
+      /* ================= DETECTOR DE BONEQUINHO PERSONALIZADO + RANKING VISUAL NA HOME ================= */
+      var HOME_SPRITES = {
+        shihtzu: "live/assets/fighters/fighter-shihtzu.webp",
+        shihtzuPb: "live/assets/fighters/fighter-shihtzu-pb.webp",
+        shihtzuBranco: "live/assets/fighters/fighter-shihtzu-branco.webp",
+        shihtzuPreto: "live/assets/fighters/fighter-shihtzu-preto.webp",
+        caramelo: "live/assets/fighters/fighter-caramelo.webp",
+        gato: "live/assets/fighters/fighter-gato.webp",
+        guard: "live/assets/fighters/fighter-guard.webp"
+      };
+
+      function detectCoatFromPhotoHome(photoSrc) {
+        return new Promise(function (resolve) {
+          if (!photoSrc) return resolve("dourado");
+          var ck = photoSrc.slice(0, 120) + ":" + photoSrc.length;
+          if (state.spriteCache[ck]) return resolve(state.spriteCache[ck]);
+          var img = new Image();
+          if (!/^data:/i.test(photoSrc)) img.crossOrigin = "anonymous";
+          var tm = setTimeout(function () { resolve("dourado"); }, 1500);
+          img.onload = function () {
+            clearTimeout(tm);
+            try {
+              var cv = document.createElement("canvas");
+              cv.width = 48;
+              cv.height = 48;
+              var ctx = cv.getContext("2d", { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, 48, 48);
+              var data = ctx.getImageData(0, 0, 48, 48).data;
+              var tot = 0, jet = 0, dark = 0, white = 0, warm = 0;
+              for (var y = 7; y <= 41; y++) {
+                for (var x = 9; x <= 39; x++) {
+                  var i = (y * 48 + x) * 4;
+                  var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+                  if (a < 128) continue;
+                  var luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                  if (g > r * 1.09 && g > b * 1.13) continue;
+                  if (b > r * 1.24 && b > g * 1.08 && luma > 92) continue;
+                  var maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+                  var sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+                  tot++;
+                  if (luma < 68 && sat < 0.36) jet++;
+                  if (luma < 82) dark++;
+                  if (luma > 152 && sat < 0.30) white++;
+                  if (r - b >= 28 && r > g && sat >= 0.23 && luma >= 65 && luma <= 212) warm++;
+                }
+              }
+              var coat = "dourado";
+              if (tot >= 40) {
+                var jetR = jet / tot, darkR = dark / tot, whiteR = white / tot, warmR = warm / tot;
+                if (darkR >= 0.44 && whiteR < 0.11 && warmR < 0.22) coat = "preto";
+                else if (whiteR >= 0.46 && jetR < 0.07 && warmR < 0.23) coat = "branco";
+                else if ((jetR >= 0.075 && whiteR >= 0.09) || (darkR >= 0.16 && whiteR >= 0.14 && warmR < darkR + whiteR)) coat = "pb";
+              }
+              state.spriteCache[ck] = coat;
+              resolve(coat);
+            } catch (e) {
+              resolve("dourado");
+            }
+          };
+          img.onerror = function () { clearTimeout(tm); resolve("dourado"); };
+          img.src = photoSrc;
+        });
+      }
+
+      async function resolveHomeSpriteForPet(pet) {
+        var b = String(((pet && pet.fighterBreed) || "") + " " + ((pet && pet.petName) || "")).toLowerCase();
+        if (b.indexOf("gat") >= 0) return HOME_SPRITES.gato;
+        if (b.indexOf("caramelo") >= 0 || b.indexOf("vira-lata") >= 0 || b.indexOf("srd") >= 0 || b.indexOf("resgat") >= 0 || b.indexOf("salsicha") >= 0 || b.indexOf("golden") >= 0) {
+          return HOME_SPRITES.caramelo;
+        }
+        if (b.indexOf("pinscher") >= 0 || b.indexOf("pug") >= 0 || b.indexOf("bulldog") >= 0 || b.indexOf("outra") >= 0) {
+          return HOME_SPRITES.guard;
+        }
+        if (b.indexOf("preto e branco") >= 0 || b.indexOf("panda") >= 0) return HOME_SPRITES.shihtzuPb;
+        if (b.indexOf("branquinho") >= 0 || b.indexOf("maltês") >= 0 || b.indexOf("poodle") >= 0) return HOME_SPRITES.shihtzuBranco;
+        if (b.indexOf("pretinho") >= 0 || b.indexOf("escuro") >= 0) return HOME_SPRITES.shihtzuPreto;
+        if (pet && pet.photoData) {
+          var coat = await detectCoatFromPhotoHome(pet.photoData);
+          if (coat === "pb") return HOME_SPRITES.shihtzuPb;
+          if (coat === "branco") return HOME_SPRITES.shihtzuBranco;
+          if (coat === "preto") return HOME_SPRITES.shihtzuPreto;
+        }
+        return HOME_SPRITES.shihtzu;
+      }
+
+      async function renderHomeRanking() {
+        var lb = Array.isArray(state.leaderboard) ? state.leaderboard : [];
+        var approved = Array.isArray(state.approvedArenaPets) ? state.approvedArenaPets : [];
+
+        // Combina os vencedores do placar com os competidores aprovados na Arena para que todo pet fique famoso no Ranking!
+        var combinedMap = {};
+        var ordered = [];
+
+        lb.forEach(function (entry) {
+          var key = String(entry.petId || entry.id || entry.petName || "").toLowerCase();
+          if (!key) return;
+          var matchedPet = approved.find(function (p) {
+            return p.id === (entry.petId || entry.id) || p.petName.toLowerCase() === String(entry.petName || "").toLowerCase();
+          });
+          var merged = {
+            id: (matchedPet && matchedPet.id) || entry.petId || entry.id || key,
+            petName: (matchedPet && matchedPet.petName) || entry.petName || "Pet",
+            tutorCity: (matchedPet && matchedPet.tutorCity) || entry.tutorCity || "",
+            fighterBreed: (matchedPet && matchedPet.fighterBreed) || "Shih Tzu",
+            fighterSkill1: (matchedPet && matchedPet.fighterSkill1) || "🥰 Mordida de carinho",
+            photoData: (matchedPet && matchedPet.photoData) || "",
+            wins: Number(entry.wins) || 0,
+            votes: Number(entry.votes) || 0
+          };
+          combinedMap[merged.id] = true;
+          combinedMap[merged.petName.toLowerCase()] = true;
+          ordered.push(merged);
+        });
+
+        approved.forEach(function (p) {
+          if (combinedMap[p.id] || combinedMap[p.petName.toLowerCase()]) return;
+          ordered.push({
+            id: p.id,
+            petName: p.petName,
+            tutorCity: p.tutorCity || "",
+            fighterBreed: p.fighterBreed || "Shih Tzu",
+            fighterSkill1: p.fighterSkill1 || "🥰 Mordida de carinho",
+            photoData: p.photoData || "",
+            wins: 0,
+            votes: 0
+          });
+        });
+
+        ordered.sort(function (a, b) {
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          return b.votes - a.votes;
+        });
+
+        var topList = ordered.slice(0, 6);
+        if (!topList.length) {
           els.homeRankingList.innerHTML =
-            '<div class="ranking-row"><span class="ranking-medal">⚔️</span><span class="ranking-name">Os duelos de hoje começaram! Vote 1 ou 2 na Live para estrear o Pódio!</span><span class="ranking-score">Ao vivo</span></div>';
+            '<div class="ranking-fighter-card"><span class="ranking-medal-badge">🥊</span><div class="ranking-info"><div class="ranking-pet-name">Arena pronta para novos Campeões!</div><div class="ranking-meta-sub">Cadastre seu pet para estrear o Hall da Fama com seu bonequinho 2D!</div></div></div>';
           return;
         }
+
+        var sprites = await Promise.all(topList.map(resolveHomeSpriteForPet));
         var medals = ["🥇", "🥈", "🥉", "4º", "5º", "6º"];
-        lb.slice(0, 6).forEach(function (item, idx) {
-          var r = document.createElement("div");
-          r.className = "ranking-row" + (idx === 0 ? " ranking-row--1" : "");
+        els.homeRankingList.innerHTML = "";
 
-          var m = document.createElement("span");
-          m.className = "ranking-medal";
-          m.textContent = medals[idx] || (idx + 1) + "º";
+        topList.forEach(function (item, idx) {
+          var card = document.createElement("div");
+          card.className = "ranking-fighter-card" + (idx === 0 ? " ranking-fighter-card--1" : "");
 
-          var n = document.createElement("span");
-          n.className = "ranking-name";
-          n.textContent = item.petName || "Pet";
+          var med = document.createElement("span");
+          med.className = "ranking-medal-badge";
+          med.textContent = medals[idx] || (idx + 1) + "º";
+
+          var avStage = document.createElement("div");
+          avStage.className = "ranking-avatar-stage";
+          var spImg = document.createElement("img");
+          spImg.className = "ranking-sprite-img";
+          spImg.src = sprites[idx];
+          spImg.alt = "Bonequinho RPG de " + item.petName;
+          avStage.appendChild(spImg);
+
+          if (item.photoData) {
+            var realImg = document.createElement("img");
+            realImg.className = "ranking-real-photo";
+            realImg.src = item.photoData;
+            realImg.alt = item.petName;
+            avStage.appendChild(realImg);
+          }
+
+          var info = document.createElement("div");
+          info.className = "ranking-info";
+
+          var nameRow = document.createElement("div");
+          nameRow.className = "ranking-name-row";
+          var nm = document.createElement("span");
+          nm.className = "ranking-pet-name";
+          nm.textContent = item.petName;
+          nameRow.appendChild(nm);
+
+          if (item.tutorCity) {
+            var ct = document.createElement("span");
+            ct.className = "ranking-city-tag";
+            ct.textContent = "📍 " + item.tutorCity;
+            nameRow.appendChild(ct);
+          }
+
+          var metaSub = document.createElement("div");
+          metaSub.className = "ranking-meta-sub";
+          metaSub.textContent = "🐕 " + item.fighterBreed + " • ⚡ " + item.fighterSkill1;
+
+          info.appendChild(nameRow);
+          info.appendChild(metaSub);
 
           var sc = document.createElement("span");
           sc.className = "ranking-score";
-          sc.textContent = "🏆 " + (item.wins || 0) + " vit • ❤️ " + (item.votes || 0);
+          sc.textContent =
+            item.wins > 0 || item.votes > 0
+              ? "🏆 " + item.wins + " vit • ❤️ " + item.votes
+              : "⚔️ Na Arena";
 
-          r.appendChild(m);
-          r.appendChild(n);
-          r.appendChild(sc);
-          els.homeRankingList.appendChild(r);
+          card.appendChild(med);
+          card.appendChild(avStage);
+          card.appendChild(info);
+          card.appendChild(sc);
+          els.homeRankingList.appendChild(card);
         });
       }
+
+      Live.subscribeApprovedPets(function (pets) {
+        state.approvedArenaPets = pets || [];
+        renderHomeRanking();
+      });
 
       async function pollPortalGameState() {
         if (document.visibilityState === "hidden") return;
@@ -1650,7 +1902,7 @@
           var gs = await Live.fetchGameState();
           if (!gs || !gs.ok) return;
           state.leaderboard = Array.isArray(gs.leaderboard) ? gs.leaderboard : [];
-          renderHomeRanking(state.leaderboard);
+          renderHomeRanking();
 
           var r = gs.round;
           var nowS = gs.serverNowMs || Date.now();

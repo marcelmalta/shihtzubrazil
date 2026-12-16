@@ -1714,8 +1714,13 @@
               clearInterval(state.gamePollTimer);
               state.gamePollTimer = null;
             }
+            if (duelRpgState.comboDmg1 === duelRpgState.comboDmg2) {
+              duelRpgState.comboDmg1 += 5;
+            }
+            const preComboSlot = duelRpgState.comboDmg1 > duelRpgState.comboDmg2 ? "1" : "2";
+
             try {
-              const fin = await Live.finishInteractiveRound(roundId);
+              const fin = await Live.finishInteractiveRound(roundId, preComboSlot);
               if (fin && fin.ok) {
                 if (fin.leaderboard) renderLeaderboardDom(fin.leaderboard);
                 if (fin.round && fin.round.votes) {
@@ -1736,10 +1741,7 @@
             let wonByCombo = false;
             if (!winnerSlot) {
               wonByCombo = true;
-              if (duelRpgState.comboDmg1 === duelRpgState.comboDmg2) {
-                duelRpgState.comboDmg1 += 5;
-              }
-              winnerSlot = duelRpgState.comboDmg1 > duelRpgState.comboDmg2 ? "1" : "2";
+              winnerSlot = preComboSlot;
             }
 
             els.duelKoSplash.textContent = "K.O. DE FOFURA!";

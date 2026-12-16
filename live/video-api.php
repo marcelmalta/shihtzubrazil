@@ -1150,6 +1150,9 @@ if ($action === 'finish_round') {
         if (($round['mode'] ?? '') === 'duel') {
             $v1 = (int)($round['votes']['1'] ?? 0);
             $v2 = (int)($round['votes']['2'] ?? 0);
+            $comboSlot = in_array((string)($body['comboWinnerSlot'] ?? ''), ['1', '2'], true)
+                ? (string)$body['comboWinnerSlot']
+                : '';
             $winners = [];
             if ($v1 > $v2) {
                 $winners[] = $round['pet1'] ?? null;
@@ -1157,6 +1160,9 @@ if ($action === 'finish_round') {
             } elseif ($v2 > $v1) {
                 $winners[] = $round['pet2'] ?? null;
                 $round['winnerSlot'] = '2';
+            } elseif ($comboSlot === '1' || $comboSlot === '2') {
+                $winners[] = $comboSlot === '1' ? ($round['pet1'] ?? null) : ($round['pet2'] ?? null);
+                $round['winnerSlot'] = $comboSlot;
             } else {
                 $round['winnerSlot'] = 'tie';
                 if ($v1 > 0) {
@@ -1186,7 +1192,7 @@ if ($action === 'finish_round') {
                         'petName' => (string)($wPet['petName'] ?? 'Pet'),
                         'tutorCity' => (string)($wPet['tutorCity'] ?? ''),
                         'wins' => 1,
-                        'votes' => max(1, $round['winnerSlot'] === '1' ? $v1 : $v2),
+                        'votes' => $round['winnerSlot'] === '1' ? $v1 : $v2,
                     ];
                 }
             }

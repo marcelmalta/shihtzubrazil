@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=22">
+  <link rel="stylesheet" href="live.css?v=23">
 </head>
 <body>
 
@@ -50,28 +50,26 @@
   </header>
 
   <main class="submit-main">
-    <section class="submit-hero" aria-label="Convite da Live">
+    <section class="submit-hero" aria-label="Escolha onde seu pet vai participar">
       <div class="submit-hero-eyebrow">
         <span class="live-dot" aria-hidden="true"></span>
-        <span>Participação ao vivo no YouTube</span>
+        <span>Canal ShihTzu Brazil • Escolha o Destino do seu Pet</span>
       </div>
-      <h2>Todos os pets são bem-vindos na nossa Live! 🐾💛</h2>
-      <p>Vira-latas caramelos, pets resgatados, gatos, Shih Tzus e animais de todas as raças têm lugar especial aqui! Veja como funciona para o seu pet aparecer no telão:</p>
-      <div class="submit-how-grid">
-        <div class="submit-how-card">
-          <span class="submit-how-icon" aria-hidden="true">📸</span>
-          <div>
-            <strong>Envie até 3 Fotos (vira vídeo animado!)</strong>
-            Selecione 1, 2 ou 3 fotos do seu pet e nosso servidor monta automaticamente um vídeo animado na tela da Live com o estilo que você escolher.
-          </div>
-        </div>
-        <div class="submit-how-card">
-          <span class="submit-how-icon" aria-hidden="true">🎬</span>
-          <div>
-            <strong>Ou envie 1 Vídeo do celular</strong>
-            Mande um vídeo do seu pet — se passar de 30 segundos, nosso sistema seleciona e recorta os melhores momentos automaticamente!
-          </div>
-        </div>
+      <h2 id="heroPurposeTitle">🥊 Arena de Duelos RPG — Cadastrar Lutador!</h2>
+      <p id="heroPurposeDesc">Escolha abaixo se quer <strong>colocar seu pet para batalhar na Arena de Duelos RPG (com bonequinho 2D e Ranking!)</strong> ou se quer <strong>enviar fotos animadas / vídeo para a Vitrine 24h da Live</strong>:</p>
+
+      <!-- SELETOR PRINCIPAL SEPARANDO CLARAMENTE DUELO RPG (DESTAQUE #1) vs VITRINE LIVE 24H -->
+      <div id="purposeSwitcher" class="purpose-switcher" role="tablist" aria-label="Escolher entre Arena de Duelos ou Vitrine da Live">
+        <button type="button" class="purpose-card is-active" data-purpose="duelo" role="tab" aria-selected="true">
+          <span class="purpose-ribbon">🔥 DESTAQUE PRINCIPAL</span>
+          <span class="purpose-title">🥊 1. Arena de Duelos RPG</span>
+          <span class="purpose-sub">1 foto do pet + golpes especiais • Ganha bonequinho 2D e entra no Ranking!</span>
+        </button>
+        <button type="button" class="purpose-card" data-purpose="vitrine" role="tab" aria-selected="false">
+          <span class="purpose-ribbon purpose-ribbon--alt">📺 TELÃO CONTÍNUO</span>
+          <span class="purpose-title">📺 2. Vitrine da Live 24h</span>
+          <span class="purpose-sub">Até 3 fotos (vira vídeo animado!) ou 1 vídeo do celular + recadinho no ar!</span>
+        </button>
       </div>
     </section>
 
@@ -174,11 +172,17 @@
         <!-- Honeypot invisível anti-bot -->
         <input type="text" id="websiteTrap" name="website" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <!-- 1. Fotos (até 3 quadros visuais) ou Vídeo do Pet com preview 4:3 + montagem animada automática -->
+        <!-- Cabeçalho claro indicando exatamente em qual modo o tutor está enviando -->
+        <div id="formModeBanner" class="form-mode-banner form-mode-banner--duelo">
+          <strong id="formModeTitle">🥊 Cadastro Exclusivo: Lutador da Arena de Duelos RPG</strong>
+          <span id="formModeHint">Envie 1 foto nítida do seu pet e escolha a raça, peso e 2 golpes especiais!</span>
+        </div>
+
+        <!-- 1. Mídia do Pet (adaptada automaticamente conforme Arena de Duelos vs Vitrine 24h) -->
         <div class="field-group">
           <div class="field-label-row">
-            <span class="field-label">Fotos (até 3) ou Vídeo do Pet <span class="field-req">*</span></span>
-            <span class="field-counter" id="photoHintLabel">Escolha Fotos ou Vídeo abaixo</span>
+            <span id="mediaFieldMainLabel" class="field-label">Foto Oficial do Lutador <span class="field-req">*</span></span>
+            <span class="field-counter" id="photoHintLabel">1 foto nítida do pet</span>
           </div>
 
           <div id="mediaModeTabs" class="media-mode-tabs" role="tablist" aria-label="Tipo de mídia do pet">
@@ -216,7 +220,7 @@
                 <span class="photo-slot-sub">Adicionar</span>
               </div>
             </div>
-            <p class="photo-slots-tip">💡 Toque em cada quadro acima para colocar <strong>1, 2 ou 3 fotos</strong> (ou marque até 3 de uma vez na galeria) — o servidor monta o vídeo animado automaticamente!</p>
+            <p id="photoSlotsTip" class="photo-slots-tip">💡 Toque em cada quadro acima para colocar <strong>1, 2 ou 3 fotos</strong> (ou marque até 3 de uma vez na galeria) — o servidor monta o vídeo animado automaticamente!</p>
           </div>
 
           <!-- Modo B: Upload de 1 Vídeo -->
@@ -347,8 +351,8 @@
           </div>
         </div>
 
-        <!-- 5. Ficha Street Fighter do Pet p/ o Duelo de Fofuras (100% opções pré-fixadas!) -->
-        <div class="curiosities-box sf-form-box" role="group" aria-labelledby="fighterBoxTitle">
+        <!-- 5. Ficha Street Fighter do Pet p/ o Duelo de Fofuras (EXCLUSIVA DA ABA ARENA DE DUELOS!) -->
+        <div id="duelFighterFichaBox" class="curiosities-box sf-form-box" role="group" aria-labelledby="fighterBoxTitle">
           <p id="fighterBoxTitle" class="curiosities-box-title">🥊 Ficha do Pet pro Duelo de Fofuras (opções seguras pré-fixadas)</p>
 
           <div class="sf-form-two-col">
@@ -405,8 +409,8 @@
           </div>
         </div>
 
-        <!-- 6. Três Curiosidades Rápidas do Pet (seleção em 1 toque) -->
-        <div class="curiosities-box" role="group" aria-labelledby="curiositiesBoxTitle">
+        <!-- 6. Três Curiosidades Rápidas do Pet (EXCLUSIVAS DA ABA VITRINE DA LIVE 24H!) -->
+        <div id="vitrineCuriositiesBox" class="curiosities-box" role="group" aria-labelledby="curiositiesBoxTitle" hidden>
           <p id="curiositiesBoxTitle" class="curiosities-box-title">✨ 3 Curiosidades rápidas do seu pet</p>
 
           <div class="curiosity-field">
@@ -440,8 +444,8 @@
           </div>
         </div>
 
-        <!-- 6. História ou recadinho do pet (opcional, máx. 90 caracteres) -->
-        <div class="field-group">
+        <!-- 7. História ou recadinho do pet (EXCLUSIVO DA ABA VITRINE DA LIVE 24H!) -->
+        <div id="vitrineMessageGroup" class="field-group" hidden>
           <div class="field-label-row">
             <label for="petMessageInput" class="field-label">História ou recadinho do pet <span style="font-weight:500;color:var(--ink-light)">(opcional)</span></label>
             <span id="petMessageCounter" class="field-counter">0/90</span>
@@ -505,8 +509,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="../">🏠 Portal Inicial</a> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../loja/">🛍️ Loja Pet em shihtzuz.com.br/loja ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=22"></script>
-  <script src="live-service.js?v=22"></script>
+  <script src="live-config.js?v=23"></script>
+  <script src="live-service.js?v=23"></script>
   <script>
     (function () {
       "use strict";
@@ -582,10 +586,24 @@
         tutorDisplayNameText: document.getElementById("tutorDisplayNameText"),
         tutorLogoutBtn: document.getElementById("tutorLogoutBtn"),
         myPetsCountChip: document.getElementById("myPetsCountChip"),
-        myPetsProfileList: document.getElementById("myPetsProfileList")
+        myPetsProfileList: document.getElementById("myPetsProfileList"),
+        heroPurposeTitle: document.getElementById("heroPurposeTitle"),
+        heroPurposeDesc: document.getElementById("heroPurposeDesc"),
+        purposeSwitcher: document.getElementById("purposeSwitcher"),
+        formModeBanner: document.getElementById("formModeBanner"),
+        formModeTitle: document.getElementById("formModeTitle"),
+        formModeHint: document.getElementById("formModeHint"),
+        mediaFieldMainLabel: document.getElementById("mediaFieldMainLabel"),
+        photoHintLabel: document.getElementById("photoHintLabel"),
+        photoSlotsTip: document.getElementById("photoSlotsTip"),
+        duelFighterFichaBox: document.getElementById("duelFighterFichaBox"),
+        vitrineCuriositiesBox: document.getElementById("vitrineCuriositiesBox"),
+        vitrineMessageGroup: document.getElementById("vitrineMessageGroup")
       };
 
+      const initialPurposeParam = new URLSearchParams(window.location.search).get("modo");
       const state = {
+        purposeMode: initialPurposeParam === "vitrine" ? "vitrine" : "duelo",
         mediaMode: "photos",
         targetPhotoSlot: 0,
         selectedSocialNet: "instagram",
@@ -683,11 +701,13 @@
             els.submitBtnLabel.textContent = "⏳ Aguarde " + formatCooldown(rem);
           } else {
             els.submitBtnLabel.textContent =
-              state.compressedPhoto && state.compressedPhoto.mediaType === "video"
-                ? "🎬 Enviar vídeo para a Live"
+              state.purposeMode === "duelo"
+                ? "🥊 Cadastrar Lutador na Arena de Duelos!"
+                : state.compressedPhoto && state.compressedPhoto.mediaType === "video"
+                ? "🎬 Enviar vídeo para a Vitrine da Live"
                 : state.compressedPhotos.length > 1
                 ? "🎬 Enviar montagem (" + state.compressedPhotos.length + " fotos) para a Live"
-                : "🐾 Enviar para a Live";
+                : "📺 Enviar foto para a Vitrine da Live";
           }
         }
       }
@@ -760,8 +780,9 @@
           nameLine.appendChild(stBadge);
 
           const rankIdx = lb.findIndex(function (item) {
+            const lid = item.petId || item.id || "";
             return (
-              (item.id && item.id === pet.id) ||
+              (lid && lid === pet.id) ||
               String(item.petName || "").toLowerCase() === String(pet.petName || "").toLowerCase()
             );
           });
@@ -1112,8 +1133,14 @@
 
       function renderThreePhotoSlots() {
         const list = state.compressedPhotos;
+        const isDuel = state.purposeMode === "duelo";
+        const maxSlots = isDuel ? 1 : 3;
+        els.threePhotoSlots.className = isDuel
+          ? "three-photo-slots three-photo-slots--single"
+          : "three-photo-slots";
+        els.photoInput.multiple = !isDuel;
         els.threePhotoSlots.innerHTML = "";
-        for (let slot = 0; slot < 3; slot++) {
+        for (let slot = 0; slot < maxSlots; slot++) {
           const item = list[slot] || null;
           const card = document.createElement("div");
           card.setAttribute("data-slot", String(slot));
@@ -1123,7 +1150,7 @@
           if (item) {
             card.className =
               "photo-slot-card is-filled" + (slot === state.activePreviewPhotoIdx ? " is-active-preview" : "");
-            card.title = "Toque para trocar a " + (slot + 1) + "ª foto";
+            card.title = isDuel ? "Toque para trocar a foto do lutador" : "Toque para trocar a " + (slot + 1) + "ª foto";
 
             const img = document.createElement("img");
             img.className = "photo-slot-img";
@@ -1132,14 +1159,14 @@
 
             const badge = document.createElement("span");
             badge.className = "photo-slot-badge";
-            badge.textContent = (slot + 1) + "ª Foto ✓";
+            badge.textContent = isDuel ? "Lutador ✓" : (slot + 1) + "ª Foto ✓";
 
             const remBtn = document.createElement("button");
             remBtn.type = "button";
             remBtn.className = "photo-slot-remove";
             remBtn.textContent = "×";
-            remBtn.title = "Remover " + (slot + 1) + "ª foto";
-            remBtn.setAttribute("aria-label", "Remover " + (slot + 1) + "ª foto");
+            remBtn.title = "Remover foto";
+            remBtn.setAttribute("aria-label", "Remover foto");
             remBtn.addEventListener("click", function (ev) {
               ev.stopPropagation();
               removePhotoAtIndex(slot);
@@ -1150,20 +1177,32 @@
             card.appendChild(remBtn);
           } else {
             card.className = "photo-slot-card" + (slot > 0 ? " is-optional-empty" : "");
-            card.title = slot === 0 ? "Escolher 1ª foto do pet" : "Adicionar " + (slot + 1) + "ª foto na montagem";
+            card.title = isDuel
+              ? "Escolher foto do seu pet para a Arena de Duelos"
+              : slot === 0
+              ? "Escolher 1ª foto do pet"
+              : "Adicionar " + (slot + 1) + "ª foto na montagem";
 
             const icon = document.createElement("span");
             icon.className = "photo-slot-icon";
             icon.setAttribute("aria-hidden", "true");
-            icon.textContent = slot === 0 ? "📸" : "➕";
+            icon.textContent = isDuel ? "🥊" : slot === 0 ? "📸" : "➕";
 
             const title = document.createElement("span");
             title.className = "photo-slot-title";
-            title.textContent = slot === 0 ? "1ª Foto *" : (slot + 1) + "ª Foto";
+            title.textContent = isDuel
+              ? "Escolher Foto do Lutador *"
+              : slot === 0
+              ? "1ª Foto *"
+              : (slot + 1) + "ª Foto";
 
             const sub = document.createElement("span");
             sub.className = "photo-slot-sub";
-            sub.textContent = slot === 0 ? "Toque p/ escolher" : "Adicionar";
+            sub.textContent = isDuel
+              ? "Toque p/ abrir galeria ou câmera (gera bonequinho da cor do pet!)"
+              : slot === 0
+              ? "Toque p/ escolher"
+              : "Adicionar";
 
             card.appendChild(icon);
             card.appendChild(title);
@@ -1225,8 +1264,70 @@
         setMediaMode(btn.getAttribute("data-media-mode"));
       });
 
+      function setPurposeMode(nextPurpose) {
+        const isDuel = nextPurpose !== "vitrine";
+        state.purposeMode = isDuel ? "duelo" : "vitrine";
+
+        els.purposeSwitcher.querySelectorAll(".purpose-card").forEach(function (btn) {
+          const active = btn.getAttribute("data-purpose") === state.purposeMode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        if (isDuel) {
+          els.heroPurposeTitle.textContent = "🥊 Arena de Duelos RPG — Cadastrar Lutador!";
+          els.formModeBanner.className = "form-mode-banner form-mode-banner--duelo";
+          els.formModeTitle.textContent = "🥊 Cadastro Exclusivo: Lutador da Arena de Duelos RPG";
+          els.formModeHint.textContent =
+            "Envie 1 foto do seu pet + ficha de golpes! Nosso sistema cria o bonequinho 2D da cor da pelagem dele para lutar e entrar no Ranking.";
+          els.mediaFieldMainLabel.innerHTML = 'Foto Oficial do Lutador <span class="field-req">*</span>';
+          els.photoHintLabel.textContent = "1 foto nítida do pet";
+          els.mediaModeTabs.hidden = true;
+          els.photoSlotsTip.hidden = true;
+          els.duelFighterFichaBox.hidden = false;
+          els.vitrineCuriositiesBox.hidden = true;
+          els.vitrineMessageGroup.hidden = true;
+          if (state.mediaMode !== "photos") {
+            setMediaMode("photos");
+          }
+          if (state.compressedPhotos.length > 1) {
+            state.selectedPhotoFiles = state.selectedPhotoFiles.slice(0, 1);
+            state.compressedPhotos = state.compressedPhotos.slice(0, 1);
+            state.compressedPhoto = state.compressedPhotos[0] || null;
+          }
+          els.previewAnimOverlay.hidden = true;
+          els.photoAnimPickerBox.hidden = true;
+        } else {
+          els.heroPurposeTitle.textContent = "📺 Vitrine da Live 24h — Enviar Fotos ou Vídeo!";
+          els.formModeBanner.className = "form-mode-banner form-mode-banner--vitrine";
+          els.formModeTitle.textContent = "📺 Envio para a Vitrine Contínua da Live 24h";
+          els.formModeHint.textContent =
+            "Mande até 3 fotos (vira vídeo animado!) ou 1 vídeo do celular com curiosidades e recadinho para passar na transmissão.";
+          els.mediaFieldMainLabel.innerHTML = 'Fotos (até 3) ou Vídeo para a Live <span class="field-req">*</span>';
+          els.photoHintLabel.textContent = "Até 3 fotos ou 1 vídeo";
+          els.mediaModeTabs.hidden = false;
+          els.photoSlotsTip.hidden = false;
+          els.duelFighterFichaBox.hidden = true;
+          els.vitrineCuriositiesBox.hidden = false;
+          els.vitrineMessageGroup.hidden = false;
+          if (state.mediaMode === "photos" && state.compressedPhotos.length > 0) {
+            els.previewAnimOverlay.hidden = false;
+            els.photoAnimPickerBox.hidden = false;
+          }
+        }
+
+        renderThreePhotoSlots();
+        syncSubmitAvailability();
+      }
+
+      els.purposeSwitcher.addEventListener("click", function (ev) {
+        const card = ev.target.closest("[data-purpose]");
+        if (!card) return;
+        setPurposeMode(card.getAttribute("data-purpose"));
+      });
+
       async function rebuildPhotoMontageFromFiles(filesArray) {
-        const cleanFiles = filesArray.slice(0, 3);
+        const cleanFiles = filesArray.slice(0, state.purposeMode === "duelo" ? 1 : 3);
         showError("");
         revokeActiveVideoPreview();
 
@@ -1258,23 +1359,25 @@
           state.compressedPhoto = results[0];
           state.activePreviewPhotoIdx = 0;
 
+          const isDuelNow = state.purposeMode === "duelo";
           els.previewMainImg.hidden = false;
           els.previewMainVideo.hidden = true;
-          els.previewAnimOverlay.hidden = false;
-          els.photoAnimPickerBox.hidden = false;
-          els.changePhotoBtn.textContent = "Limpar fotos";
+          els.previewAnimOverlay.hidden = isDuelNow;
+          els.photoAnimPickerBox.hidden = isDuelNow;
+          els.changePhotoBtn.textContent = isDuelNow ? "Trocar foto do lutador" : "Limpar fotos";
 
           renderThreePhotoSlots();
           showPreviewPhotoAtIndex(0);
-          startPreviewCycleIfNeeded();
+          if (!isDuelNow) startPreviewCycleIfNeeded();
 
           const totalKB = results.reduce(function (acc, item) {
             return acc + (item.sizeKB || 0);
           }, 0);
-          els.previewSizeBadge.textContent =
-            results.length > 1
-              ? "🎬 Vídeo animado com " + results.length + " fotos pronto (" + totalKB + " KB)"
-              : "✓ 1ª foto pronta (" + totalKB + " KB) — toque em + 2ª Foto ou + 3ª Foto acima se quiser!";
+          els.previewSizeBadge.textContent = isDuelNow
+            ? "🥊 Foto do lutador pronta (" + totalKB + " KB) — escolha os golpes abaixo!"
+            : results.length > 1
+            ? "🎬 Vídeo animado com " + results.length + " fotos pronto (" + totalKB + " KB)"
+            : "✓ 1ª foto pronta (" + totalKB + " KB) — toque em + 2ª Foto ou + 3ª Foto acima se quiser!";
 
           els.photoPreviewBox.hidden = false;
         } catch (err) {
@@ -1514,25 +1617,26 @@
             }
           }
 
+          const isDuelSubmit = state.purposeMode === "duelo";
           const saved = await Live.submitPet({
             requireTutorLogin: state.requireTutorLogin,
             petName: petName,
             tutorCity: tutorCity,
             socialNetwork: state.selectedSocialNet,
             socialHandle: els.socialHandleInput.value.trim(),
-            curiositySleep: els.curiositySleepSelect.value,
-            curiosityLove: els.curiosityLoveSelect.value,
-            curiosityVibe: els.curiosityVibeSelect.value,
+            curiositySleep: isDuelSubmit ? "" : els.curiositySleepSelect.value,
+            curiosityLove: isDuelSubmit ? "" : els.curiosityLoveSelect.value,
+            curiosityVibe: isDuelSubmit ? "" : els.curiosityVibeSelect.value,
             fighterBreed: els.fighterBreedSelect.value,
             fighterWeight: els.fighterWeightSelect.value,
-            fighterSkill1: state.selectedFighterSkills[0] || "🥰 Mordida de carinho",
-            fighterSkill2: state.selectedFighterSkills[1] || "",
-            message: els.petMessageInput.value.trim(),
+            fighterSkill1: isDuelSubmit ? (state.selectedFighterSkills[0] || "🥰 Mordida de carinho") : "🥰 Mordida de carinho",
+            fighterSkill2: isDuelSubmit ? (state.selectedFighterSkills[1] || "") : "",
+            message: isDuelSubmit ? "" : els.petMessageInput.value.trim(),
             authorized: true,
             photoData: photoList[0].dataUrl,
-            photoData2: !isVideoMode && photoList[1] ? photoList[1].dataUrl : "",
-            photoData3: !isVideoMode && photoList[2] ? photoList[2].dataUrl : "",
-            photoAnimStyle: isVideoMode ? "" : state.selectedPhotoAnim,
+            photoData2: !isDuelSubmit && !isVideoMode && photoList[1] ? photoList[1].dataUrl : "",
+            photoData3: !isDuelSubmit && !isVideoMode && photoList[2] ? photoList[2].dataUrl : "",
+            photoAnimStyle: isDuelSubmit || isVideoMode ? "" : state.selectedPhotoAnim,
             mediaType: isVideoMode ? "video" : "photo",
             videoUploadId: uploadedVideoId,
             videoUrl: instantReadyUrl,
@@ -1542,7 +1646,12 @@
 
           stopPreviewCycleTimer();
 
-          if (isVideoMode) {
+          if (isDuelSubmit) {
+            els.successHeadline.textContent =
+              "🥊 Lutador cadastrado com sucesso! Assim que aprovado, seu pet entra na Arena de Duelos RPG e no Ranking!";
+            els.successSubText.innerHTML =
+              "Acompanhe suas vitórias e recarregue a <strong>Barra de Energia</strong> no seu Perfil de Tutor aqui ou na página inicial!";
+          } else if (isVideoMode) {
             els.successHeadline.textContent =
               "🎬 Vídeo recebido! Ele entrou na fila de tratamento e logo vai para aprovação do moderador.";
             els.successSubText.innerHTML =
@@ -1618,7 +1727,7 @@
         els.formCard.hidden = false;
       });
 
-      syncSubmitAvailability();
+      setPurposeMode(state.purposeMode);
 
       /* ======================================================================
          VOTAÇÃO AO VIVO EM 1 TOQUE NO CELULAR (DUELO DE FOFURAS & QUIZ PET)

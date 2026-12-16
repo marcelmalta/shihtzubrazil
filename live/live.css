@@ -4853,3 +4853,110 @@ html.obs-transparent .obs-ambient-layer {
   color: #7c7166;
   cursor: not-allowed;
 }
+
+/* ============================================================================
+   SEPARAÇÃO CRISTALINA: ARENA DE DUELOS RPG (DESTAQUE #1) vs VITRINE LIVE 24H
+   ============================================================================ */
+.purpose-switcher {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 600px) {
+  .purpose-switcher {
+    grid-template-columns: 1fr;
+  }
+}
+
+.purpose-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3ece0;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.purpose-card.is-active {
+  background: linear-gradient(135deg, #2b1f12 0%, #17120c 100%);
+  border-color: #fde047;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(253, 224, 71, 0.25);
+  transform: translateY(-1px);
+}
+
+.purpose-ribbon {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #14110e;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.purpose-ribbon--alt {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fde047;
+}
+
+.purpose-title {
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.purpose-sub {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #d7c8b6;
+}
+
+.form-mode-banner {
+  padding: 11px 13px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+
+.form-mode-banner--duelo {
+  background: linear-gradient(135deg, #1b140d 0%, #2f2010 100%);
+  border: 2px solid #f0c14b;
+  color: #fef08a;
+}
+
+.form-mode-banner--duelo span {
+  font-size: 0.79rem;
+  color: #f3e6d0;
+}
+
+.form-mode-banner--vitrine {
+  background: #fff6e6;
+  border: 1.5px solid #e7cfa1;
+  color: #18130f;
+}
+
+.form-mode-banner--vitrine span {
+  font-size: 0.79rem;
+  color: #5c5046;
+}
+
+.three-photo-slots--single {
+  grid-template-columns: 1fr !important;
+}
+
+.three-photo-slots--single .photo-slot-card {
+  min-height: 142px;
+}

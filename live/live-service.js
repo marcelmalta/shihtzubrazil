@@ -2807,7 +2807,7 @@
     return data;
   }
 
-  async function finishInteractiveRound(roundId) {
+  async function finishInteractiveRound(roundId, comboWinnerSlot) {
     if (!isFirebaseConfigured()) {
       const cur = readDemoGameState();
       if (cur.round && !cur.round.finished) {
@@ -2815,7 +2815,7 @@
         if (cur.round.mode === "duel") {
           const v1 = Number(cur.round.votes["1"]) || 0;
           const v2 = Number(cur.round.votes["2"]) || 0;
-          cur.round.winnerSlot = v1 > v2 ? "1" : v2 > v1 ? "2" : "tie";
+          cur.round.winnerSlot = v1 > v2 ? "1" : v2 > v1 ? "2" : (comboWinnerSlot || "tie");
         }
       }
       return writeDemoGameState(cur);
@@ -2824,7 +2824,7 @@
     const resp = await fetch(resolveVideoApiUrl() + "?action=finish_round", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ roundId: roundId || "" })
+      body: JSON.stringify({ roundId: roundId || "", comboWinnerSlot: comboWinnerSlot || "" })
     });
     const data = await resp.json().catch(function () { return null; });
     return data && data.ok ? data : { ok: false };
