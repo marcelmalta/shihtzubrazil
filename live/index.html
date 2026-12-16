@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=25">
+  <link rel="stylesheet" href="live.css?v=26">
 </head>
 <body class="has-bottom-nav">
 
@@ -53,39 +53,45 @@
   </header>
 
   <main class="submit-main">
-    <!-- BARRA APP SHELL COM 3 ABAS SEPARADAS (SEM MISTURAR FORMULÁRIOS E PERFIL NA MESMA TELA!) -->
-    <section class="app-shell-bar" aria-label="Navegação principal do Painel do Tutor">
-      <div id="appShellUserStrip" class="app-shell-user-strip" hidden>
-        <div class="app-shell-user-left">
-          <span>👤 Tutor conectado: <strong id="stripTutorNameText">Tutor</strong></span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" id="stripGoMyPetsBtn" class="live-top-user-chip" style="padding:4px 10px;font-size:0.76rem;">
-            🐾 Ver Meus Pets (<span id="stripMyPetsCount">0</span>)
-          </button>
-          <button type="button" id="stripTutorLogoutBtn" class="live-top-logout-btn" style="padding:4px 10px;font-size:0.76rem;">
-            🚪 Sair
-          </button>
-        </div>
-      </div>
+    <!-- BARRA DE PROGRESSO VISUAL 1-2-3: O TUTOR SABE EXATAMENTE ONDE ESTÁ E O QUE FAZER -->
+    <nav id="liveWizardStepper" class="live-wizard-stepper" aria-label="Etapas para participar da Live">
+      <button type="button" id="wizStep1" class="wizard-step-chip is-current">
+        <span id="wizStep1Num" class="wizard-step-num">1</span>
+        <span class="wizard-step-copy">
+          <strong id="wizStep1Title">Sua Conta</strong>
+          <span id="wizStep1Sub">Entrar grátis</span>
+        </span>
+      </button>
+      <button type="button" id="wizStep2" class="wizard-step-chip" disabled>
+        <span class="wizard-step-num">2</span>
+        <span class="wizard-step-copy">
+          <strong>Enviar Pet</strong>
+          <span>Duplo, Duelo ou Live</span>
+        </span>
+      </button>
+      <button type="button" id="wizStep3" class="wizard-step-chip" disabled>
+        <span class="wizard-step-num">3</span>
+        <span class="wizard-step-copy">
+          <strong>Meus Pets</strong>
+          <span>Vitórias e Tempo</span>
+        </span>
+      </button>
+    </nav>
 
-      <div id="purposeSwitcher" class="app-shell-tabs-3" role="tablist" aria-label="Escolha o que deseja fazer">
-        <button type="button" class="app-tab-btn is-active" data-purpose="duelo" role="tab" aria-selected="true">
-          <span class="app-tab-title">🥊 Postar pro Duelo</span>
-          <span class="app-tab-sub">1 foto + 2 golpes • Entra na Arena RPG e no Ranking</span>
-        </button>
-        <button type="button" class="app-tab-btn" data-purpose="vitrine" role="tab" aria-selected="false">
-          <span class="app-tab-title">📺 Postar pra Live 24h</span>
-          <span class="app-tab-sub">Até 3 fotos animadas ou 1 vídeo para passar no telão</span>
-        </button>
-        <button type="button" class="app-tab-btn" data-purpose="perfil" role="tab" aria-selected="false">
-          <span class="app-tab-title">🐾 Meus Pets &amp; Tempo</span>
-          <span class="app-tab-sub">Pets cadastrados, vitórias e tempo para duelar</span>
-        </button>
-      </div>
-      <span id="heroPurposeTitle" hidden></span>
-      <span id="heroPurposeDesc" hidden></span>
-    </section>
+    <!-- ALTERNADOR LIMPO DE 2 ÁREAS (APARECE SOMENTE QUANDO LOGADO — ZERO BOTÕES MORTOS!) -->
+    <div id="loggedAreaSwitch" class="logged-area-switch" role="tablist" aria-label="Área do Tutor" hidden>
+      <button type="button" id="switchAreaPostBtn" class="logged-area-btn is-active" role="tab" aria-selected="true">
+        <span aria-hidden="true">📤</span>
+        <span>Enviar Novo Pet</span>
+      </button>
+      <button type="button" id="switchAreaPetsBtn" class="logged-area-btn" role="tab" aria-selected="false">
+        <span aria-hidden="true">🐾</span>
+        <span>Meus Pets &amp; Tempo</span>
+        <span id="stripMyPetsCount" class="logged-area-count">0</span>
+      </button>
+    </div>
+    <span id="heroPurposeTitle" hidden></span>
+    <span id="heroPurposeDesc" hidden></span>
 
     <!-- Painel de Votação ao Vivo em 1 Toque (aparece automaticamente durante Duelo de Fofuras ou Quiz Pet!) -->
     <section id="liveVoteBanner" class="live-vote-banner" aria-live="polite" hidden>
@@ -122,32 +128,40 @@
       <span id="errorBannerText"></span>
     </div>
 
-    <!-- PORTÃO DE LOGIN OBRIGATÓRIO DO TUTOR (Google 1 Toque + Cadastro por E-mail e Senha) -->
-    <section id="tutorAuthGateCard" class="submit-card tutor-auth-gate" aria-label="Login do Tutor para participar da Arena">
-      <div class="tutor-auth-badge">🔒 Comunidade Protegida • Anti-Robô</div>
-      <h3 class="tutor-auth-title">Entre na sua Conta de Tutor para Cadastrar seu Pet! 🐾🥊</h3>
+    <!-- PASSO 1: PORTÃO DE LOGIN GUIADO E SIMPLES DO TUTOR (Google 1 Toque + Cadastro por E-mail) -->
+    <section id="tutorAuthGateCard" class="submit-card tutor-auth-gate" aria-label="Passo 1: Login do Tutor">
+      <div class="tutor-auth-badge">1️⃣ PASSO 1 DE 2 • ACESSO GRÁTIS DO TUTOR</div>
+      <div>
+        <div id="authIntentBanner" class="tutor-auth-intent">🎯 Destino escolhido: ⭐ Postagem Dupla (Duelo + Live 24h)</div>
+      </div>
+      <h3 class="tutor-auth-title">Entre na sua Conta para Enviar seu Pet 🐾</h3>
       <p class="tutor-auth-desc">
-        Entre com <strong>Google</strong> ou <strong>E-mail e Senha</strong> para liberar o cadastro dos seus pets na Arena RPG, acompanhar suas vitórias no Ranking e usar a Barra de Energia para duelar de novo!
+        Assim que você entrar, o formulário de envio abre automaticamente na mesma hora:
       </p>
+
+      <div class="tutor-auth-howto">
+        <div>⚡ <strong>Mais rápido (1 toque):</strong> clique em <strong>Entrar com Google</strong> abaixo — não precisa criar senha!</div>
+        <div>✉️ <strong>Prefere usar E-mail?</strong> Toque em <strong>Criar conta nova</strong> (primeira vez) ou <strong>Já tenho conta</strong>.</div>
+      </div>
 
       <button type="button" id="tutorGoogleLoginBtn" class="btn-google-tutor">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
         </svg>
-        <span id="tutorGoogleLoginLabel">Entrar com Google (1 Toque Grátis)</span>
+        <span id="tutorGoogleLoginLabel">Entrar com Google (1 Toque — Recomendado)</span>
       </button>
 
-      <div class="tutor-auth-divider"><span>ou entre com seu E-mail</span></div>
+      <div class="tutor-auth-divider"><span>ou acesse com seu E-mail</span></div>
 
       <div class="tutor-email-tabs" id="tutorEmailTabs">
-        <button type="button" class="tutor-email-tab is-active" data-auth-tab="login">Já tenho conta</button>
-        <button type="button" class="tutor-email-tab" data-auth-tab="register">Criar conta grátis</button>
+        <button type="button" class="tutor-email-tab is-active" data-auth-tab="login">🔑 Já tenho conta</button>
+        <button type="button" class="tutor-email-tab" data-auth-tab="register">✨ Criar conta nova</button>
       </div>
 
       <div class="tutor-email-box">
         <input type="text" id="tutorAuthNameInput" class="field-input" placeholder="Seu nome (Ex: Marcel)" maxlength="40" hidden>
-        <input type="email" id="tutorAuthEmailInput" class="field-input" placeholder="Seu melhor e-mail" autocomplete="email">
-        <input type="password" id="tutorAuthPassInput" class="field-input" placeholder="Sua senha (mín. 6 caracteres)" autocomplete="current-password">
+        <input type="email" id="tutorAuthEmailInput" class="field-input" placeholder="Digite seu melhor e-mail" autocomplete="email">
+        <input type="password" id="tutorAuthPassInput" class="field-input" placeholder="Sua senha (mínimo 6 caracteres)" autocomplete="current-password">
         <div class="tutor-email-actions">
           <button type="button" id="tutorEmailSubmitBtn" class="tutor-email-submit-btn">Entrar com E-mail</button>
           <button type="button" id="tutorForgotPassBtn" class="tutor-forgot-btn">Esqueci a senha</button>
@@ -155,13 +169,13 @@
       </div>
     </section>
 
-    <!-- PAINEL EXCLUSIVO DA ABA 3: MEU PERFIL DO TUTOR, MEUS PETS, VITÓRIAS & TEMPO PARA DUELAR -->
+    <!-- PAINEL MEUS PETS, VITÓRIAS & TEMPO PARA DUELAR -->
     <section id="tutorProfileCard" class="submit-card tutor-profile-card" aria-label="Perfil do Tutor e Meus Pets" hidden>
       <div class="tutor-profile-header">
         <div class="tutor-profile-user">
           <div id="tutorAvatarBox" class="tutor-avatar-box">🐾</div>
           <div>
-            <div class="tutor-welcome-kicker">👤 Meu Perfil de Tutor</div>
+            <div class="tutor-welcome-kicker">👤 Conta de Tutor Conectada</div>
             <strong id="tutorDisplayNameText" class="tutor-display-name">Tutor</strong>
             <span id="tutorEmailSubText" style="display:block;font-size:0.76rem;color:var(--ink-soft);"></span>
           </div>
@@ -190,38 +204,73 @@
           <span id="myPetsCountChip" class="tutor-mypets-chip">0 pets</span>
         </div>
         <div id="myPetsProfileList" class="tutor-mypets-list">
-          <p class="tutor-mypets-empty">Você ainda não cadastrou nenhum pet. Use um dos botões abaixo para postar pro Duelo ou pra Live!</p>
+          <p class="tutor-mypets-empty">Você ainda não cadastrou nenhum pet. Use o botão abaixo para enviar seu pet!</p>
         </div>
       </div>
 
-      <div class="tutor-quick-post-grid">
-        <button type="button" id="goPostDuelFromProfileBtn" class="tutor-quick-post-btn">
-          🥊 Postar Foto pro Duelo RPG
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="goPostComboFromProfileBtn" class="tutor-quick-post-btn" style="width:100%;">
+          ⭐ Cadastrar Novo Pet (Duplo: Duelo RPG + Live 24h)
         </button>
-        <button type="button" id="goPostVitrineFromProfileBtn" class="tutor-quick-post-btn tutor-quick-post-btn--alt">
-          📺 Postar Foto/Vídeo pra Live 24h
-        </button>
+        <div class="tutor-quick-post-grid" style="margin-top:0;">
+          <button type="button" id="goPostDuelFromProfileBtn" class="tutor-quick-post-btn tutor-quick-post-btn--alt">
+            🥊 Postar Só pro Duelo
+          </button>
+          <button type="button" id="goPostVitrineFromProfileBtn" class="tutor-quick-post-btn tutor-quick-post-btn--alt">
+            📺 Postar Só pra Live 24h
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- Card do Formulário -->
-    <section id="formCard" class="submit-card" aria-label="Formulário de envio do pet">
+    <!-- Card do Formulário Guiado em 3 Passos Claros -->
+    <section id="formCard" class="submit-card" aria-label="Formulário guiado de envio do pet">
       <form id="petLiveForm" class="live-form" novalidate>
 
         <!-- Honeypot invisível anti-bot -->
         <input type="text" id="websiteTrap" name="website" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <!-- Cabeçalho claro indicando exatamente em qual modo o tutor está enviando -->
-        <div id="formModeBanner" class="form-mode-banner form-mode-banner--duelo">
-          <strong id="formModeTitle">🥊 Cadastro Exclusivo: Lutador da Arena de Duelos RPG</strong>
-          <span id="formModeHint">Envie 1 foto nítida do seu pet e escolha a raça, peso e 2 golpes especiais!</span>
+        <!-- PASSO A: ESCOLHA CLARA DO DESTINO (DUPLO / SÓ DUELO / SÓ LIVE 24H) -->
+        <div class="dest-choice-section">
+          <p class="form-step-heading">
+            <span class="form-step-badge">PASSO A</span>
+            <span>Onde você quer que seu pet apareça?</span>
+          </p>
+
+          <div id="purposeSwitcher" class="dest-cards-grid" role="radiogroup" aria-label="Escolha onde seu pet vai aparecer">
+            <button type="button" class="dest-card-btn dest-card-btn--combo is-active" data-purpose="duplo" role="radio" aria-checked="true">
+              <span class="dest-card-tag">⭐ Recomendado • Faz os 2 juntos!</span>
+              <span class="dest-card-title">⭐ Postagem Dupla: Duelo RPG + Live 24h</span>
+              <span class="dest-card-desc">Seu pet aparece no telão da Live 24h (fotos ou vídeo + recado) E também vira Lutador na Arena RPG!</span>
+            </button>
+            <button type="button" class="dest-card-btn" data-purpose="duelo" role="radio" aria-checked="false">
+              <span class="dest-card-tag">🥊 Só Batalha</span>
+              <span class="dest-card-title">🥊 Só no Duelo RPG</span>
+              <span class="dest-card-desc">Envia 1 foto + escolhe 2 golpes engraçados p/ lutar no Ranking.</span>
+            </button>
+            <button type="button" class="dest-card-btn" data-purpose="vitrine" role="radio" aria-checked="false">
+              <span class="dest-card-tag">📺 Só Telão</span>
+              <span class="dest-card-title">📺 Só na Live 24h</span>
+              <span class="dest-card-desc">Envia até 3 fotos animadas ou 1 vídeo p/ passar na transmissão.</span>
+            </button>
+          </div>
         </div>
 
-        <!-- 1. Mídia do Pet (adaptada automaticamente conforme Arena de Duelos vs Vitrine 24h) -->
+        <!-- Resumo direto do modo ativo -->
+        <div id="formModeBanner" class="form-mode-banner form-mode-banner--duplo">
+          <strong id="formModeTitle">⭐ Modo Duplo Selecionado: Duelo RPG + Vitrine da Live 24h</strong>
+          <span id="formModeHint">Envie 1 a 3 fotos (ou 1 vídeo), escolha os 2 golpes pro Duelo e deixe o recadinho pra Live — tudo de uma vez só!</span>
+        </div>
+
+        <!-- PASSO B: MÍDIA DO PET -->
         <div class="field-group">
+          <p class="form-step-heading" style="margin-bottom:6px;">
+            <span class="form-step-badge">PASSO B</span>
+            <span>Envie a Foto ou Vídeo do Pet</span>
+          </p>
           <div class="field-label-row">
-            <span id="mediaFieldMainLabel" class="field-label">Foto Oficial do Lutador <span class="field-req">*</span></span>
-            <span class="field-counter" id="photoHintLabel">1 foto nítida do pet</span>
+            <span id="mediaFieldMainLabel" class="field-label">Fotos (até 3) ou Vídeo do Pet <span class="field-req">*</span></span>
+            <span class="field-counter" id="photoHintLabel">Até 3 fotos ou 1 vídeo</span>
           </div>
 
           <div id="mediaModeTabs" class="media-mode-tabs" role="tablist" aria-label="Tipo de mídia do pet">
@@ -314,8 +363,12 @@
           </div>
         </div>
 
-        <!-- 2. Nome do Pet (obrigatório, máx. 25 caracteres) -->
+        <!-- PASSO C: NOME DO PET E DETALHES FINAIS -->
         <div class="field-group">
+          <p class="form-step-heading" style="margin-bottom:6px;">
+            <span class="form-step-badge">PASSO C</span>
+            <span>Identifique seu Pet e Conclua o Envio</span>
+          </p>
           <div class="field-label-row">
             <label for="petNameInput" class="field-label">Nome do Pet <span class="field-req">*</span></label>
             <span id="petNameCounter" class="field-counter">0/25</span>
@@ -347,14 +400,14 @@
           >
         </div>
 
-        <!-- 4. Rede Social do Pet ou Tutor (opcional, máx. 30 caracteres) -->
-        <div class="field-group">
-          <div class="field-label-row">
-            <label for="socialHandleInput" class="field-label">Rede social do pet ou tutor <span style="font-weight:500;color:var(--ink-light)">(opcional)</span></label>
+        <!-- 4. Rede Social do Pet ou Tutor (opcional e recolhida para manter a tela super limpa!) -->
+        <details class="optional-social-details">
+          <summary>
+            <span>📱 Divulgar @Instagram ou TikTok do pet na tela <span style="font-weight:500;color:var(--ink-light)">(opcional)</span></span>
             <span id="socialHandleCounter" class="field-counter">0/30</span>
-          </div>
+          </summary>
 
-          <div class="social-net-pills" id="socialNetPills" role="radiogroup" aria-label="Escolher rede social">
+          <div class="social-net-pills" id="socialNetPills" role="radiogroup" aria-label="Escolher rede social" style="margin-bottom:8px;">
             <button type="button" class="social-net-pill is-active" data-net="instagram" role="radio" aria-checked="true">
               <span data-net-icon="instagram"></span>
               <span>Insta</span>
@@ -388,7 +441,7 @@
               autocomplete="off"
             >
           </div>
-        </div>
+        </details>
 
         <!-- 5. Ficha Street Fighter do Pet p/ o Duelo de Fofuras (EXCLUSIVA DA ABA ARENA DE DUELOS!) -->
         <div id="duelFighterFichaBox" class="curiosities-box sf-form-box" role="group" aria-labelledby="fighterBoxTitle">
@@ -544,23 +597,23 @@
     </section>
   </main>
 
-  <!-- BARRA INFERIOR FIXA NO CELULAR (BOTTOM TAB BAR PADRÃO APP MOBILE) -->
+  <!-- BARRA INFERIOR FIXA NO CELULAR (APP SHELL UNIFICADO EM TODO O SITE — SEM DUPLICAR ABAS!) -->
   <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Menu rápido no celular">
-    <button type="button" class="mobile-bottom-item is-active" data-bottom-tab="duelo">
-      <span class="mb-icon" aria-hidden="true">🥊</span>
-      <span>Pro Duelo</span>
-    </button>
-    <button type="button" class="mobile-bottom-item" data-bottom-tab="vitrine">
-      <span class="mb-icon" aria-hidden="true">📺</span>
-      <span>Pra Live</span>
+    <a href="../" class="mobile-bottom-item">
+      <span class="mb-icon" aria-hidden="true">🏠</span>
+      <span>Início</span>
+    </a>
+    <button type="button" class="mobile-bottom-item is-active" data-bottom-tab="postar">
+      <span class="mb-icon" aria-hidden="true">📤</span>
+      <span>Postar Pet</span>
     </button>
     <button type="button" class="mobile-bottom-item" data-bottom-tab="perfil">
       <span class="mb-icon" aria-hidden="true">🐾</span>
       <span>Meus Pets</span>
     </button>
-    <a href="../" class="mobile-bottom-item">
-      <span class="mb-icon" aria-hidden="true">🏠</span>
-      <span>Início</span>
+    <a href="../loja/" class="mobile-bottom-item">
+      <span class="mb-icon" aria-hidden="true">🛍️</span>
+      <span>Loja Pet</span>
     </a>
   </nav>
 
@@ -568,8 +621,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="../">🏠 Portal Inicial</a> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../loja/">🛍️ Loja Pet em shihtzuz.com.br/loja ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=25"></script>
-  <script src="live-service.js?v=25"></script>
+  <script src="live-config.js?v=26"></script>
+  <script src="live-service.js?v=26"></script>
   <script>
     (function () {
       "use strict";
@@ -648,14 +701,21 @@
         headerTutorProfileBtn: document.getElementById("headerTutorProfileBtn"),
         headerTutorProfileLabel: document.getElementById("headerTutorProfileLabel"),
         headerTutorLogoutBtn: document.getElementById("headerTutorLogoutBtn"),
-        appShellUserStrip: document.getElementById("appShellUserStrip"),
-        stripTutorNameText: document.getElementById("stripTutorNameText"),
+        wizStep1: document.getElementById("wizStep1"),
+        wizStep1Num: document.getElementById("wizStep1Num"),
+        wizStep1Title: document.getElementById("wizStep1Title"),
+        wizStep1Sub: document.getElementById("wizStep1Sub"),
+        wizStep2: document.getElementById("wizStep2"),
+        wizStep3: document.getElementById("wizStep3"),
+        loggedAreaSwitch: document.getElementById("loggedAreaSwitch"),
+        switchAreaPostBtn: document.getElementById("switchAreaPostBtn"),
+        switchAreaPetsBtn: document.getElementById("switchAreaPetsBtn"),
+        authIntentBanner: document.getElementById("authIntentBanner"),
         stripMyPetsCount: document.getElementById("stripMyPetsCount"),
-        stripGoMyPetsBtn: document.getElementById("stripGoMyPetsBtn"),
-        stripTutorLogoutBtn: document.getElementById("stripTutorLogoutBtn"),
         profileStatTotal: document.getElementById("profileStatTotal"),
         profileStatReady: document.getElementById("profileStatReady"),
         profileStatWins: document.getElementById("profileStatWins"),
+        goPostComboFromProfileBtn: document.getElementById("goPostComboFromProfileBtn"),
         goPostDuelFromProfileBtn: document.getElementById("goPostDuelFromProfileBtn"),
         goPostVitrineFromProfileBtn: document.getElementById("goPostVitrineFromProfileBtn"),
         goMyPetsAfterSubmitBtn: document.getElementById("goMyPetsAfterSubmitBtn"),
@@ -677,13 +737,17 @@
       };
 
       const initialPurposeParam = new URLSearchParams(window.location.search).get("modo");
+      const resolvedInitialPurpose =
+        initialPurposeParam === "duelo"
+          ? "duelo"
+          : initialPurposeParam === "vitrine"
+          ? "vitrine"
+          : initialPurposeParam === "perfil"
+          ? "perfil"
+          : "duplo";
       const state = {
-        purposeMode:
-          initialPurposeParam === "vitrine"
-            ? "vitrine"
-            : initialPurposeParam === "perfil"
-            ? "perfil"
-            : "duelo",
+        purposeMode: resolvedInitialPurpose,
+        lastPostMode: resolvedInitialPurpose === "perfil" ? "duplo" : resolvedInitialPurpose,
         mediaMode: "photos",
         targetPhotoSlot: 0,
         selectedSocialNet: "instagram",
@@ -781,13 +845,15 @@
             els.submitBtnLabel.textContent = "⏳ Aguarde " + formatCooldown(rem);
           } else {
             els.submitBtnLabel.textContent =
-              state.purposeMode === "duelo"
-                ? "🥊 Cadastrar Lutador na Arena de Duelos!"
+              state.purposeMode === "duplo"
+                ? "⭐ Enviar Pet para o Duelo + Live 24h!"
+                : state.purposeMode === "duelo"
+                ? "🥊 Cadastrar Lutador só no Duelo RPG!"
                 : state.compressedPhoto && state.compressedPhoto.mediaType === "video"
-                ? "🎬 Enviar vídeo para a Vitrine da Live"
+                ? "🎬 Enviar vídeo só para a Live 24h"
                 : state.compressedPhotos.length > 1
-                ? "🎬 Enviar montagem (" + state.compressedPhotos.length + " fotos) para a Live"
-                : "📺 Enviar foto para a Vitrine da Live";
+                ? "🎬 Enviar montagem (" + state.compressedPhotos.length + " fotos) pra Live 24h"
+                : "📺 Enviar foto só para a Live 24h";
           }
         }
       }
@@ -957,10 +1023,21 @@
         });
       }
 
+      function getFriendlyIntentLabel(mode) {
+        if (mode === "duelo") return "🥊 Postar Só no Duelo RPG";
+        if (mode === "vitrine") return "📺 Postar Só na Live 24h";
+        if (mode === "perfil") return "🐾 Ver Meus Pets & Tempo de Duelo";
+        return "⭐ Postagem Dupla (Duelo RPG + Live 24h)";
+      }
+
       function syncTutorGateAndProfileUI() {
         const logged = Boolean(state.tutorUser);
         const mustLogin = state.requireTutorLogin !== false;
         const isProfileTab = state.purposeMode === "perfil";
+
+        if (els.authIntentBanner) {
+          els.authIntentBanner.textContent = "🎯 Destino escolhido: " + getFriendlyIntentLabel(state.purposeMode);
+        }
 
         if (logged) {
           const fullName = state.tutorUser.displayName || state.tutorUser.email || "Tutor Shihtzuz";
@@ -970,8 +1047,21 @@
           els.tutorEmailSubText.textContent = state.tutorUser.email || "";
           els.headerTutorProfileLabel.textContent = "👤 " + firstName;
           els.headerTutorLogoutBtn.hidden = false;
-          els.stripTutorNameText.textContent = fullName;
-          els.appShellUserStrip.hidden = isProfileTab;
+          els.loggedAreaSwitch.hidden = false;
+          els.switchAreaPostBtn.classList.toggle("is-active", !isProfileTab);
+          els.switchAreaPostBtn.setAttribute("aria-selected", !isProfileTab ? "true" : "false");
+          els.switchAreaPetsBtn.classList.toggle("is-active", isProfileTab);
+          els.switchAreaPetsBtn.setAttribute("aria-selected", isProfileTab ? "true" : "false");
+
+          // Atualiza Barra de Progresso 1-2-3
+          els.wizStep1.className = "wizard-step-chip is-done";
+          els.wizStep1Num.textContent = "✓";
+          els.wizStep1Title.textContent = firstName;
+          els.wizStep1Sub.textContent = "Conectado";
+          els.wizStep2.disabled = false;
+          els.wizStep3.disabled = false;
+          els.wizStep2.className = "wizard-step-chip" + (!isProfileTab ? " is-current" : "");
+          els.wizStep3.className = "wizard-step-chip" + (isProfileTab ? " is-current" : "");
 
           if (state.tutorUser.photoURL) {
             els.tutorAvatarBox.innerHTML = "";
@@ -997,8 +1087,18 @@
         } else {
           els.headerTutorProfileLabel.textContent = "🔑 Entrar";
           els.headerTutorLogoutBtn.hidden = true;
-          els.appShellUserStrip.hidden = true;
+          els.loggedAreaSwitch.hidden = true;
           els.tutorProfileCard.hidden = true;
+
+          // Barra de Progresso 1-2-3 focada no Passo 1 (Login)
+          els.wizStep1.className = "wizard-step-chip is-current";
+          els.wizStep1Num.textContent = "1";
+          els.wizStep1Title.textContent = "Sua Conta";
+          els.wizStep1Sub.textContent = "Entre grátis";
+          els.wizStep2.disabled = mustLogin;
+          els.wizStep3.disabled = true;
+          els.wizStep2.className = "wizard-step-chip";
+          els.wizStep3.className = "wizard-step-chip";
 
           if (mustLogin || isProfileTab) {
             els.tutorAuthGateCard.hidden = false;
@@ -1068,7 +1168,7 @@
           showError(err.message || "Falha ao entrar com Google.");
         } finally {
           els.tutorGoogleLoginBtn.disabled = false;
-          els.tutorGoogleLoginLabel.textContent = "Entrar com Google (1 Toque Grátis)";
+          els.tutorGoogleLoginLabel.textContent = "Entrar com Google (1 Toque — Recomendado)";
         }
       });
 
@@ -1077,7 +1177,6 @@
       }
       els.tutorLogoutBtn.addEventListener("click", handleTutorSignOut);
       els.headerTutorLogoutBtn.addEventListener("click", handleTutorSignOut);
-      els.stripTutorLogoutBtn.addEventListener("click", handleTutorSignOut);
 
       els.headerTutorProfileBtn.addEventListener("click", function () {
         if (state.tutorUser) {
@@ -1086,8 +1185,31 @@
           els.tutorAuthGateCard.scrollIntoView({ behavior: "smooth", block: "center" });
         }
       });
-      els.stripGoMyPetsBtn.addEventListener("click", function () {
+      els.wizStep1.addEventListener("click", function () {
+        if (state.tutorUser) {
+          setPurposeMode("perfil");
+        } else {
+          els.tutorAuthGateCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+      els.wizStep2.addEventListener("click", function () {
+        if (state.tutorUser || !state.requireTutorLogin) {
+          setPurposeMode(state.lastPostMode || "duplo");
+        }
+      });
+      els.wizStep3.addEventListener("click", function () {
+        if (state.tutorUser) {
+          setPurposeMode("perfil");
+        }
+      });
+      els.switchAreaPostBtn.addEventListener("click", function () {
+        setPurposeMode(state.lastPostMode || "duplo");
+      });
+      els.switchAreaPetsBtn.addEventListener("click", function () {
         setPurposeMode("perfil");
+      });
+      els.goPostComboFromProfileBtn.addEventListener("click", function () {
+        setPurposeMode("duplo");
       });
       els.goPostDuelFromProfileBtn.addEventListener("click", function () {
         setPurposeMode("duelo");
@@ -1278,12 +1400,12 @@
 
       function renderThreePhotoSlots() {
         const list = state.compressedPhotos;
-        const isDuel = state.purposeMode === "duelo";
-        const maxSlots = isDuel ? 1 : 3;
-        els.threePhotoSlots.className = isDuel
+        const isSingleDuelOnly = state.purposeMode === "duelo";
+        const maxSlots = isSingleDuelOnly ? 1 : 3;
+        els.threePhotoSlots.className = isSingleDuelOnly
           ? "three-photo-slots three-photo-slots--single"
           : "three-photo-slots";
-        els.photoInput.multiple = !isDuel;
+        els.photoInput.multiple = !isSingleDuelOnly;
         els.threePhotoSlots.innerHTML = "";
         for (let slot = 0; slot < maxSlots; slot++) {
           const item = list[slot] || null;
@@ -1295,7 +1417,7 @@
           if (item) {
             card.className =
               "photo-slot-card is-filled" + (slot === state.activePreviewPhotoIdx ? " is-active-preview" : "");
-            card.title = isDuel ? "Toque para trocar a foto do lutador" : "Toque para trocar a " + (slot + 1) + "ª foto";
+            card.title = isSingleDuelOnly ? "Toque para trocar a foto do lutador" : "Toque para trocar a " + (slot + 1) + "ª foto";
 
             const img = document.createElement("img");
             img.className = "photo-slot-img";
@@ -1304,7 +1426,7 @@
 
             const badge = document.createElement("span");
             badge.className = "photo-slot-badge";
-            badge.textContent = isDuel ? "Lutador ✓" : (slot + 1) + "ª Foto ✓";
+            badge.textContent = isSingleDuelOnly ? "Lutador ✓" : (slot + 1) + "ª Foto ✓";
 
             const remBtn = document.createElement("button");
             remBtn.type = "button";
@@ -1322,7 +1444,7 @@
             card.appendChild(remBtn);
           } else {
             card.className = "photo-slot-card" + (slot > 0 ? " is-optional-empty" : "");
-            card.title = isDuel
+            card.title = isSingleDuelOnly
               ? "Escolher foto do seu pet para a Arena de Duelos"
               : slot === 0
               ? "Escolher 1ª foto do pet"
@@ -1331,11 +1453,11 @@
             const icon = document.createElement("span");
             icon.className = "photo-slot-icon";
             icon.setAttribute("aria-hidden", "true");
-            icon.textContent = isDuel ? "🥊" : slot === 0 ? "📸" : "➕";
+            icon.textContent = isSingleDuelOnly ? "🥊" : slot === 0 ? "📸" : "➕";
 
             const title = document.createElement("span");
             title.className = "photo-slot-title";
-            title.textContent = isDuel
+            title.textContent = isSingleDuelOnly
               ? "Escolher Foto do Lutador *"
               : slot === 0
               ? "1ª Foto *"
@@ -1343,7 +1465,7 @@
 
             const sub = document.createElement("span");
             sub.className = "photo-slot-sub";
-            sub.textContent = isDuel
+            sub.textContent = isSingleDuelOnly
               ? "Toque p/ abrir galeria ou câmera (gera bonequinho da cor do pet!)"
               : slot === 0
               ? "Toque p/ escolher"
@@ -1411,12 +1533,17 @@
 
       function setPurposeMode(nextPurpose) {
         const cleanMode =
-          nextPurpose === "vitrine"
+          nextPurpose === "duelo"
+            ? "duelo"
+            : nextPurpose === "vitrine"
             ? "vitrine"
             : nextPurpose === "perfil"
             ? "perfil"
-            : "duelo";
+            : "duplo";
         state.purposeMode = cleanMode;
+        if (cleanMode !== "perfil") {
+          state.lastPostMode = cleanMode;
+        }
 
         try {
           const nextUrl = new URL(window.location.href);
@@ -1425,12 +1552,15 @@
         } catch (e) {}
 
         els.purposeSwitcher.querySelectorAll("[data-purpose]").forEach(function (btn) {
-          const active = btn.getAttribute("data-purpose") === state.purposeMode;
+          const active = btn.getAttribute("data-purpose") === state.lastPostMode;
           btn.classList.toggle("is-active", active);
-          btn.setAttribute("aria-selected", active ? "true" : "false");
+          btn.setAttribute("aria-checked", active ? "true" : "false");
         });
         els.mobileBottomNav.querySelectorAll("[data-bottom-tab]").forEach(function (btn) {
-          btn.classList.toggle("is-active", btn.getAttribute("data-bottom-tab") === state.purposeMode);
+          const tabKey = btn.getAttribute("data-bottom-tab");
+          const isBottomActive =
+            tabKey === "perfil" ? cleanMode === "perfil" : cleanMode !== "perfil";
+          btn.classList.toggle("is-active", isBottomActive);
         });
 
         if (cleanMode === "perfil") {
@@ -1440,14 +1570,33 @@
         }
 
         els.successCard.hidden = true;
-        const isDuel = cleanMode === "duelo";
+        const isDuelOnly = cleanMode === "duelo";
+        const isVitrineOnly = cleanMode === "vitrine";
+        const isCombo = cleanMode === "duplo";
 
-        if (isDuel) {
+        if (isCombo) {
+          els.heroPurposeTitle.textContent = "⭐ Postagem Dupla: Duelo RPG + Vitrine da Live 24h";
+          els.formModeBanner.className = "form-mode-banner form-mode-banner--duplo";
+          els.formModeTitle.textContent = "✅ Modo Duplo Ativo: Duelo RPG + Live 24h de uma vez só!";
+          els.formModeHint.textContent =
+            "A 1ª foto cria o Lutador 2D na Arena RPG (com os 2 golpes abaixo), e suas fotos ou vídeo também passam na Vitrine da Live 24h!";
+          els.mediaFieldMainLabel.innerHTML = 'Fotos (1 a 3) ou Vídeo do Pet <span class="field-req">*</span>';
+          els.photoHintLabel.textContent = "Até 3 fotos ou 1 vídeo";
+          els.mediaModeTabs.hidden = false;
+          els.photoSlotsTip.hidden = false;
+          els.duelFighterFichaBox.hidden = false;
+          els.vitrineCuriositiesBox.hidden = false;
+          els.vitrineMessageGroup.hidden = false;
+          if (state.mediaMode === "photos" && state.compressedPhotos.length > 0) {
+            els.previewAnimOverlay.hidden = false;
+            els.photoAnimPickerBox.hidden = false;
+          }
+        } else if (isDuelOnly) {
           els.heroPurposeTitle.textContent = "🥊 Arena de Duelos RPG — Cadastrar Lutador!";
           els.formModeBanner.className = "form-mode-banner form-mode-banner--duelo";
-          els.formModeTitle.textContent = "🥊 Postar Pet para o DUELO RPG";
+          els.formModeTitle.textContent = "🥊 Modo Só Duelo RPG";
           els.formModeHint.textContent =
-            "Envie 1 foto nítida do seu pet e escolha 2 golpes especiais! Nosso sistema cria o bonequinho 2D da cor da pelagem dele para lutar e subir no Ranking.";
+            "Envie 1 foto nítida do seu pet e escolha 2 golpes especiais! Nosso sistema cria o bonequinho 2D da cor da pelagem dele para lutar no Ranking.";
           els.mediaFieldMainLabel.innerHTML = 'Foto Oficial do Lutador <span class="field-req">*</span>';
           els.photoHintLabel.textContent = "1 foto nítida do pet";
           els.mediaModeTabs.hidden = true;
@@ -1465,10 +1614,10 @@
           }
           els.previewAnimOverlay.hidden = true;
           els.photoAnimPickerBox.hidden = true;
-        } else {
+        } else if (isVitrineOnly) {
           els.heroPurposeTitle.textContent = "📺 Vitrine da Live 24h — Enviar Fotos ou Vídeo!";
           els.formModeBanner.className = "form-mode-banner form-mode-banner--vitrine";
-          els.formModeTitle.textContent = "📺 Postar Foto ou Vídeo para Sair na LIVE 24h";
+          els.formModeTitle.textContent = "📺 Modo Só Vitrine da Live 24h";
           els.formModeHint.textContent =
             "Envie até 3 fotos (vira vídeo animado!) ou 1 vídeo do celular com curiosidades e recadinho para passar na transmissão.";
           els.mediaFieldMainLabel.innerHTML = 'Fotos (até 3) ou Vídeo para a Live <span class="field-req">*</span>';
@@ -1497,7 +1646,8 @@
       els.mobileBottomNav.addEventListener("click", function (ev) {
         const item = ev.target.closest("[data-bottom-tab]");
         if (!item) return;
-        setPurposeMode(item.getAttribute("data-bottom-tab"));
+        const tabKey = item.getAttribute("data-bottom-tab");
+        setPurposeMode(tabKey === "perfil" ? "perfil" : (state.lastPostMode || "duplo"));
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -1792,26 +1942,29 @@
             }
           }
 
+          const isComboSubmit = state.purposeMode === "duplo";
           const isDuelSubmit = state.purposeMode === "duelo";
+          const hasDuelData = isDuelSubmit || isComboSubmit;
+          const hasVitrineData = !isDuelSubmit;
           const saved = await Live.submitPet({
             requireTutorLogin: state.requireTutorLogin,
             petName: petName,
             tutorCity: tutorCity,
             socialNetwork: state.selectedSocialNet,
             socialHandle: els.socialHandleInput.value.trim(),
-            curiositySleep: isDuelSubmit ? "" : els.curiositySleepSelect.value,
-            curiosityLove: isDuelSubmit ? "" : els.curiosityLoveSelect.value,
-            curiosityVibe: isDuelSubmit ? "" : els.curiosityVibeSelect.value,
+            curiositySleep: hasVitrineData ? els.curiositySleepSelect.value : "",
+            curiosityLove: hasVitrineData ? els.curiosityLoveSelect.value : "",
+            curiosityVibe: hasVitrineData ? els.curiosityVibeSelect.value : "",
             fighterBreed: els.fighterBreedSelect.value,
             fighterWeight: els.fighterWeightSelect.value,
-            fighterSkill1: isDuelSubmit ? (state.selectedFighterSkills[0] || "🥰 Mordida de carinho") : "🥰 Mordida de carinho",
-            fighterSkill2: isDuelSubmit ? (state.selectedFighterSkills[1] || "") : "",
-            message: isDuelSubmit ? "" : els.petMessageInput.value.trim(),
+            fighterSkill1: hasDuelData ? (state.selectedFighterSkills[0] || "🥰 Mordida de carinho") : "🥰 Mordida de carinho",
+            fighterSkill2: hasDuelData ? (state.selectedFighterSkills[1] || "") : "",
+            message: hasVitrineData ? els.petMessageInput.value.trim() : "",
             authorized: true,
             photoData: photoList[0].dataUrl,
-            photoData2: !isDuelSubmit && !isVideoMode && photoList[1] ? photoList[1].dataUrl : "",
-            photoData3: !isDuelSubmit && !isVideoMode && photoList[2] ? photoList[2].dataUrl : "",
-            photoAnimStyle: isDuelSubmit || isVideoMode ? "" : state.selectedPhotoAnim,
+            photoData2: hasVitrineData && !isVideoMode && photoList[1] ? photoList[1].dataUrl : "",
+            photoData3: hasVitrineData && !isVideoMode && photoList[2] ? photoList[2].dataUrl : "",
+            photoAnimStyle: !hasVitrineData || isVideoMode ? "" : state.selectedPhotoAnim,
             mediaType: isVideoMode ? "video" : "photo",
             videoUploadId: uploadedVideoId,
             videoUrl: instantReadyUrl,
@@ -1821,7 +1974,12 @@
 
           stopPreviewCycleTimer();
 
-          if (isDuelSubmit) {
+          if (isComboSubmit) {
+            els.successHeadline.textContent =
+              "⭐ Postagem Dupla enviada com sucesso! Seu pet vai passar na Live 24h E também lutar na Arena RPG!";
+            els.successSubText.innerHTML =
+              "Assim que o moderador aprovar, seu pet entra na transmissão e no Ranking! Acompanhe vitórias e a <strong>Barra de Energia</strong> em <strong>Meus Pets</strong>.";
+          } else if (isDuelSubmit) {
             els.successHeadline.textContent =
               "🥊 Lutador cadastrado com sucesso! Assim que aprovado, seu pet entra na Arena de Duelos RPG e no Ranking!";
             els.successSubText.innerHTML =

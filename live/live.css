@@ -5445,6 +5445,349 @@ html.obs-transparent .obs-ambient-layer {
   cursor: pointer;
 }
 
+/* ============================================================================
+   V48 — ONBOARDING GUIADO 1-2-3, SELETOR DE ÁREA E 3 DESTINOS (DUPLO / DUELO / LIVE)
+   ============================================================================ */
+.live-wizard-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  padding: 9px;
+  border-radius: 18px;
+  background: #14110e;
+  border: 2px solid rgba(240, 193, 75, 0.42);
+  box-shadow: 0 10px 24px rgba(20, 17, 14, 0.14);
+}
+
+.wizard-step-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbbba8;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: all 0.16s ease;
+}
+
+.wizard-step-chip:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.wizard-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fdf8f0;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wizard-step-copy {
+  min-width: 0;
+}
+
+.wizard-step-copy strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wizard-step-copy span {
+  display: block;
+  font-size: 0.69rem;
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wizard-step-chip.is-current {
+  background: linear-gradient(135deg, #fde047 0%, #f0c14b 65%, #d97706 100%);
+  border-color: #ffffff;
+  color: #14110e;
+  opacity: 1;
+}
+
+.wizard-step-chip.is-current .wizard-step-num {
+  background: #14110e;
+  color: #fde047;
+}
+
+.wizard-step-chip.is-done {
+  background: rgba(22, 163, 74, 0.2);
+  border-color: rgba(134, 239, 172, 0.55);
+  color: #dcfce7;
+  opacity: 1;
+}
+
+.wizard-step-chip.is-done .wizard-step-num {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Alternador Limpo de 2 Áreas quando Logado (Enviar Novo Pet vs Meus Pets) */
+.logged-area-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #efe5d5;
+  border: 1.5px solid #dfd1bc;
+}
+
+.logged-area-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #4b3e34;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.logged-area-btn.is-active {
+  background: #14110e;
+  color: #fde047;
+  box-shadow: 0 6px 16px rgba(20, 17, 14, 0.18);
+}
+
+.logged-area-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(253, 224, 71, 0.22);
+  color: inherit;
+  font-size: 0.75rem;
+}
+
+/* 3 Cartões Claros de Destino dentro do Passo 1 do Envio */
+.dest-choice-section {
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff8eb;
+  border: 1.5px solid #ead5ad;
+  margin-bottom: 6px;
+}
+
+.form-step-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: #18130f;
+}
+
+.form-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #14110e;
+  color: #fde047;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.dest-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.dest-card-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 2px solid #dfd1bc;
+  background: #ffffff;
+  color: #241c15;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  min-width: 0;
+}
+
+.dest-card-btn--combo {
+  grid-column: 1 / -1;
+}
+
+.dest-card-btn:hover {
+  border-color: #d97706;
+}
+
+.dest-card-btn.is-active {
+  background: linear-gradient(135deg, #1b140d 0%, #2e2011 100%);
+  border-color: #f0c14b;
+  color: #fffbeb;
+  box-shadow: 0 10px 22px rgba(20, 17, 14, 0.18), 0 0 0 2px rgba(240, 193, 75, 0.35);
+}
+
+.dest-card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.dest-card-btn.is-active .dest-card-tag {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #14110e;
+}
+
+.dest-card-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  line-height: 1.22;
+}
+
+.dest-card-desc {
+  font-size: 0.77rem;
+  line-height: 1.32;
+  color: #65574b;
+  font-weight: 600;
+}
+
+.dest-card-btn.is-active .dest-card-desc {
+  color: #e7d8c5;
+}
+
+.form-mode-banner--duplo {
+  background: linear-gradient(135deg, #14261c 0%, #1f3a2a 100%);
+  border: 2px solid #4ade80;
+  color: #dcfce7;
+}
+
+.form-mode-banner--duplo span {
+  font-size: 0.79rem;
+  color: #bbf7d0;
+}
+
+.tutor-auth-intent {
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 11px;
+  background: #fff3d1;
+  border: 1.5px solid #f0c14b;
+  color: #78350f;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.tutor-auth-howto {
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1.5px solid #ead8b8;
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+  color: #3b2f26;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.optional-social-details {
+  border: 1.5px dashed #dfd1bc;
+  border-radius: 14px;
+  padding: 10px 13px;
+  background: #fffcf7;
+}
+
+.optional-social-details summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #4b3e34;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.optional-social-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.optional-social-details[open] summary {
+  margin-bottom: 10px;
+  color: #14110e;
+}
+
+@media (max-width: 640px) {
+  .live-wizard-stepper {
+    padding: 7px;
+    gap: 5px;
+  }
+
+  .wizard-step-chip {
+    padding: 7px 6px;
+    gap: 5px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .wizard-step-copy span {
+    display: none;
+  }
+
+  .wizard-step-copy strong {
+    font-size: 0.73rem;
+  }
+
+  .wizard-step-num {
+    width: 20px;
+    height: 20px;
+    font-size: 0.71rem;
+  }
+
+  .dest-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Barra Inferior Fixa Mobile (Bottom Tab Bar padrão App Mobile) */
 .mobile-bottom-nav {
   display: none;
