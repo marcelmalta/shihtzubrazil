@@ -1149,7 +1149,7 @@
       };
 
       function resolveFighterSpriteForPet(pet) {
-        const b = String((pet && pet.fighterBreed) || "Shih Tzu").toLowerCase();
+        const b = String(((pet && pet.fighterBreed) || "") + " " + ((pet && pet.petName) || "")).toLowerCase();
         if (b.indexOf("gat") >= 0) return FIGHTER_SPRITES.gato;
         if (b.indexOf("caramelo") >= 0 || b.indexOf("srd") >= 0 || b.indexOf("resgat") >= 0 || b.indexOf("salsicha") >= 0 || b.indexOf("golden") >= 0) {
           return FIGHTER_SPRITES.caramelo;
