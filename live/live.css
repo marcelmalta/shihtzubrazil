@@ -59,6 +59,12 @@
   box-sizing: border-box;
 }
 
+html:not(.obs-html),
+body:not(.obs-body) {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -321,6 +327,8 @@ button {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   padding: 18px 16px 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .live-form {
@@ -5239,12 +5247,6 @@ html.obs-transparent .obs-ambient-layer {
   gap: 8px;
 }
 
-@media (max-width: 640px) {
-  .app-shell-tabs-3 {
-    grid-template-columns: 1fr;
-  }
-}
-
 .app-tab-btn {
   display: flex;
   flex-direction: column;
@@ -5259,6 +5261,7 @@ html.obs-transparent .obs-ambient-layer {
   text-align: left;
   cursor: pointer;
   transition: all 0.16s ease;
+  min-width: 0;
 }
 
 .app-tab-btn:hover {
@@ -5286,6 +5289,86 @@ html.obs-transparent .obs-ambient-layer {
   font-weight: 700;
   opacity: 0.88;
   line-height: 1.3;
+}
+
+@media (max-width: 640px) {
+  .live-header {
+    padding: 8px 10px;
+  }
+
+  .live-brand-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .live-brand-title {
+    font-size: 0.98rem;
+  }
+
+  .live-brand-sub {
+    display: none;
+  }
+
+  .live-account-topstrip .store-cta-chip {
+    display: none;
+  }
+
+  .live-top-user-chip {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .live-top-logout-btn {
+    padding: 5px 9px;
+    font-size: 0.74rem;
+  }
+
+  .live-top-logout-extra {
+    display: none;
+  }
+
+  .submit-main {
+    padding: 12px 10px 26px;
+    gap: 11px;
+  }
+
+  .submit-card {
+    padding: 15px 13px 17px;
+  }
+
+  .app-shell-bar {
+    padding: 9px;
+    border-radius: 16px;
+    margin-bottom: 4px;
+  }
+
+  .app-shell-tabs-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .app-tab-btn {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 9px 4px;
+    border-radius: 11px;
+  }
+
+  .app-tab-title {
+    font-size: 0.75rem;
+    justify-content: center;
+    gap: 4px;
+    line-height: 1.18;
+  }
+
+  .app-tab-sub {
+    display: none;
+  }
 }
 
 /* Bento KPIs & Botões de Ação dentro da aba Meus Pets & Tempo */

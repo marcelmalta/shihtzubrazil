@@ -55,6 +55,8 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-x: hidden;
+      max-width: 100%;
     }
 
     body {
@@ -64,6 +66,7 @@
       color: var(--ink);
       line-height: 1.5;
       overflow-x: hidden;
+      max-width: 100%;
     }
 
     a {
@@ -240,7 +243,7 @@
 
     .home-bento-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -269,7 +272,7 @@
 
     .home-action-bento-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -351,7 +354,7 @@
 
     .portal-hero-grid {
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
       gap: 32px;
       align-items: center;
     }
@@ -640,7 +643,7 @@
     /* ================= LOGIN UNIFICADO + PERFIL DO TUTOR & RANKING ================= */
     .hub-two-col {
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
       gap: 24px;
       align-items: start;
     }
@@ -651,6 +654,8 @@
       border-radius: var(--radius-lg);
       padding: 22px;
       box-shadow: 0 10px 28px rgba(24, 19, 15, 0.06);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .portal-card--gold {
@@ -988,7 +993,7 @@
     /* ================= 3 ATRAÇÕES DA LIVE 24H ================= */
     .pillars-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
 
@@ -1026,7 +1031,7 @@
     /* ================= PRÉVIA DA LOJA (/loja/) ================= */
     .deals-preview-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -1149,38 +1154,124 @@
     @media (max-width: 960px) {
       .portal-hero-grid,
       .hub-two-col {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .pillars-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .deals-preview-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 600px) {
+      .portal-container {
+        padding: 0 12px;
+      }
+
       .portal-nav {
+        min-height: 54px;
+        padding: 6px 0;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+
+      .portal-brand-logo {
+        width: 36px;
+        height: 36px;
+      }
+
+      .portal-brand-title {
+        font-size: 1rem;
+      }
+
+      .portal-brand-sub {
+        display: none;
+      }
+
+      .portal-actions {
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .portal-live-pill {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+      }
+
+      .portal-user-btn {
+        padding: 6px 10px;
+        font-size: 0.76rem;
+        max-width: 112px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .portal-top-logout-btn {
+        padding: 6px 9px;
+        font-size: 0.74rem;
+      }
+
+      .portal-top-logout-text-extra {
+        display: none;
+      }
+
+      .portal-top-bento-section {
+        padding: 14px 0 22px;
+      }
+
+      .portal-card {
+        padding: 15px 13px;
+        border-radius: 18px;
+      }
+
+      .section-title {
+        font-size: 1.24rem !important;
+      }
+
+      .section-sub {
+        font-size: 0.85rem;
+      }
+
+      .home-profile-top {
+        flex-wrap: wrap;
         gap: 8px;
       }
 
-      .portal-links {
-        width: 100%;
-        order: 3;
-        justify-content: space-between;
-        padding-top: 4px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      .home-logout-danger-btn {
+        padding: 6px 11px;
+        font-size: 0.76rem;
       }
 
-      .portal-nav-link {
-        padding: 5px 9px;
-        font-size: 0.78rem;
+      .ranking-fighter-card {
+        padding: 10px;
+        gap: 9px;
+      }
+
+      .ranking-avatar-stage {
+        width: 54px;
+        height: 54px;
+      }
+
+      .ranking-sprite-img {
+        width: 48px;
+        height: 48px;
+      }
+
+      .ranking-score {
+        padding: 5px 8px;
+        font-size: 0.72rem;
       }
 
       .portal-hero {
-        padding: 28px 0 36px;
+        padding: 24px 0 30px;
+      }
+
+      .hero-title {
+        font-size: 1.5rem;
       }
 
       .hero-cta-row a {
@@ -1188,12 +1279,12 @@
       }
 
       .deals-preview-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
       }
 
       .home-action-bento-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -1279,7 +1370,7 @@
           </button>
           <button type="button" id="headerLogoutBtn" class="portal-top-logout-btn" hidden>
             <span aria-hidden="true">🚪</span>
-            <span>Sair da Conta</span>
+            <span>Sair<span class="portal-top-logout-text-extra"> da Conta</span></span>
           </button>
         </div>
       </nav>
@@ -1572,8 +1663,8 @@
   </nav>
 
   <script src="produtos.js?v=17"></script>
-  <script src="live/live-config.js?v=24"></script>
-  <script src="live/live-service.js?v=24"></script>
+  <script src="live/live-config.js?v=25"></script>
+  <script src="live/live-service.js?v=25"></script>
   <script>
     (function () {
       "use strict";
