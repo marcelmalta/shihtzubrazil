@@ -1735,7 +1735,11 @@
         await fb.authMod.updateProfile(cred.user, { displayName: cleanName }).catch(function () {});
       }
       if (cred && cred.user && typeof fb.authMod.sendEmailVerification === "function") {
-        fb.authMod.sendEmailVerification(cred.user).catch(function () {});
+        fb.authMod
+          .sendEmailVerification(cred.user, { url: "https://shihtzuz.com.br/conta/" })
+          .catch(function () {
+            fb.authMod.sendEmailVerification(cred.user).catch(function () {});
+          });
       }
       return cred && cred.user;
     } catch (err) {
@@ -1788,7 +1792,11 @@
     }
     if (!isFirebaseConfigured()) return true;
     const fb = await loadFirebase();
-    await fb.authMod.sendPasswordResetEmail(fb.auth, cleanEmail);
+    try {
+      await fb.authMod.sendPasswordResetEmail(fb.auth, cleanEmail, { url: "https://shihtzuz.com.br/conta/" });
+    } catch (e) {
+      await fb.authMod.sendPasswordResetEmail(fb.auth, cleanEmail);
+    }
     return true;
   }
 
