@@ -212,6 +212,135 @@
       object-fit: cover;
     }
 
+    .portal-top-logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(251, 113, 133, 0.75);
+      background: rgba(225, 29, 72, 0.2);
+      color: #ffe4e6;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .portal-top-logout-btn:hover {
+      background: rgba(225, 29, 72, 0.36);
+    }
+
+    /* ================= BENTO GRID NO TOPO: PAINEL DO TUTOR + RANKING ================= */
+    .portal-top-bento-section {
+      padding: 26px 0 34px;
+      background: linear-gradient(180deg, #fff5e3 0%, #fffaf2 100%);
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .home-bento-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .home-bento-stat {
+      padding: 10px 8px;
+      border-radius: 13px;
+      background: #fffdf8;
+      border: 1.5px solid var(--border-light);
+      text-align: center;
+    }
+
+    .home-bento-stat strong {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .home-bento-stat span {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .home-action-bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .home-action-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid #14110e;
+      background: linear-gradient(135deg, #fde047 0%, #f0c14b 65%, #d97706 100%);
+      color: #14110e;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.22);
+      transition: transform 0.15s ease;
+    }
+
+    .home-action-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    .home-action-tile--live {
+      background: linear-gradient(135deg, #1b1510 0%, #2c2117 100%);
+      border-color: var(--gold);
+      color: #fdf8f0;
+      box-shadow: 0 8px 20px rgba(18, 15, 12, 0.18);
+    }
+
+    .home-action-kicker {
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+    }
+
+    .home-action-tile--live .home-action-kicker {
+      color: #fde047;
+      opacity: 1;
+    }
+
+    .home-action-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .home-action-desc {
+      font-size: 0.77rem;
+      font-weight: 700;
+      line-height: 1.32;
+      opacity: 0.9;
+    }
+
+    .home-logout-danger-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #e11d48;
+      background: #fff1f2;
+      color: #be123c;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .portal-mobile-bottom-nav {
+      display: none;
+    }
+
     /* ================= HERO DO CANAL & ARENA RPG ================= */
     .portal-hero {
       background: radial-gradient(circle at 20% 15%, #2b2017 0%, #120f0c 70%);
@@ -1062,6 +1191,59 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
       }
+
+      .home-action-bento-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      }
+
+      .portal-links {
+        display: none;
+      }
+
+      .portal-mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 80;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: rgba(18, 15, 12, 0.97);
+        backdrop-filter: blur(12px);
+        border-top: 1.5px solid rgba(240, 193, 75, 0.45);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.35);
+      }
+
+      .portal-mb-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 5px 4px;
+        border-radius: 11px;
+        color: #cbbba8;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .portal-mb-item--active {
+        background: rgba(240, 193, 75, 0.18);
+        color: #fde047;
+      }
+
+      .portal-mb-icon {
+        font-size: 1.15rem;
+        line-height: 1.1;
+      }
     }
   </style>
 </head>
@@ -1080,10 +1262,10 @@
         </a>
 
         <div class="portal-links">
-          <a href="#ranking" class="portal-nav-link" style="color:#fde047;">🏆 Ranking &amp; Lutadores</a>
-          <a href="live/?modo=duelo" class="portal-nav-link">🥊 Cadastrar pro Duelo</a>
-          <a href="live/?modo=vitrine" class="portal-nav-link">📺 Enviar p/ Live 24h</a>
-          <a href="#perfil" class="portal-nav-link">👤 Meu Perfil</a>
+          <a href="#perfil" class="portal-nav-link" style="color:#fde047;">👤 Meu Painel</a>
+          <a href="live/?modo=duelo" class="portal-nav-link">🥊 Postar pro Duelo</a>
+          <a href="live/?modo=vitrine" class="portal-nav-link">📺 Postar pra Live</a>
+          <a href="#ranking" class="portal-nav-link">🏆 Ranking</a>
           <a href="loja/" class="portal-nav-link portal-nav-link--store">🛍️ Loja Pet</a>
         </div>
 
@@ -1095,12 +1277,146 @@
           <button type="button" id="headerAuthJumpBtn" class="portal-user-btn">
             <span id="headerAuthJumpLabel">🔑 Entrar</span>
           </button>
+          <button type="button" id="headerLogoutBtn" class="portal-top-logout-btn" hidden>
+            <span aria-hidden="true">🚪</span>
+            <span>Sair da Conta</span>
+          </button>
         </div>
       </nav>
     </div>
   </header>
 
-  <!-- HERO: CANAL + ARENA DUELO DE FOFURAS RPG AO VIVO -->
+  <!-- SEÇÃO 1 (NO TOPO IMEDIATO DA PÁGINA!): PAINEL DO TUTOR + MEUS PETS + RANKING TOP FOFURAS -->
+  <section id="perfil" class="portal-top-bento-section">
+    <div class="portal-container">
+      <div class="hub-two-col">
+
+        <!-- COLUNA ESQUERDA (TOPO): LOGIN OU PAINEL COMPLETO DO TUTOR -->
+        <div class="portal-card portal-card--gold">
+          <div id="homeLoggedOutBox">
+            <span class="portal-auth-badge">👤 Central do Tutor • Acesso Rápido no Topo</span>
+            <h2 class="section-title" style="font-size:1.45rem;margin-bottom:6px;">Entre no seu Perfil para Postar ou Duelar 🐾</h2>
+            <p class="section-sub" style="margin-bottom:14px;">
+              Conecte sua conta para ver seus pets cadastrados, controlar o <strong>tempo para duelar de novo</strong> e postar fotos/vídeos no <strong>Duelo RPG</strong> ou na <strong>Live 24h</strong>:
+            </p>
+
+            <button type="button" id="homeGoogleLoginBtn" class="portal-google-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+              </svg>
+              <span id="homeGoogleLoginLabel">Entrar com Google (1 Toque Grátis)</span>
+            </button>
+
+            <div class="portal-divider"><span>ou use seu E-mail e Senha</span></div>
+
+            <div class="portal-tabs" id="homeAuthTabs">
+              <button type="button" class="portal-tab is-active" data-home-tab="login">Já tenho conta</button>
+              <button type="button" class="portal-tab" data-home-tab="register">Criar conta grátis</button>
+            </div>
+
+            <div>
+              <input type="text" id="homeNameInput" class="portal-input" placeholder="Seu nome (Ex: Ana Paula)" maxlength="40" hidden>
+              <input type="email" id="homeEmailInput" class="portal-input" placeholder="Seu e-mail" autocomplete="email">
+              <input type="password" id="homePassInput" class="portal-input" placeholder="Sua senha (mín. 6 caracteres)" autocomplete="current-password">
+              <button type="button" id="homeEmailSubmitBtn" class="portal-submit-btn">Entrar na Minha Conta</button>
+              <div style="text-align:right;margin-top:6px;">
+                <button type="button" id="homeForgotBtn" style="background:none;border:none;color:var(--ink-soft);font-size:0.79rem;font-weight:700;text-decoration:underline;cursor:pointer;">Esqueci minha senha</button>
+              </div>
+            </div>
+
+            <div class="home-action-bento-grid" style="margin-top:14px;margin-bottom:0;">
+              <a href="live/?modo=duelo" class="home-action-tile">
+                <span class="home-action-kicker">🔥 Destaque Principal</span>
+                <span class="home-action-title">🥊 Postar pro Duelo RPG</span>
+                <span class="home-action-desc">1 foto + 2 golpes especiais para lutar no telão</span>
+              </a>
+              <a href="live/?modo=vitrine" class="home-action-tile home-action-tile--live">
+                <span class="home-action-kicker">📺 Telão Contínuo</span>
+                <span class="home-action-title">📺 Postar pra Live 24h</span>
+                <span class="home-action-desc">Até 3 fotos animadas ou vídeo com recadinho</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- PERFIL DO TUTOR AUTENTICADO (NO TOPO, EVIDENTE E ORGANIZADO!) -->
+          <div id="homeLoggedInBox" hidden>
+            <div class="home-profile-top">
+              <div class="home-profile-user">
+                <div id="homeAvatarBox" class="home-avatar">🐾</div>
+                <div style="min-width:0;">
+                  <span style="font-size:0.72rem;font-weight:900;color:var(--gold-deep);text-transform:uppercase;">👤 Meu Perfil de Tutor</span>
+                  <strong id="homeUserName" style="display:block;font-size:1.08rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Tutor</strong>
+                  <span id="homeUserEmail" style="display:block;font-size:0.76rem;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+                </div>
+              </div>
+              <button type="button" id="homeLogoutBtn" class="home-logout-danger-btn">🚪 Sair da Conta</button>
+            </div>
+
+            <!-- 3 Indicadores Rápidos (Bento KPIs) -->
+            <div class="home-bento-stats">
+              <div class="home-bento-stat">
+                <strong id="homeStatTotalPets">0</strong>
+                <span>🐾 Meus Pets</span>
+              </div>
+              <div class="home-bento-stat">
+                <strong id="homeStatReadyPets">0</strong>
+                <span>⚡ Prontos p/ Duelo</span>
+              </div>
+              <div class="home-bento-stat">
+                <strong id="homeStatTotalWins">0</strong>
+                <span>🏆 Vitórias</span>
+              </div>
+            </div>
+
+            <!-- 2 Botões Gigantes e Claros: Onde Postar Foto pro Duelo vs Onde Postar pra Live -->
+            <div style="font-size:0.78rem;font-weight:900;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;letter-spacing:0.03em;">
+              📸 Onde você quer postar foto ou vídeo agora?
+            </div>
+            <div class="home-action-bento-grid">
+              <a href="live/?modo=duelo" class="home-action-tile">
+                <span class="home-action-kicker">🔥 Arena &amp; Ranking</span>
+                <span class="home-action-title">🥊 Postar pro DUELO RPG</span>
+                <span class="home-action-desc">Enviar 1 foto + escolher 2 golpes especiais →</span>
+              </a>
+              <a href="live/?modo=vitrine" class="home-action-tile home-action-tile--live">
+                <span class="home-action-kicker">📺 Passar na Transmissão</span>
+                <span class="home-action-title">📺 Postar pra LIVE 24h</span>
+                <span class="home-action-desc">Enviar até 3 fotos ou 1 vídeo p/ sair na Live →</span>
+              </a>
+            </div>
+
+            <!-- Meus Pets Cadastrados & Tempo para Duelar -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <strong style="font-size:0.92rem;">🐾 Meus Pets Cadastrados &amp; Tempo p/ Duelar</strong>
+              <span id="homePetsCount" style="font-size:0.76rem;font-weight:800;background:#fff3d1;padding:3px 9px;border-radius:999px;">0 pets</span>
+            </div>
+
+            <div id="homeMyPetsList"></div>
+          </div>
+
+          <div id="homeAuthFeedback" class="portal-auth-msg" hidden></div>
+        </div>
+
+        <!-- COLUNA DIREITA (TOPO): HALL DA FAMA & RANKING TOP FOFURAS COM BONEQUINHOS 2D -->
+        <div id="ranking" class="portal-card" style="border:2px solid rgba(240,193,75,0.55);">
+          <span class="section-kicker">🏆 Hall da Fama &amp; Estrelas da Comunidade</span>
+          <h2 class="section-title" style="font-size:1.45rem;">Ranking Top Fofuras da Arena</h2>
+          <p class="section-sub">
+            Conheça os pets famosos da Arena RPG com seu <strong>bonequinho lutador 2D</strong> e foto oficial! Vote <strong>1</strong> ou <strong>2</strong> na Live para subir seu favorito no pódio.
+          </p>
+
+          <div id="homeRankingList" class="ranking-list"></div>
+
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="live/?modo=duelo" class="btn-hero-primary" style="flex:1;">🥊 Colocar Meu Cachorro no Ranking!</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 2: PALCO AO VIVO DA ARENA & SHOW 24H DO CANAL -->
   <section class="portal-hero">
     <div class="portal-container">
       <div class="portal-hero-grid">
@@ -1113,24 +1429,24 @@
             Transforme seu Pet em um <span>Campeão da Arena RPG</span> na Live do Canal ShihTzu Brazil! 🐾🥊
           </h1>
           <p class="hero-desc">
-            Faça seu login gratuito aqui no portal, cadastre fotos ou vídeos do seu pet para brilhar na transmissão 24h, acompanhe suas vitórias e Barra de Energia no seu Perfil e compare preços na nossa Loja Pet!
+            Seu pet ganha um bonequinho 2D da cor da pelagem, batalha em cenários mundiais ao vivo no YouTube e disputa o topo do Ranking enquanto você economiza na nossa Loja Comparadora Pet!
           </p>
 
           <div class="hero-cta-row">
             <a href="live/?modo=duelo" id="heroMainCtaBtn" class="btn-hero-primary">
-              <span>🥊 Cadastrar Pet na Arena de Duelos</span>
+              <span>🥊 Postar Pet pro Duelo RPG</span>
             </a>
             <a href="live/?modo=vitrine" class="btn-hero-secondary">
-              <span>📺 Mandar Foto/Vídeo p/ Live 24h</span>
+              <span>📺 Postar Foto/Vídeo pra Live 24h</span>
             </a>
             <a href="loja/" class="btn-hero-secondary">
-              <span>🛍️ Loja Pet (/loja)</span>
+              <span>🛍️ Abrir Loja Pet (/loja)</span>
             </a>
           </div>
 
           <div class="hero-mini-pillars">
             <span>✅ 100% Gratuito</span>
-            <span>🛡️ Comunidade Blindada com Login</span>
+            <span>🛡️ Perfil Protegido no Topo</span>
             <span>🌎 6 Arenas Mundiais</span>
             <span>🛍️ Comparador Shopee • ML • Amazon</span>
           </div>
@@ -1161,97 +1477,6 @@
             <div id="heroVoteFeedback" style="font-size:0.78rem;color:#86efac;font-weight:800;" hidden></div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SEÇÃO 1: LOGIN DO TUTOR + PERFIL COM BARRA DE ENERGIA & RANKING AO VIVO -->
-  <section id="perfil" class="portal-section">
-    <div class="portal-container">
-      <div class="hub-two-col">
-
-        <!-- COLUNA ESQUERDA: LOGIN OU PERFIL DO TUTOR -->
-        <div class="portal-card portal-card--gold">
-          <div id="homeLoggedOutBox">
-            <span class="portal-auth-badge">🔒 Acesso Unificado do Tutor • Anti-Robô</span>
-            <h2 class="section-title" style="font-size:1.45rem;margin-bottom:6px;">Entre ou Crie seu Perfil de Tutor 🐾</h2>
-            <p class="section-sub" style="margin-bottom:16px;">
-              Faça login uma única vez aqui na página inicial para liberar o envio de fotos e vídeos em <strong>shihtzuz.com.br/live</strong>, acompanhar as vitórias dos seus pets e recarregar sua Barra de Energia!
-            </p>
-
-            <button type="button" id="homeGoogleLoginBtn" class="portal-google-btn">
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
-              </svg>
-              <span id="homeGoogleLoginLabel">Entrar com Google (1 Toque Grátis)</span>
-            </button>
-
-            <div class="portal-divider"><span>ou use seu E-mail e Senha</span></div>
-
-            <div class="portal-tabs" id="homeAuthTabs">
-              <button type="button" class="portal-tab is-active" data-home-tab="login">Já tenho conta</button>
-              <button type="button" class="portal-tab" data-home-tab="register">Criar conta grátis</button>
-            </div>
-
-            <div>
-              <input type="text" id="homeNameInput" class="portal-input" placeholder="Seu nome (Ex: Ana Paula)" maxlength="40" hidden>
-              <input type="email" id="homeEmailInput" class="portal-input" placeholder="Seu e-mail" autocomplete="email">
-              <input type="password" id="homePassInput" class="portal-input" placeholder="Sua senha (mín. 6 caracteres)" autocomplete="current-password">
-              <button type="button" id="homeEmailSubmitBtn" class="portal-submit-btn">Entrar na Minha Conta</button>
-              <div style="text-align:right;margin-top:6px;">
-                <button type="button" id="homeForgotBtn" style="background:none;border:none;color:var(--ink-soft);font-size:0.79rem;font-weight:700;text-decoration:underline;cursor:pointer;">Esqueci minha senha</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- PERFIL DO TUTOR AUTENTICADO -->
-          <div id="homeLoggedInBox" hidden>
-            <div class="home-profile-top">
-              <div class="home-profile-user">
-                <div id="homeAvatarBox" class="home-avatar">🐾</div>
-                <div>
-                  <span style="font-size:0.72rem;font-weight:800;color:var(--gold-deep);text-transform:uppercase;">👤 Tutor Conectado</span>
-                  <strong id="homeUserName" style="display:block;font-size:1.05rem;">Tutor</strong>
-                </div>
-              </div>
-              <button type="button" id="homeLogoutBtn" style="padding:6px 13px;border-radius:999px;border:1px solid var(--border-light);background:#fff;font-weight:700;font-size:0.8rem;cursor:pointer;">Sair</button>
-            </div>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-              <strong style="font-size:0.9rem;">⚔️ Meus Pets, Vitórias &amp; Barra de Energia</strong>
-              <span id="homePetsCount" style="font-size:0.76rem;font-weight:800;background:#fff3d1;padding:3px 9px;border-radius:999px;">0 pets</span>
-            </div>
-
-            <div id="homeMyPetsList"></div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-              <a href="live/?modo=duelo" class="btn-hero-primary" style="padding:12px 10px;font-size:0.84rem;text-align:center;">
-                <span>🥊 Cadastrar pro Duelo</span>
-              </a>
-              <a href="live/?modo=vitrine" class="btn-go-store" style="padding:12px 10px;font-size:0.84rem;justify-content:center;text-align:center;">
-                <span>📺 Enviar p/ Live 24h</span>
-              </a>
-            </div>
-          </div>
-
-          <div id="homeAuthFeedback" class="portal-auth-msg" hidden></div>
-        </div>
-
-        <!-- COLUNA DIREITA: HALL DA FAMA & RANKING TOP FOFURAS COM BONEQUINHOS 2D -->
-        <div id="ranking" class="portal-card" style="border:2px solid rgba(240,193,75,0.55);">
-          <span class="section-kicker">🏆 Hall da Fama &amp; Estrelas da Comunidade</span>
-          <h2 class="section-title" style="font-size:1.45rem;">Ranking Top Fofuras da Arena</h2>
-          <p class="section-sub">
-            Conheça os pets famosos da nossa Arena RPG com seu <strong>bonequinho lutador personalizado</strong> e foto oficial! Vote <strong>1</strong> ou <strong>2</strong> na Live para subir seu favorito no pódio.
-          </p>
-
-          <div id="homeRankingList" class="ranking-list"></div>
-
-          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="live/?modo=duelo" class="btn-hero-primary" style="flex:1;">🥊 Colocar Meu Cachorro no Ranking!</a>
-          </div>
-        </div>
-
       </div>
     </div>
   </section>
@@ -1326,9 +1551,29 @@
     </div>
   </footer>
 
+  <!-- BARRA INFERIOR FIXA NO CELULAR (BOTTOM TAB BAR PADRÃO APP MOBILE) -->
+  <nav class="portal-mobile-bottom-nav" aria-label="Menu rápido no celular">
+    <a href="#perfil" class="portal-mb-item portal-mb-item--active">
+      <span class="portal-mb-icon" aria-hidden="true">👤</span>
+      <span>Meu Perfil</span>
+    </a>
+    <a href="live/?modo=duelo" class="portal-mb-item">
+      <span class="portal-mb-icon" aria-hidden="true">🥊</span>
+      <span>Pro Duelo</span>
+    </a>
+    <a href="live/?modo=vitrine" class="portal-mb-item">
+      <span class="portal-mb-icon" aria-hidden="true">📺</span>
+      <span>Pra Live</span>
+    </a>
+    <a href="loja/" class="portal-mb-item">
+      <span class="portal-mb-icon" aria-hidden="true">🛍️</span>
+      <span>Loja Pet</span>
+    </a>
+  </nav>
+
   <script src="produtos.js?v=17"></script>
-  <script src="live/live-config.js?v=23"></script>
-  <script src="live/live-service.js?v=23"></script>
+  <script src="live/live-config.js?v=24"></script>
+  <script src="live/live-service.js?v=24"></script>
   <script>
     (function () {
       "use strict";
@@ -1347,6 +1592,7 @@
       var els = {
         headerAuthJumpBtn: document.getElementById("headerAuthJumpBtn"),
         headerAuthJumpLabel: document.getElementById("headerAuthJumpLabel"),
+        headerLogoutBtn: document.getElementById("headerLogoutBtn"),
         heroMainCtaBtn: document.getElementById("heroMainCtaBtn"),
         heroRoundHeadline: document.getElementById("heroRoundHeadline"),
         heroRoundTimerChip: document.getElementById("heroRoundTimerChip"),
@@ -1364,7 +1610,11 @@
         homeForgotBtn: document.getElementById("homeForgotBtn"),
         homeAvatarBox: document.getElementById("homeAvatarBox"),
         homeUserName: document.getElementById("homeUserName"),
+        homeUserEmail: document.getElementById("homeUserEmail"),
         homeLogoutBtn: document.getElementById("homeLogoutBtn"),
+        homeStatTotalPets: document.getElementById("homeStatTotalPets"),
+        homeStatReadyPets: document.getElementById("homeStatReadyPets"),
+        homeStatTotalWins: document.getElementById("homeStatTotalWins"),
         homePetsCount: document.getElementById("homePetsCount"),
         homeMyPetsList: document.getElementById("homeMyPetsList"),
         homeAuthFeedback: document.getElementById("homeAuthFeedback"),
@@ -1477,18 +1727,40 @@
       }
       renderFeaturedDeals();
 
-      /* ================= PERFIL DO TUTOR & BARRA DE ENERGIA NA HOME ================= */
+      /* ================= PERFIL DO TUTOR & BARRA DE TEMPO NA HOME ================= */
       function renderHomeMyPets() {
         var pets = state.myPets || [];
+        var now = Date.now();
+        var readyCount = 0;
+        var totalWins = 0;
+
+        pets.forEach(function (pet) {
+          if (pet.status === "approved") {
+            var enCheck = Live.getPetDuelEnergyState(pet, now);
+            if (enCheck.ready) readyCount += 1;
+          }
+          var rHit = state.leaderboard.find(function (x) {
+            var lid = x.petId || x.id || "";
+            return (
+              (lid && lid === pet.id) ||
+              String(x.petName || "").toLowerCase() === String(pet.petName || "").toLowerCase()
+            );
+          });
+          if (rHit) totalWins += Number(rHit.wins) || 0;
+        });
+
         els.homePetsCount.textContent = pets.length + (pets.length === 1 ? " pet" : " pets");
+        els.homeStatTotalPets.textContent = String(pets.length);
+        els.homeStatReadyPets.textContent = String(readyCount);
+        els.homeStatTotalWins.textContent = String(totalWins);
+
         els.homeMyPetsList.innerHTML = "";
         if (!pets.length) {
           els.homeMyPetsList.innerHTML =
-            '<p style="margin:0 0 8px;padding:12px;border-radius:12px;background:#fff4e2;font-size:0.84rem;color:var(--ink-soft);">Você ainda não cadastrou nenhum pet. Clique no botão dourado abaixo para enviar a primeira foto ou vídeo do seu pet para a Arena!</p>';
+            '<p style="margin:0 0 8px;padding:12px;border-radius:12px;background:#fff4e2;font-size:0.84rem;color:var(--ink-soft);">Você ainda não cadastrou nenhum pet. Clique acima em <strong>🥊 Postar pro DUELO RPG</strong> ou <strong>📺 Postar pra LIVE 24h</strong> para estrear seu bichinho!</p>';
           return;
         }
 
-        var now = Date.now();
         pets.forEach(function (pet) {
           var card = document.createElement("div");
           card.className = "home-pet-card";
@@ -1549,12 +1821,12 @@
             tr.appendChild(fl);
 
             var lb = document.createElement("div");
-            lb.style.fontSize = "0.75rem";
+            lb.style.fontSize = "0.76rem";
             lb.style.fontWeight = "800";
             lb.style.color = "var(--ink-soft)";
             lb.textContent = en.ready
-              ? "⚡ Barra de Energia 100% — Pronto para lutar!"
-              : "⏳ Barra de Energia recarregando: " + fmtSec(en.remainingSec) + " (" + en.pct + "%)";
+              ? "🟢 LIBERADO PARA DUELAR AGORA! (Tempo 100% carregado)"
+              : "⏳ Tempo para duelar de novo: " + fmtSec(en.remainingSec) + " (" + en.pct + "%)";
 
             var btn = document.createElement("button");
             btn.type = "button";
@@ -1562,7 +1834,7 @@
             btn.disabled = !en.ready;
             btn.textContent = en.ready
               ? "⚔️ Colocar " + pet.petName + " no Próximo Duelo!"
-              : "⏳ Descansando pós-luta (" + fmtSec(en.remainingSec) + ")";
+              : "⏳ Aguarde " + fmtSec(en.remainingSec) + " para duelar de novo";
             btn.addEventListener("click", async function () {
               btn.disabled = true;
               showAuthMsg("");
@@ -1639,10 +1911,12 @@
         }
       });
 
-      els.homeLogoutBtn.addEventListener("click", async function () {
+      async function handleHomeSignOut() {
         showAuthMsg("");
         await Live.signOutTutor();
-      });
+      }
+      els.homeLogoutBtn.addEventListener("click", handleHomeSignOut);
+      els.headerLogoutBtn.addEventListener("click", handleHomeSignOut);
 
       Live.onTutorAuthChanged(function (user) {
         state.user = user || null;
@@ -1655,9 +1929,11 @@
           els.homeLoggedInBox.hidden = false;
           var firstName = String(user.displayName || user.email || "Tutor").split(" ")[0];
           els.headerAuthJumpLabel.textContent = "👤 " + firstName;
+          els.headerLogoutBtn.hidden = false;
           els.heroMainCtaBtn.href = "live/?modo=duelo";
-          els.heroMainCtaBtn.innerHTML = "<span>🥊 Cadastrar Meu Pet na Arena →</span>";
+          els.heroMainCtaBtn.innerHTML = "<span>🥊 Postar Meu Pet pro Duelo →</span>";
           els.homeUserName.textContent = user.displayName || user.email || "Tutor Shihtzuz";
+          els.homeUserEmail.textContent = user.email || "";
           if (user.photoURL) {
             els.homeAvatarBox.innerHTML = '<img src="' + user.photoURL + '" alt="" referrerpolicy="no-referrer">';
           } else {
@@ -1671,8 +1947,9 @@
           els.homeLoggedOutBox.hidden = false;
           els.homeLoggedInBox.hidden = true;
           els.headerAuthJumpLabel.textContent = "🔑 Entrar";
+          els.headerLogoutBtn.hidden = true;
           els.heroMainCtaBtn.href = "live/?modo=duelo";
-          els.heroMainCtaBtn.innerHTML = "<span>🥊 Cadastrar Pet na Arena de Duelos</span>";
+          els.heroMainCtaBtn.innerHTML = "<span>🥊 Postar Pet pro Duelo RPG</span>";
           state.myPets = [];
           renderHomeMyPets();
         }

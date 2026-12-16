@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=22">
+  <link rel="stylesheet" href="../live.css?v=24">
   <script>
     // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
     (function () {
@@ -387,8 +387,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=22"></script>
-  <script src="../live-service.js?v=22"></script>
+  <script src="../live-config.js?v=24"></script>
+  <script src="../live-service.js?v=24"></script>
   <script>
     (function () {
       "use strict";
@@ -1093,6 +1093,8 @@
       function closeInteractiveStage() {
         clearGameTimers();
         state.activeGameMode = "";
+        els.stage.classList.remove("is-duel-fullscreen");
+        els.showcaseView.classList.remove("is-duel-fullscreen");
         els.duelLayer.hidden = true;
         els.quizLayer.hidden = true;
         els.gameDetailsWrap.hidden = true;
@@ -1523,6 +1525,8 @@
         els.waitingView.hidden = true;
         els.showcaseView.hidden = false;
         els.showcaseView.classList.remove("is-transitioning");
+        els.stage.classList.add("is-duel-fullscreen");
+        els.showcaseView.classList.add("is-duel-fullscreen");
         els.photoMontageLayer.hidden = true;
         els.priorityRibbon.hidden = true;
 
@@ -1803,6 +1807,8 @@
         els.waitingView.hidden = true;
         els.showcaseView.hidden = false;
         els.showcaseView.classList.remove("is-transitioning");
+        els.stage.classList.remove("is-duel-fullscreen");
+        els.showcaseView.classList.remove("is-duel-fullscreen");
         els.photoMontageLayer.hidden = true;
         els.priorityRibbon.hidden = true;
 

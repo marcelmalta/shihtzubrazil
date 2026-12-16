@@ -11,14 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=23">
+  <link rel="stylesheet" href="live.css?v=24">
 </head>
-<body>
+<body class="has-bottom-nav">
 
-  <!-- Cabeçalho com identidade Shihtzuz + atalho discreto para as ofertas da loja -->
+  <!-- Cabeçalho App Shell com Conta do Tutor + Botão Sair sempre visível no topo -->
   <header class="live-header">
     <div class="live-header-inner">
-      <a href="./" class="live-brand" aria-label="Live ShihTzu Brazil">
+      <a href="../" class="live-brand" aria-label="Portal Oficial Shihtzuz">
         <img src="../logo-shihtzuz.png" alt="Logo Shihtzuz" class="live-brand-logo">
         <div class="live-brand-text">
           <div class="live-brand-title-row">
@@ -28,49 +28,63 @@
               <span>LIVE</span>
             </span>
           </div>
-          <span class="live-brand-sub">Mural ao vivo dos inscritos • shihtzuz.com.br</span>
+          <span class="live-brand-sub">Central do Tutor • Duelo RPG &amp; Live 24h</span>
         </div>
       </a>
 
-      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <div class="live-account-topstrip">
         <a href="../" class="store-cta-chip" aria-label="Voltar ao Portal Inicial Shihtzuz">
           <span aria-hidden="true">🏠</span>
-          <span>Portal</span>
-        </a>
-        <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="yt-header-chip" aria-label="Assistir à Live no YouTube">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>
-          <span>YouTube</span>
+          <span>Início</span>
         </a>
         <a href="../loja/" class="store-cta-chip" aria-label="Ver ofertas da loja Shihtzuz">
           <span aria-hidden="true">🛍️</span>
           <span>Loja</span>
         </a>
+        <button type="button" id="headerTutorProfileBtn" class="live-top-user-chip">
+          <span id="headerTutorProfileLabel">🔑 Entrar</span>
+        </button>
+        <button type="button" id="headerTutorLogoutBtn" class="live-top-logout-btn" hidden>
+          <span aria-hidden="true">🚪</span>
+          <span>Sair da Conta</span>
+        </button>
       </div>
     </div>
   </header>
 
   <main class="submit-main">
-    <section class="submit-hero" aria-label="Escolha onde seu pet vai participar">
-      <div class="submit-hero-eyebrow">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>Canal ShihTzu Brazil • Escolha o Destino do seu Pet</span>
+    <!-- BARRA APP SHELL COM 3 ABAS SEPARADAS (SEM MISTURAR FORMULÁRIOS E PERFIL NA MESMA TELA!) -->
+    <section class="app-shell-bar" aria-label="Navegação principal do Painel do Tutor">
+      <div id="appShellUserStrip" class="app-shell-user-strip" hidden>
+        <div class="app-shell-user-left">
+          <span>👤 Tutor conectado: <strong id="stripTutorNameText">Tutor</strong></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="stripGoMyPetsBtn" class="live-top-user-chip" style="padding:4px 10px;font-size:0.76rem;">
+            🐾 Ver Meus Pets (<span id="stripMyPetsCount">0</span>)
+          </button>
+          <button type="button" id="stripTutorLogoutBtn" class="live-top-logout-btn" style="padding:4px 10px;font-size:0.76rem;">
+            🚪 Sair
+          </button>
+        </div>
       </div>
-      <h2 id="heroPurposeTitle">🥊 Arena de Duelos RPG — Cadastrar Lutador!</h2>
-      <p id="heroPurposeDesc">Escolha abaixo se quer <strong>colocar seu pet para batalhar na Arena de Duelos RPG (com bonequinho 2D e Ranking!)</strong> ou se quer <strong>enviar fotos animadas / vídeo para a Vitrine 24h da Live</strong>:</p>
 
-      <!-- SELETOR PRINCIPAL SEPARANDO CLARAMENTE DUELO RPG (DESTAQUE #1) vs VITRINE LIVE 24H -->
-      <div id="purposeSwitcher" class="purpose-switcher" role="tablist" aria-label="Escolher entre Arena de Duelos ou Vitrine da Live">
-        <button type="button" class="purpose-card is-active" data-purpose="duelo" role="tab" aria-selected="true">
-          <span class="purpose-ribbon">🔥 DESTAQUE PRINCIPAL</span>
-          <span class="purpose-title">🥊 1. Arena de Duelos RPG</span>
-          <span class="purpose-sub">1 foto do pet + golpes especiais • Ganha bonequinho 2D e entra no Ranking!</span>
+      <div id="purposeSwitcher" class="app-shell-tabs-3" role="tablist" aria-label="Escolha o que deseja fazer">
+        <button type="button" class="app-tab-btn is-active" data-purpose="duelo" role="tab" aria-selected="true">
+          <span class="app-tab-title">🥊 Postar pro Duelo</span>
+          <span class="app-tab-sub">1 foto + 2 golpes • Entra na Arena RPG e no Ranking</span>
         </button>
-        <button type="button" class="purpose-card" data-purpose="vitrine" role="tab" aria-selected="false">
-          <span class="purpose-ribbon purpose-ribbon--alt">📺 TELÃO CONTÍNUO</span>
-          <span class="purpose-title">📺 2. Vitrine da Live 24h</span>
-          <span class="purpose-sub">Até 3 fotos (vira vídeo animado!) ou 1 vídeo do celular + recadinho no ar!</span>
+        <button type="button" class="app-tab-btn" data-purpose="vitrine" role="tab" aria-selected="false">
+          <span class="app-tab-title">📺 Postar pra Live 24h</span>
+          <span class="app-tab-sub">Até 3 fotos animadas ou 1 vídeo para passar no telão</span>
+        </button>
+        <button type="button" class="app-tab-btn" data-purpose="perfil" role="tab" aria-selected="false">
+          <span class="app-tab-title">🐾 Meus Pets &amp; Tempo</span>
+          <span class="app-tab-sub">Pets cadastrados, vitórias e tempo para duelar</span>
         </button>
       </div>
+      <span id="heroPurposeTitle" hidden></span>
+      <span id="heroPurposeDesc" hidden></span>
     </section>
 
     <!-- Painel de Votação ao Vivo em 1 Toque (aparece automaticamente durante Duelo de Fofuras ou Quiz Pet!) -->
@@ -141,27 +155,52 @@
       </div>
     </section>
 
-    <!-- PAINEL MEU PERFIL DO TUTOR, MEUS LUTADORES, VITÓRIAS & BARRA DE ENERGIA RPG -->
+    <!-- PAINEL EXCLUSIVO DA ABA 3: MEU PERFIL DO TUTOR, MEUS PETS, VITÓRIAS & TEMPO PARA DUELAR -->
     <section id="tutorProfileCard" class="submit-card tutor-profile-card" aria-label="Perfil do Tutor e Meus Pets" hidden>
       <div class="tutor-profile-header">
         <div class="tutor-profile-user">
           <div id="tutorAvatarBox" class="tutor-avatar-box">🐾</div>
           <div>
-            <div class="tutor-welcome-kicker">👤 Perfil Oficial do Tutor</div>
+            <div class="tutor-welcome-kicker">👤 Meu Perfil de Tutor</div>
             <strong id="tutorDisplayNameText" class="tutor-display-name">Tutor</strong>
+            <span id="tutorEmailSubText" style="display:block;font-size:0.76rem;color:var(--ink-soft);"></span>
           </div>
         </div>
-        <button type="button" id="tutorLogoutBtn" class="tutor-logout-btn">Sair</button>
+        <button type="button" id="tutorLogoutBtn" class="tutor-logout-btn--danger">🚪 Sair da Conta</button>
+      </div>
+
+      <div class="tutor-bento-stats">
+        <div class="tutor-bento-stat">
+          <strong id="profileStatTotal">0</strong>
+          <span>🐾 Meus Pets</span>
+        </div>
+        <div class="tutor-bento-stat">
+          <strong id="profileStatReady">0</strong>
+          <span>⚡ Prontos p/ Duelo</span>
+        </div>
+        <div class="tutor-bento-stat">
+          <strong id="profileStatWins">0</strong>
+          <span>🏆 Vitórias</span>
+        </div>
       </div>
 
       <div id="myPetsProfileSection" class="tutor-mypets-wrap">
         <div class="tutor-mypets-head">
-          <span>⚔️ Meus Pets na Arena &amp; Barra de Energia</span>
+          <span>🐾 Meus Pets Cadastrados &amp; Tempo para Duelar</span>
           <span id="myPetsCountChip" class="tutor-mypets-chip">0 pets</span>
         </div>
         <div id="myPetsProfileList" class="tutor-mypets-list">
-          <p class="tutor-mypets-empty">Cadastre seu primeiro pet no formulário abaixo para entrar na Arena RPG e pontuar no Ranking!</p>
+          <p class="tutor-mypets-empty">Você ainda não cadastrou nenhum pet. Use um dos botões abaixo para postar pro Duelo ou pra Live!</p>
         </div>
+      </div>
+
+      <div class="tutor-quick-post-grid">
+        <button type="button" id="goPostDuelFromProfileBtn" class="tutor-quick-post-btn">
+          🥊 Postar Foto pro Duelo RPG
+        </button>
+        <button type="button" id="goPostVitrineFromProfileBtn" class="tutor-quick-post-btn tutor-quick-post-btn--alt">
+          📺 Postar Foto/Vídeo pra Live 24h
+        </button>
       </div>
     </section>
 
@@ -489,14 +528,14 @@
         </div>
       </div>
 
+      <button type="button" id="goMyPetsAfterSubmitBtn" class="btn-store-gold" style="width:100%;border:none;cursor:pointer;font-family:inherit;">
+        <span aria-hidden="true">🐾</span>
+        <span>Ver Meus Pets Cadastrados &amp; Tempo de Duelo</span>
+      </button>
+
       <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="btn-youtube-live">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15.3V8.7l5.8 3.3-5.8 3.3z"></path></svg>
         <span>Assistir à Live agora no YouTube ↗</span>
-      </a>
-
-      <a href="../loja/" class="btn-store-gold">
-        <span aria-hidden="true">🔥</span>
-        <span>Ver achadinhos e ofertas pet na loja Shihtzuz</span>
       </a>
 
       <button type="button" id="sendAnotherBtn" class="btn-secondary-outline">
@@ -505,12 +544,32 @@
     </section>
   </main>
 
+  <!-- BARRA INFERIOR FIXA NO CELULAR (BOTTOM TAB BAR PADRÃO APP MOBILE) -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Menu rápido no celular">
+    <button type="button" class="mobile-bottom-item is-active" data-bottom-tab="duelo">
+      <span class="mb-icon" aria-hidden="true">🥊</span>
+      <span>Pro Duelo</span>
+    </button>
+    <button type="button" class="mobile-bottom-item" data-bottom-tab="vitrine">
+      <span class="mb-icon" aria-hidden="true">📺</span>
+      <span>Pra Live</span>
+    </button>
+    <button type="button" class="mobile-bottom-item" data-bottom-tab="perfil">
+      <span class="mb-icon" aria-hidden="true">🐾</span>
+      <span>Meus Pets</span>
+    </button>
+    <a href="../" class="mobile-bottom-item">
+      <span class="mb-icon" aria-hidden="true">🏠</span>
+      <span>Início</span>
+    </a>
+  </nav>
+
   <footer class="live-footer">
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="../">🏠 Portal Inicial</a> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../loja/">🛍️ Loja Pet em shihtzuz.com.br/loja ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=23"></script>
-  <script src="live-service.js?v=23"></script>
+  <script src="live-config.js?v=24"></script>
+  <script src="live-service.js?v=24"></script>
   <script>
     (function () {
       "use strict";
@@ -584,7 +643,23 @@
         tutorProfileCard: document.getElementById("tutorProfileCard"),
         tutorAvatarBox: document.getElementById("tutorAvatarBox"),
         tutorDisplayNameText: document.getElementById("tutorDisplayNameText"),
+        tutorEmailSubText: document.getElementById("tutorEmailSubText"),
         tutorLogoutBtn: document.getElementById("tutorLogoutBtn"),
+        headerTutorProfileBtn: document.getElementById("headerTutorProfileBtn"),
+        headerTutorProfileLabel: document.getElementById("headerTutorProfileLabel"),
+        headerTutorLogoutBtn: document.getElementById("headerTutorLogoutBtn"),
+        appShellUserStrip: document.getElementById("appShellUserStrip"),
+        stripTutorNameText: document.getElementById("stripTutorNameText"),
+        stripMyPetsCount: document.getElementById("stripMyPetsCount"),
+        stripGoMyPetsBtn: document.getElementById("stripGoMyPetsBtn"),
+        stripTutorLogoutBtn: document.getElementById("stripTutorLogoutBtn"),
+        profileStatTotal: document.getElementById("profileStatTotal"),
+        profileStatReady: document.getElementById("profileStatReady"),
+        profileStatWins: document.getElementById("profileStatWins"),
+        goPostDuelFromProfileBtn: document.getElementById("goPostDuelFromProfileBtn"),
+        goPostVitrineFromProfileBtn: document.getElementById("goPostVitrineFromProfileBtn"),
+        goMyPetsAfterSubmitBtn: document.getElementById("goMyPetsAfterSubmitBtn"),
+        mobileBottomNav: document.getElementById("mobileBottomNav"),
         myPetsCountChip: document.getElementById("myPetsCountChip"),
         myPetsProfileList: document.getElementById("myPetsProfileList"),
         heroPurposeTitle: document.getElementById("heroPurposeTitle"),
@@ -603,7 +678,12 @@
 
       const initialPurposeParam = new URLSearchParams(window.location.search).get("modo");
       const state = {
-        purposeMode: initialPurposeParam === "vitrine" ? "vitrine" : "duelo",
+        purposeMode:
+          initialPurposeParam === "vitrine"
+            ? "vitrine"
+            : initialPurposeParam === "perfil"
+            ? "perfil"
+            : "duelo",
         mediaMode: "photos",
         targetPhotoSlot: 0,
         selectedSocialNet: "instagram",
@@ -734,19 +814,41 @@
 
       function renderMyPetsProfileList() {
         const list = state.myPets || [];
+        const lb = Array.isArray(state.latestLeaderboard) ? state.latestLeaderboard : [];
+        const now = Date.now();
+        let readyCount = 0;
+        let totalWins = 0;
+
+        list.forEach(function (pet) {
+          if (pet.status === "approved") {
+            const enCheck = Live.getPetDuelEnergyState(pet, now);
+            if (enCheck.ready) readyCount += 1;
+          }
+          const rMatch = lb.find(function (item) {
+            const lid = item.petId || item.id || "";
+            return (
+              (lid && lid === pet.id) ||
+              String(item.petName || "").toLowerCase() === String(pet.petName || "").toLowerCase()
+            );
+          });
+          if (rMatch) totalWins += Number(rMatch.wins) || 0;
+        });
+
         els.myPetsCountChip.textContent = list.length + (list.length === 1 ? " pet" : " pets");
+        els.stripMyPetsCount.textContent = String(list.length);
+        els.profileStatTotal.textContent = String(list.length);
+        els.profileStatReady.textContent = String(readyCount);
+        els.profileStatWins.textContent = String(totalWins);
+
         els.myPetsProfileList.innerHTML = "";
         if (!list.length) {
           const emptyP = document.createElement("p");
           emptyP.className = "tutor-mypets-empty";
           emptyP.textContent =
-            "Cadastre seu primeiro pet no formulário abaixo para entrar na Arena RPG e pontuar no Ranking!";
+            "Você ainda não cadastrou nenhum pet. Toque nos botões abaixo para postar pro Duelo RPG ou pra Live 24h!";
           els.myPetsProfileList.appendChild(emptyP);
           return;
         }
-
-        const lb = Array.isArray(state.latestLeaderboard) ? state.latestLeaderboard : [];
-        const now = Date.now();
 
         list.forEach(function (pet) {
           const row = document.createElement("div");
@@ -822,8 +924,8 @@
             const lbl = document.createElement("span");
             lbl.className = "tutor-energy-label";
             lbl.textContent = energy.ready
-              ? "⚡ Energia 100% — Pronto pro Duelo!"
-              : "⏳ Recuperando energia: " + formatEnergyCountdown(energy.remainingSec) + " (" + energy.pct + "%)";
+              ? "🟢 LIBERADO PARA DUELAR AGORA! (Tempo 100% carregado)"
+              : "⏳ Tempo para duelar de novo: " + formatEnergyCountdown(energy.remainingSec) + " (" + energy.pct + "%)";
 
             barRow.appendChild(track);
             barRow.appendChild(lbl);
@@ -833,8 +935,8 @@
             boostBtn.className = "tutor-duel-boost-btn";
             boostBtn.disabled = !energy.ready;
             boostBtn.textContent = energy.ready
-              ? "⚔️ Colocar para Duelar Agora!"
-              : "⏳ Descansando (" + formatEnergyCountdown(energy.remainingSec) + ")";
+              ? "⚔️ Colocar " + pet.petName + " para Duelar Agora!"
+              : "⏳ Aguarde " + formatEnergyCountdown(energy.remainingSec) + " para novo duelo";
             boostBtn.addEventListener("click", async function () {
               boostBtn.disabled = true;
               boostBtn.textContent = "⚔️ Entrando na fila da Arena...";
@@ -858,12 +960,19 @@
       function syncTutorGateAndProfileUI() {
         const logged = Boolean(state.tutorUser);
         const mustLogin = state.requireTutorLogin !== false;
+        const isProfileTab = state.purposeMode === "perfil";
 
         if (logged) {
+          const fullName = state.tutorUser.displayName || state.tutorUser.email || "Tutor Shihtzuz";
+          const firstName = String(fullName).split(" ")[0];
           els.tutorAuthGateCard.hidden = true;
-          els.tutorProfileCard.hidden = false;
-          els.tutorDisplayNameText.textContent =
-            state.tutorUser.displayName || state.tutorUser.email || "Tutor Shihtzuz";
+          els.tutorDisplayNameText.textContent = fullName;
+          els.tutorEmailSubText.textContent = state.tutorUser.email || "";
+          els.headerTutorProfileLabel.textContent = "👤 " + firstName;
+          els.headerTutorLogoutBtn.hidden = false;
+          els.stripTutorNameText.textContent = fullName;
+          els.appShellUserStrip.hidden = isProfileTab;
+
           if (state.tutorUser.photoURL) {
             els.tutorAvatarBox.innerHTML = "";
             const av = document.createElement("img");
@@ -874,12 +983,24 @@
           } else {
             els.tutorAvatarBox.textContent = "🐾";
           }
-          if (els.successCard.hidden) {
-            els.formCard.hidden = false;
+
+          if (isProfileTab) {
+            els.tutorProfileCard.hidden = false;
+            els.formCard.hidden = true;
+            els.successCard.hidden = true;
+          } else {
+            els.tutorProfileCard.hidden = true;
+            if (els.successCard.hidden) {
+              els.formCard.hidden = false;
+            }
           }
         } else {
+          els.headerTutorProfileLabel.textContent = "🔑 Entrar";
+          els.headerTutorLogoutBtn.hidden = true;
+          els.appShellUserStrip.hidden = true;
           els.tutorProfileCard.hidden = true;
-          if (mustLogin) {
+
+          if (mustLogin || isProfileTab) {
             els.tutorAuthGateCard.hidden = false;
             els.formCard.hidden = true;
           } else {
@@ -951,8 +1072,32 @@
         }
       });
 
-      els.tutorLogoutBtn.addEventListener("click", async function () {
+      async function handleTutorSignOut() {
         await Live.signOutTutor();
+      }
+      els.tutorLogoutBtn.addEventListener("click", handleTutorSignOut);
+      els.headerTutorLogoutBtn.addEventListener("click", handleTutorSignOut);
+      els.stripTutorLogoutBtn.addEventListener("click", handleTutorSignOut);
+
+      els.headerTutorProfileBtn.addEventListener("click", function () {
+        if (state.tutorUser) {
+          setPurposeMode("perfil");
+        } else {
+          els.tutorAuthGateCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+      els.stripGoMyPetsBtn.addEventListener("click", function () {
+        setPurposeMode("perfil");
+      });
+      els.goPostDuelFromProfileBtn.addEventListener("click", function () {
+        setPurposeMode("duelo");
+      });
+      els.goPostVitrineFromProfileBtn.addEventListener("click", function () {
+        setPurposeMode("vitrine");
+      });
+      els.goMyPetsAfterSubmitBtn.addEventListener("click", function () {
+        els.successCard.hidden = true;
+        setPurposeMode("perfil");
       });
 
       Live.onTutorAuthChanged(function (user) {
@@ -1265,21 +1410,44 @@
       });
 
       function setPurposeMode(nextPurpose) {
-        const isDuel = nextPurpose !== "vitrine";
-        state.purposeMode = isDuel ? "duelo" : "vitrine";
+        const cleanMode =
+          nextPurpose === "vitrine"
+            ? "vitrine"
+            : nextPurpose === "perfil"
+            ? "perfil"
+            : "duelo";
+        state.purposeMode = cleanMode;
 
-        els.purposeSwitcher.querySelectorAll(".purpose-card").forEach(function (btn) {
+        try {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("modo", cleanMode);
+          window.history.replaceState({}, "", nextUrl.pathname + nextUrl.search);
+        } catch (e) {}
+
+        els.purposeSwitcher.querySelectorAll("[data-purpose]").forEach(function (btn) {
           const active = btn.getAttribute("data-purpose") === state.purposeMode;
           btn.classList.toggle("is-active", active);
           btn.setAttribute("aria-selected", active ? "true" : "false");
         });
+        els.mobileBottomNav.querySelectorAll("[data-bottom-tab]").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-bottom-tab") === state.purposeMode);
+        });
+
+        if (cleanMode === "perfil") {
+          syncTutorGateAndProfileUI();
+          renderMyPetsProfileList();
+          return;
+        }
+
+        els.successCard.hidden = true;
+        const isDuel = cleanMode === "duelo";
 
         if (isDuel) {
           els.heroPurposeTitle.textContent = "🥊 Arena de Duelos RPG — Cadastrar Lutador!";
           els.formModeBanner.className = "form-mode-banner form-mode-banner--duelo";
-          els.formModeTitle.textContent = "🥊 Cadastro Exclusivo: Lutador da Arena de Duelos RPG";
+          els.formModeTitle.textContent = "🥊 Postar Pet para o DUELO RPG";
           els.formModeHint.textContent =
-            "Envie 1 foto do seu pet + ficha de golpes! Nosso sistema cria o bonequinho 2D da cor da pelagem dele para lutar e entrar no Ranking.";
+            "Envie 1 foto nítida do seu pet e escolha 2 golpes especiais! Nosso sistema cria o bonequinho 2D da cor da pelagem dele para lutar e subir no Ranking.";
           els.mediaFieldMainLabel.innerHTML = 'Foto Oficial do Lutador <span class="field-req">*</span>';
           els.photoHintLabel.textContent = "1 foto nítida do pet";
           els.mediaModeTabs.hidden = true;
@@ -1300,9 +1468,9 @@
         } else {
           els.heroPurposeTitle.textContent = "📺 Vitrine da Live 24h — Enviar Fotos ou Vídeo!";
           els.formModeBanner.className = "form-mode-banner form-mode-banner--vitrine";
-          els.formModeTitle.textContent = "📺 Envio para a Vitrine Contínua da Live 24h";
+          els.formModeTitle.textContent = "📺 Postar Foto ou Vídeo para Sair na LIVE 24h";
           els.formModeHint.textContent =
-            "Mande até 3 fotos (vira vídeo animado!) ou 1 vídeo do celular com curiosidades e recadinho para passar na transmissão.";
+            "Envie até 3 fotos (vira vídeo animado!) ou 1 vídeo do celular com curiosidades e recadinho para passar na transmissão.";
           els.mediaFieldMainLabel.innerHTML = 'Fotos (até 3) ou Vídeo para a Live <span class="field-req">*</span>';
           els.photoHintLabel.textContent = "Até 3 fotos ou 1 vídeo";
           els.mediaModeTabs.hidden = false;
@@ -1316,6 +1484,7 @@
           }
         }
 
+        syncTutorGateAndProfileUI();
         renderThreePhotoSlots();
         syncSubmitAvailability();
       }
@@ -1324,6 +1493,12 @@
         const card = ev.target.closest("[data-purpose]");
         if (!card) return;
         setPurposeMode(card.getAttribute("data-purpose"));
+      });
+      els.mobileBottomNav.addEventListener("click", function (ev) {
+        const item = ev.target.closest("[data-bottom-tab]");
+        if (!item) return;
+        setPurposeMode(item.getAttribute("data-bottom-tab"));
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
       async function rebuildPhotoMontageFromFiles(filesArray) {
