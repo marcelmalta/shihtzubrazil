@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=27">
+  <link rel="stylesheet" href="../live.css?v=28">
   <script>
     // Aplica fundo transparente (?bg=transparent) e layout vertical 9:16 (?layout=vertical) imediatamente no OBS
     (function () {
@@ -54,6 +54,7 @@
         <button type="button" data-sim-act="shield1">🛡️ Escudo 1P</button>
         <button type="button" data-sim-act="super1">🌟 Super 100% 1P</button>
         <button type="button" data-sim-act="beltup">🥋 Subir Faixa</button>
+        <button type="button" data-sim-act="cards">🪪 Card Grande ↔ Menor</button>
         <button type="button" data-sim-act="burst">🔥 Chuva 30 Votos</button>
         <button type="button" data-sim-act="aspect">📐 16:9 ↔ 9:16</button>
         <button type="button" data-sim-act="ko">🏁 Forçar K.O.</button>
@@ -473,8 +474,8 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=27"></script>
-  <script src="../live-service.js?v=27"></script>
+  <script src="../live-config.js?v=28"></script>
+  <script src="../live-service.js?v=28"></script>
   <script>
     (function () {
       "use strict";
@@ -1289,7 +1290,7 @@
         state.activeGameMode = "";
         els.stage.classList.remove("is-duel-fullscreen");
         els.showcaseView.classList.remove("is-duel-fullscreen");
-        els.duelLayer.classList.remove("is-shaking");
+        els.duelLayer.classList.remove("is-shaking", "is-intro-cards", "is-cards-compact");
         els.duelFxLayer.innerHTML = "";
         els.comboBadge1.hidden = true;
         els.comboBadge2.hidden = true;
@@ -1927,8 +1928,8 @@
             if (pop.parentNode) pop.parentNode.removeChild(pop);
             defRig.classList.remove("is-hit");
             defCard.classList.remove("is-hit-flash");
-          }, 880);
-        }, 440);
+          }, 920);
+        }, 540);
       }
 
       function updateDuelScoresUi(votesObj, recentVoters, raceProgressRatio) {
@@ -2154,8 +2155,22 @@
         els.timerBadge.textContent = "Votação 1 vs 2";
 
         els.quizLayer.hidden = true;
+        els.duelLayer.classList.remove("is-cards-compact");
+        els.duelLayer.classList.add("is-intro-cards");
         els.duelLayer.hidden = false;
         playBroadcastAlertChime("reaction");
+
+        // Nos primeiros 5 segundos os cards com as fotos dos pets ficam GRANDES para apresentação;
+        // após 5s eles encolhem suavemente para o topo, abrindo toda a arena para os poderes brilharem!
+        if (!useVideoClips) {
+          state.gamePhaseTimers.push(
+            setTimeout(function () {
+              if (state.activeGameMode !== "duel") return;
+              els.duelLayer.classList.remove("is-intro-cards");
+              els.duelLayer.classList.add("is-cards-compact");
+            }, 5000)
+          );
+        }
 
         // Consumidor de fila (Vote Batching a 60 FPS — drena 1 golpe a cada 230ms sem travar o OBS!)
         state.voteQueueTimer = setInterval(function () {
@@ -2264,8 +2279,8 @@
         let latestVotes = { "1": 0, "2": 0 };
         let roundConcluded = false;
 
-        // Combate RPG automático: os 2 guerreiros trocam golpes na arena a cada 3.5 segundos
-        for (let atkMs = 2200; atkMs <= (durationSec - 3) * 1000; atkMs += 3500) {
+        // Combate RPG automático: começa logo após os 5s de apresentação dos cards grandes!
+        for (let atkMs = 5100; atkMs <= (durationSec - 3) * 1000; atkMs += 3300) {
           state.gamePhaseTimers.push(
             setTimeout(function () {
               if (state.activeGameMode !== "duel" || roundConcluded) return;
@@ -3149,6 +3164,10 @@
             els.duelHudName1.textContent = "1P • " + duelRpgState.pet1.petName + " (" + nt.beltName + ")";
             els.duelActionCallout.textContent =
               "🥋 " + duelRpgState.pet1.petName.toUpperCase() + " EVOLUIU: " + nt.emoji + " " + nt.beltName.toUpperCase() + " (" + nt.gearLabel.toUpperCase() + ")!";
+          } else if (act === "cards") {
+            const nowCompact = !els.duelLayer.classList.contains("is-cards-compact");
+            els.duelLayer.classList.toggle("is-cards-compact", nowCompact);
+            els.duelLayer.classList.toggle("is-intro-cards", !nowCompact);
           } else if (act === "burst" && duelRpgState.simAddVote) {
             for (let k = 0; k < 30; k++) {
               duelRpgState.simAddVote(k % 2 === 0 ? "1" : "2", k % 5 === 0 ? "crit2x" : "chat");

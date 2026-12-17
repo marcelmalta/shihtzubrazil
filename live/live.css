@@ -5978,23 +5978,97 @@ html.obs-transparent .obs-ambient-layer {
   transform: scale(1.1);
 }
 
-/* FOTOS GIGANTES DOS 2 CÃES + FAIXA DE GRADUAÇÃO + CHAMADA "DIGITE 1 / DIGITE 2" */
+/* FOTOS GIGANTES NOS PRIMEIROS 5s -> ENCOLHEM SUAVEMENTE LIBERANDO A ARENA DE PODERES! */
 .obs-showcase.is-duel-fullscreen #obsDuelLayer {
   padding: 16px 28px 14px;
   gap: 10px;
+}
+
+#obsDuelLayer > .sf-hud-top {
+  z-index: 5 !important;
+}
+
+#obsDuelLayer > .sf-portraits-row {
+  z-index: 4 !important;
+  transition: gap 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#obsDuelLayer > .sf-rpg-battlefield {
+  z-index: 8 !important;
+}
+
+#obsDuelLayer > .sf-race-box {
+  z-index: 7 !important;
 }
 
 .obs-showcase.is-duel-fullscreen .sf-portrait-card {
   padding: 12px 18px;
   gap: 18px;
   align-items: stretch;
+  transition: padding 0.42s cubic-bezier(0.22, 1, 0.36, 1), gap 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.42s ease;
 }
 
 .obs-showcase.is-duel-fullscreen .sf-portrait-thumb-wrap {
-  width: 232px;
-  height: 232px;
+  width: 224px;
+  height: 224px;
   border-radius: 22px;
   border-width: 4px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.45s ease;
+}
+
+/* MODO COMPACTO APÓS 5 SEGUNDOS: Cards sobem fininhos pro topo e abrem 100% do palco pros poderes! */
+.obs-showcase.is-duel-fullscreen #obsDuelLayer.is-cards-compact .sf-portrait-card {
+  padding: 7px 14px;
+  gap: 12px;
+  border-radius: 16px;
+  align-items: center;
+}
+
+.obs-showcase.is-duel-fullscreen #obsDuelLayer.is-cards-compact .sf-portrait-thumb-wrap {
+  width: 74px;
+  height: 74px;
+  border-radius: 13px;
+  border-width: 3px;
+}
+
+#obsDuelLayer.is-cards-compact .sf-portrait-belt-ribbon,
+#obsDuelLayer.is-cards-compact .sf-portrait-cmd,
+#obsDuelLayer.is-cards-compact .sf-skills-row,
+#obsDuelLayer.is-cards-compact #obsDuelBreed1,
+#obsDuelLayer.is-cards-compact #obsDuelBreed2,
+#obsDuelLayer.is-cards-compact #obsDuelWeight1,
+#obsDuelLayer.is-cards-compact #obsDuelWeight2,
+#obsDuelLayer.is-cards-compact #obsDuelCity1,
+#obsDuelLayer.is-cards-compact #obsDuelCity2,
+#obsDuelLayer.is-cards-compact .sf-vs-howto-chip {
+  display: none !important;
+}
+
+.obs-showcase.is-duel-fullscreen #obsDuelLayer.is-cards-compact .sf-portrait-info {
+  gap: 4px;
+}
+
+.obs-showcase.is-duel-fullscreen #obsDuelLayer.is-cards-compact .sf-portrait-info .obs-duel-pet-name {
+  font-size: 1.36rem;
+}
+
+.obs-showcase.is-duel-fullscreen #obsDuelLayer.is-cards-compact .sf-portrait-info .obs-duel-score-pill {
+  font-size: 1.02rem;
+  padding: 3px 12px;
+}
+
+.obs-showcase.is-duel-fullscreen #obsDuelLayer.is-cards-compact .sf-vote-call-banner {
+  padding: 5px 11px;
+  font-size: 0.92rem;
+  border-radius: 9px;
+}
+
+.obs-showcase.is-duel-fullscreen #obsDuelLayer.is-cards-compact .sf-vs-emblem {
+  width: 52px;
+  height: 52px;
+  font-size: 1.24rem;
+  border-width: 3px;
+  transition: width 0.42s ease, height 0.42s ease, font-size 0.42s ease;
 }
 
 .sf-portrait-belt-ribbon {
@@ -6289,6 +6363,50 @@ html.obs-transparent .obs-ambient-layer {
   font-weight: 900;
   white-space: nowrap;
   box-shadow: 0 0 22px rgba(56, 189, 248, 0.75);
+}
+
+/* Camada de Projéteis & Explosões SEMPRE NA FRENTE, sem corte (overflow: visible) e na altura do peito dos guerreiros! */
+#obsDuelLayer .sf-fx-layer {
+  overflow: visible !important;
+  z-index: 16 !important;
+}
+
+@keyframes sfPowerShotLeftToRight {
+  0% { left: 21%; transform: translate(-50%, 0) scale(0.78); opacity: 0.95; }
+  50% { transform: translate(-50%, -14px) scale(1.18); opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 79%; transform: translate(-50%, 0) scale(1.34); opacity: 0; }
+}
+
+@keyframes sfPowerShotRightToLeft {
+  0% { left: 79%; transform: translate(-50%, 0) scale(0.78) scaleX(-1); opacity: 0.95; }
+  50% { transform: translate(-50%, -14px) scale(1.18) scaleX(-1); opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 21%; transform: translate(-50%, 0) scale(1.34) scaleX(-1); opacity: 0; }
+}
+
+#obsDuelLayer .sf-projectile {
+  top: auto !important;
+  bottom: 122px !important;
+  z-index: 17 !important;
+  padding: 12px 26px !important;
+  font-size: 3.35rem !important;
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, rgba(245, 158, 11, 0.95) 75%, rgba(239, 68, 68, 0) 100%) !important;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 32px #facc15, 0 10px 24px rgba(0, 0, 0, 0.72);
+}
+
+#obsDuelLayer .sf-projectile--from-1 {
+  animation: sfPowerShotLeftToRight 0.56s cubic-bezier(0.22, 0.82, 0.36, 1) forwards !important;
+}
+
+#obsDuelLayer .sf-projectile--from-2 {
+  animation: sfPowerShotRightToLeft 0.56s cubic-bezier(0.22, 0.82, 0.36, 1) forwards !important;
+}
+
+#obsDuelLayer .sf-dmg-popup {
+  bottom: 245px !important;
+  z-index: 18 !important;
 }
 
 .sf-projectile--crit {
