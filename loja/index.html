@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=25">
+  <link rel="stylesheet" href="../style.css?v=26">
 </head>
 <body class="store-has-bottom-nav">
 
@@ -76,7 +76,7 @@
             type="search"
             id="searchInput"
             class="search-input"
-            placeholder="Buscar achadinhos (ex: tapete xixi, fonte gato, antipulgas, cama...)"
+            placeholder="Buscar achadinho ou código #01 da Live (ex: tapete, fonte, cama...)"
             autocomplete="off"
             aria-label="Buscar produtos na vitrine"
           >
@@ -159,6 +159,10 @@
           </div>
 
           <div class="deal-secondary-row">
+            <button type="button" class="deal-extra-pill deal-extra-pill--new" id="newRailBtn">
+              <span>🆕 Novidades</span>
+              <span id="newCountBadge" class="new-count-pill">0</span>
+            </button>
             <button type="button" class="shortcut-pill deal-extra-pill" data-shortcut="soComparativo">⚖️ Comparar Lojas Lado a Lado</button>
             <button type="button" class="shortcut-pill deal-extra-pill shortcut-pill--surprise" id="surpriseDealBtn" title="Abrir um achadinho campeão aleatório">🎲 Achadinho Surpresa</button>
             <button type="button" class="deal-extra-pill rail-pill--fav" id="favRailBtn">
@@ -169,11 +173,17 @@
           </div>
         </div>
 
-        <!-- BARRA LIMPA E DIRETA: SOMENTE OS 4 SELETORES (PETS, CATEGORIAS, LOJAS E DESCONTO) -->
+        <!-- Subcategorias clicáveis dinâmicas (aparece quando a categoria possui subcategorias) -->
+        <div class="subcategories-rail" id="subcategoriesRail" role="group" aria-label="Refinar por subcategoria" hidden></div>
+
+        <!-- Chips de filtros ativos removíveis em 1 toque -->
+        <div class="active-filters-bar" id="activeFiltersBar" aria-label="Filtros ativos" hidden></div>
+
+        <!-- BARRA LIMPA E DIRETA: SOMENTE OS 4 SELETORES (PETS, CATEGORIAS, LOJAS E ORDENAÇÃO) -->
         <div class="results-bar results-bar--clean">
           <div class="results-top-row">
             <span id="resultsCount">Carregando achadinhos...</span>
-            <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar filtros</button>
+            <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Limpar tudo</button>
           </div>
           <div class="results-controls">
             <select id="petSelect" class="sort-select" aria-label="Filtrar por tipo de pet">
@@ -201,6 +211,7 @@
               <option value="desconto">🔥 Maior Desconto</option>
               <option value="preco">💰 Menor Preço</option>
               <option value="vendas">⭐ Mais Vendidos</option>
+              <option value="recentes">🆕 Mais Recentes</option>
             </select>
           </div>
         </div>
@@ -225,6 +236,15 @@
 
         <div id="catalogGridHeading" class="catalog-grid-heading" hidden>🐾 Mais ofertas para comparar</div>
         <div id="productsGrid" class="products-grid"></div>
+
+        <!-- Histórico persistente de Vistos Recentemente (localStorage zero-login) -->
+        <section id="recentlyViewedSection" class="recently-viewed-section" aria-label="Produtos vistos recentemente" hidden>
+          <div class="recently-viewed-header">
+            <span class="recently-viewed-title">👀 Vistos recentemente por você</span>
+            <button type="button" id="clearRecentBtn" class="recently-clear-btn">Limpar histórico</button>
+          </div>
+          <div id="recentlyViewedTrack" class="recently-viewed-track"></div>
+        </section>
 
         <div id="emptyState" class="empty-state" hidden>
           <div class="empty-emoji" aria-hidden="true">🐾</div>
@@ -251,7 +271,8 @@
         <img src="../logo-shihtzuz.png" alt="" class="footer-logo" aria-hidden="true">
         <p><strong>Shihtzuz</strong> (<a href="https://shihtzuz.com.br" class="footer-domain-link">shihtzuz.com.br</a>) — Achadinhos e comparador de ofertas pet na Shopee, Mercado Livre e Amazon • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link class="footer-domain-link">▶️ Assistir Live no YouTube</a> • <a href="../live/" class="footer-domain-link">📸 Enviar Foto p/ Live</a></p>
       </div>
-      <p>Comparador gratuito e seguro — pagamento, frete e garantia são processados diretamente na Shopee, Mercado Livre ou Amazon.</p>
+      <p class="footer-affiliate-notice">🛡️ <strong>Aviso Oficial de Afiliado Verificado:</strong> A Loja Shihtzuz divulga ofertas selecionadas dos programas oficiais de afiliados da Shopee, Mercado Livre e Amazon Brasil. Não pedimos senha nem realizamos cobranças neste site — todo pagamento, frete e garantia acontecem 100% no ambiente oficial da loja escolhida.</p>
+      <p>Preços, cupons, frete e estoque podem variar — confira sempre o valor final no app ou site oficial da Shopee, Mercado Livre ou Amazon.</p>
     </div>
   </footer>
 
@@ -305,6 +326,7 @@
       <div class="modal-content">
         <div class="modal-badges-bar">
           <div class="modal-badges">
+            <span id="modalLiveCode" class="modal-live-code-pill"></span>
             <span id="modalPetBadge" class="pet-badge"></span>
             <span id="modalCategory" class="modal-category"></span>
           </div>
@@ -364,8 +386,8 @@
           </a>
 
           <div class="modal-trust-seal">
-            <span aria-hidden="true">🔒</span>
-            <span><strong>Link Oficial Verificado:</strong> o pagamento e a entrega acontecem diretamente no site/app oficial da loja escolhida (Shopee, Mercado Livre ou Amazon).</span>
+            <span aria-hidden="true">🛡️</span>
+            <span id="modalTrustSealText"><strong>Link Oficial Verificado:</strong> o pagamento e a entrega acontecem diretamente no site ou app oficial da loja escolhida (Shopee, Mercado Livre ou Amazon) com garantia oficial.</span>
           </div>
         </div>
       </div>
@@ -373,12 +395,114 @@
   </div>
 
   <!-- Lista de produtos editável -->
-  <script src="../produtos.js?v=17"></script>
+  <script src="../produtos.js?v=18"></script>
 
   <!-- Lógica da vitrine e do modal de link direto -->
   <script>
     (function () {
-      const listaProdutos = Array.isArray(window.PRODUTOS) ? window.PRODUTOS : (typeof PRODUTOS !== "undefined" ? PRODUTOS : []);
+      const listaProdutosBruta = Array.isArray(window.PRODUTOS) ? window.PRODUTOS : (typeof PRODUTOS !== "undefined" ? PRODUTOS : []);
+
+      // Sistema automático anti-duplicidade (ID, link de afiliado, hash da foto CDN e similaridade Jaccard >= 78%)
+      function extrairAssinaturaImagem(url) {
+        const limpo = String(url || "").trim().toLowerCase();
+        if (!limpo || limpo.indexOf("data:") === 0) return "";
+        const semQuery = limpo.split("?")[0].split("@")[0];
+        const partes = semQuery.split("/");
+        const arquivo = (partes[partes.length - 1] || "").replace(/_tn(?=\.|$)/, "").replace(/\.(webp|jpg|jpeg|png)$/i, "");
+        return arquivo.length >= 10 ? arquivo : semQuery;
+      }
+
+      function extrairTokensTitulo(nome) {
+        const stop = { de: 1, da: 1, do: 1, das: 1, dos: 1, para: 1, com: 1, sem: 1, em: 1, por: 1, e: 1, ou: 1, kit: 1, pet: 1, caes: 1, gatos: 1 };
+        return String(nome || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter(function (t) { return t.length >= 2 && !stop[t]; });
+      }
+
+      function titulosEquivalentes(tokensA, tokensB) {
+        if (tokensA.length < 3 || tokensB.length < 3) return false;
+        const setB = {};
+        tokensB.forEach(function (t) { setB[t] = true; });
+        let comuns = 0;
+        const vistosA = {};
+        let unicosA = 0;
+        tokensA.forEach(function (t) {
+          if (!vistosA[t]) {
+            vistosA[t] = true;
+            unicosA++;
+            if (setB[t]) comuns++;
+          }
+        });
+        const unicosB = Object.keys(setB).length;
+        const uniao = unicosA + unicosB - comuns;
+        return uniao > 0 && (comuns / uniao) >= 0.78;
+      }
+
+      function extrairLinkPrincipalBruto(item) {
+        if (item && Array.isArray(item.ofertas) && item.ofertas.length > 0 && item.ofertas[0] && item.ofertas[0].link) {
+          return String(item.ofertas[0].link);
+        }
+        return String((item && item.linkShopee) || "");
+      }
+
+      function deduplicarProdutos(lista) {
+        const idsVistos = {};
+        const linksVistos = {};
+        const imgsVistas = {};
+        const titulosVistos = {};
+        const tokensAceitos = [];
+        const resultado = [];
+
+        lista.forEach(function (item, idx) {
+          if (!item || typeof item !== "object") return;
+          const idNorm = String(item.id || "").trim().toLowerCase();
+          const linkNorm = extrairLinkPrincipalBruto(item).trim().split("?")[0].replace(/\/+$/, "").toLowerCase();
+          const primeiraImg = Array.isArray(item.imagens) && item.imagens.length > 0 ? item.imagens[0] : item.imagem;
+          const imgKey = extrairAssinaturaImagem(primeiraImg);
+          const tokens = extrairTokensTitulo(item.nome);
+          const tituloChave = tokens.slice().sort().join(" ");
+
+          let motivo = "";
+          if (idNorm && idsVistos[idNorm]) {
+            motivo = "ID repetido (" + idNorm + ")";
+          } else if (linkNorm && linkNorm !== "https://shopee.com.br" && linksVistos[linkNorm]) {
+            motivo = "Link repetido (" + linkNorm + ")";
+          } else if (imgKey && imgsVistas[imgKey]) {
+            motivo = "Mesma imagem de produto (" + imgKey + ")";
+          } else if (tituloChave && titulosVistos[tituloChave]) {
+            motivo = "Título idêntico";
+          } else {
+            for (let i = 0; i < tokensAceitos.length; i++) {
+              if (titulosEquivalentes(tokens, tokensAceitos[i].tokens)) {
+                motivo = "Produto equivalente a '" + tokensAceitos[i].nome + "'";
+                break;
+              }
+            }
+          }
+
+          if (motivo) {
+            if (window.console && console.warn) {
+              console.warn("[Shihtzuz Loja] Produto duplicado ignorado na posição " + idx + " (" + (item.nome || idNorm) + "): " + motivo);
+            }
+            return;
+          }
+
+          if (idNorm) idsVistos[idNorm] = true;
+          if (linkNorm && linkNorm !== "https://shopee.com.br") linksVistos[linkNorm] = true;
+          if (imgKey) imgsVistas[imgKey] = true;
+          if (tituloChave) titulosVistos[tituloChave] = true;
+          tokensAceitos.push({ nome: item.nome || idNorm, tokens: tokens });
+          resultado.push(item);
+        });
+
+        return resultado;
+      }
+
+      const listaProdutos = deduplicarProdutos(listaProdutosBruta);
 
       const FALLBACK_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' +
@@ -511,10 +635,61 @@
       }
 
       const FAV_STORAGE_KEY = "shihtzuz_favs_v1";
+      const RECENT_STORAGE_KEY = "shihtzuz_recent_v1";
+      const NEW_FALLBACK_COUNT = 14;
 
-      function carregarFavoritos() {
+      // Mapeia índice original, código curto #01..#NNN da Live e detecção automática de itens novos
+      const indiceOriginalMap = {};
+      const codigoLiveMap = {};
+      const numeroLiveMap = {};
+      const idsNovosAutomaticos = {};
+
+      (function mapearIndicesCodigosENovos() {
+        const hojeMs = Date.now();
+        const seteDiasMs = 7 * 24 * 60 * 60 * 1000;
+        let algumComDataRecente = false;
+
+        listaProdutos.forEach(function (item, idx) {
+          if (!item || !item.id) return;
+          const num = idx + 1;
+          const cod = "#" + (num < 10 ? "0" + num : String(num));
+          indiceOriginalMap[item.id] = idx;
+          codigoLiveMap[item.id] = item.codigoLive || cod;
+          numeroLiveMap[item.id] = num;
+
+          if (item.novo === true) {
+            idsNovosAutomaticos[item.id] = true;
+            algumComDataRecente = true;
+          } else if (typeof item.adicionadoEm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.adicionadoEm.trim())) {
+            const dt = Date.parse(item.adicionadoEm.trim() + "T12:00:00");
+            if (!Number.isNaN(dt) && dt <= hojeMs + 86400000 && (hojeMs - dt) <= seteDiasMs) {
+              idsNovosAutomaticos[item.id] = true;
+              algumComDataRecente = true;
+            }
+          }
+        });
+
+        if (!algumComDataRecente && listaProdutos.length > 0) {
+          const inicio = Math.max(0, listaProdutos.length - NEW_FALLBACK_COUNT);
+          for (let i = inicio; i < listaProdutos.length; i++) {
+            if (listaProdutos[i] && listaProdutos[i].id) {
+              idsNovosAutomaticos[listaProdutos[i].id] = true;
+            }
+          }
+        }
+      })();
+
+      function obterCodigoLive(produto) {
+        return (produto && produto.id && codigoLiveMap[produto.id]) || "";
+      }
+
+      function ehProdutoNovo(produto) {
+        return Boolean(produto && produto.id && idsNovosAutomaticos[produto.id]);
+      }
+
+      function carregarListaStorage(chave) {
         try {
-          const bruto = window.localStorage.getItem(FAV_STORAGE_KEY);
+          const bruto = window.localStorage.getItem(chave);
           if (!bruto) return [];
           const arr = JSON.parse(bruto);
           if (!Array.isArray(arr)) return [];
@@ -526,9 +701,40 @@
         }
       }
 
+      function carregarFavoritos() {
+        return carregarListaStorage(FAV_STORAGE_KEY);
+      }
+
+      function carregarRecentes() {
+        return carregarListaStorage(RECENT_STORAGE_KEY).slice(0, 12);
+      }
+
+      function rastrearCliqueLoja(produto, oferta, origem) {
+        if (!produto) return;
+        registrarVistoRecente(produto.id);
+        try {
+          if (typeof window.fbq === "function") {
+            window.fbq("track", "InitiateCheckout", {
+              content_ids: [produto.id],
+              content_name: produto.nome,
+              content_category: produto.categoria,
+              value: Number(oferta && oferta.preco) || Number(produto.precoAtual) || 0,
+              currency: "BRL"
+            });
+          }
+          if (typeof window.gtag === "function") {
+            window.gtag("event", "select_item", {
+              item_list_name: origem || "loja_shihtzuz",
+              items: [{ item_id: produto.id, item_name: produto.nome, item_category: produto.categoria, price: Number(produto.precoAtual) || 0 }]
+            });
+          }
+        } catch (err) {}
+      }
+
       const state = {
         pet: "todos",
         categoria: "todas",
+        subcategoria: "todas",
         loja: "todas",
         busca: "",
         desconto50: false,
@@ -536,8 +742,10 @@
         ate200: false,
         campeoes: false,
         soComparativo: false,
+        apenasNovidades: false,
         apenasFavoritos: false,
         favoritos: carregarFavoritos(),
+        recentes: carregarRecentes(),
         ordenadosAtuais: [],
         ordenacao: "desconto",
         carrosselPausado: false,
@@ -552,6 +760,9 @@
         hotDealsSection: document.getElementById("hotDealsSection"),
         hotDealsTracks: document.getElementById("hotDealsTracks"),
         catalogGridHeading: document.getElementById("catalogGridHeading"),
+        recentlyViewedSection: document.getElementById("recentlyViewedSection"),
+        recentlyViewedTrack: document.getElementById("recentlyViewedTrack"),
+        clearRecentBtn: document.getElementById("clearRecentBtn"),
         emptyState: document.getElementById("emptyState"),
         emptySuggestions: document.getElementById("emptySuggestions"),
         resultsCount: document.getElementById("resultsCount"),
@@ -567,6 +778,10 @@
         countAte25Badge: document.getElementById("countAte25Badge"),
         countAte200Badge: document.getElementById("countAte200Badge"),
         countCampeoesBadge: document.getElementById("countCampeoesBadge"),
+        newRailBtn: document.getElementById("newRailBtn"),
+        newCountBadge: document.getElementById("newCountBadge"),
+        subcategoriesRail: document.getElementById("subcategoriesRail"),
+        activeFiltersBar: document.getElementById("activeFiltersBar"),
         surpriseDealBtn: document.getElementById("surpriseDealBtn"),
         shortcutClearBtn: document.getElementById("shortcutClearBtn"),
         favRailBtn: document.getElementById("favRailBtn"),
@@ -594,6 +809,7 @@
         modalPrevBtn: document.getElementById("modalPrevBtn"),
         modalNextBtn: document.getElementById("modalNextBtn"),
         modalThumbs: document.getElementById("modalThumbs"),
+        modalLiveCode: document.getElementById("modalLiveCode"),
         modalPetBadge: document.getElementById("modalPetBadge"),
         modalCategory: document.getElementById("modalCategory"),
         modalTitle: document.getElementById("modalTitle"),
@@ -612,7 +828,8 @@
         modalOffersSub: document.getElementById("modalOffersSub"),
         modalOffersList: document.getElementById("modalOffersList"),
         modalBuyBtn: document.getElementById("modalBuyBtn"),
-        modalBuyText: document.getElementById("modalBuyText")
+        modalBuyText: document.getElementById("modalBuyText"),
+        modalTrustSealText: document.getElementById("modalTrustSealText")
       };
 
       function salvarFavoritos() {
@@ -638,7 +855,10 @@
       }
 
       function atualizarFavoritosBadgeUI() {
-        const qtd = state.favoritos.length;
+        const mapaIdsValidos = {};
+        listaProdutos.forEach(function (p) { if (p && p.id) mapaIdsValidos[p.id] = true; });
+        const validos = state.favoritos.filter(function (id) { return Boolean(mapaIdsValidos[id]); });
+        const qtd = validos.length;
         if (els.favCountBadge) {
           els.favCountBadge.textContent = String(qtd);
           els.favCountBadge.hidden = qtd === 0;
@@ -653,6 +873,47 @@
           els.favRailBtn.classList.toggle("is-active", state.apenasFavoritos);
           els.favRailBtn.setAttribute("aria-pressed", state.apenasFavoritos ? "true" : "false");
         }
+        if (els.newRailBtn) {
+          els.newRailBtn.classList.toggle("is-active", state.apenasNovidades && !state.apenasFavoritos);
+          els.newRailBtn.setAttribute("aria-pressed", (state.apenasNovidades && !state.apenasFavoritos) ? "true" : "false");
+        }
+      }
+
+      function salvarRecentes() {
+        try {
+          window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(state.recentes));
+        } catch (err) {}
+      }
+
+      function registrarVistoRecente(produtoId) {
+        if (!produtoId) return;
+        const filtrados = state.recentes.filter(function (id) { return id !== produtoId; });
+        filtrados.unshift(produtoId);
+        state.recentes = filtrados.slice(0, 12);
+        salvarRecentes();
+        renderizarVistosRecentemente();
+      }
+
+      function renderizarVistosRecentemente() {
+        if (!els.recentlyViewedSection || !els.recentlyViewedTrack) return;
+        const mapaPorId = {};
+        listaProdutos.forEach(function (p) { if (p && p.id) mapaPorId[p.id] = p; });
+        const itens = state.recentes
+          .map(function (id) { return mapaPorId[id]; })
+          .filter(Boolean);
+
+        els.recentlyViewedTrack.innerHTML = "";
+        if (itens.length === 0) {
+          els.recentlyViewedSection.hidden = true;
+          return;
+        }
+
+        els.recentlyViewedSection.hidden = false;
+        const frag = document.createDocumentFragment();
+        itens.forEach(function (produto) {
+          frag.appendChild(criarCard(produto, { isClone: true }));
+        });
+        els.recentlyViewedTrack.appendChild(frag);
       }
 
       let toastTimer = null;
@@ -872,7 +1133,22 @@
       }
 
       function ordenarProdutos(lista) {
+        // Se a busca for um código direto da Live (#01, 01, #25), mantém o item exato em 1º
+        const buscaCodigoMatch = state.busca.trim().match(/^#?\s*0*(\d{1,4})$/);
+        const numAlvo = buscaCodigoMatch ? Number(buscaCodigoMatch[1]) : 0;
+
         return lista.slice().sort(function (a, b) {
+          if (numAlvo > 0) {
+            const aExato = numeroLiveMap[a.id] === numAlvo ? 1 : 0;
+            const bExato = numeroLiveMap[b.id] === numAlvo ? 1 : 0;
+            if (aExato !== bExato) return bExato - aExato;
+          }
+          if (state.ordenacao === "recentes") {
+            const dtA = typeof a.adicionadoEm === "string" ? a.adicionadoEm : "";
+            const dtB = typeof b.adicionadoEm === "string" ? b.adicionadoEm : "";
+            if (dtA !== dtB) return dtB.localeCompare(dtA);
+            return (indiceOriginalMap[b.id] || 0) - (indiceOriginalMap[a.id] || 0);
+          }
           if (state.ordenacao === "preco") {
             const diffPreco = obterMenorPreco(a) - obterMenorPreco(b);
             return diffPreco !== 0 ? diffPreco : calcularDesconto(b) - calcularDesconto(a);
@@ -890,79 +1166,275 @@
         });
       }
 
-      function filtrarProdutos() {
-        const termo = normalizarTexto(state.busca.trim());
-        const termos = termo ? termo.split(/\s+/).filter(Boolean) : [];
+      function produtoPassaBuscaTexto(produto, textoCruBusca, termos, ofertas) {
+        if (termos.length === 0) return true;
 
-        return listaProdutos.filter(function (produto) {
-          if (state.apenasFavoritos && !ehFavorito(produto.id)) return false;
+        // Busca instantânea por Código Curto da Live (#01, 01, 1, #148)
+        const codMatch = textoCruBusca.match(/^#?\s*0*(\d{1,4})$/);
+        if (codMatch) {
+          const numBuscado = Number(codMatch[1]);
+          if (numeroLiveMap[produto.id] === numBuscado) return true;
+          // Se começou com #, filtra exclusivamente pelo código curto!
+          if (textoCruBusca.charAt(0) === "#") return false;
+        }
 
-          const batePet = state.pet === "todos" || produto.pet === state.pet;
-          const bateCategoria = state.categoria === "todas" || produto.categoria === state.categoria;
+        const nomesLojas = ofertas.map(function (oferta) {
+          return obterLojaInfo(oferta.loja).nome;
+        }).join(" ");
 
-          if (!batePet || !bateCategoria) return false;
+        const sinonimosPet = produto.pet === "caes"
+          ? "cachorro cao caes filhote dog shih tzu shihtzu"
+          : (produto.pet === "gatos"
+            ? "gato gatos felino gatinho cat"
+            : "cachorro cao caes gato gatos felino pet shih tzu shihtzu");
 
-          const ofertas = obterOfertasProduto(produto);
-          if ((state.loja === "comparativo" || state.soComparativo) && ofertas.length < 2) return false;
-          if (state.loja !== "todas" && state.loja !== "comparativo") {
-            const temLoja = ofertas.some(function (oferta) {
-              return oferta.loja === state.loja;
-            });
-            if (!temLoja) return false;
+        const baseCrua = normalizarTexto([
+          obterCodigoLive(produto),
+          produto.nome,
+          produto.categoria,
+          produto.subcategoria,
+          obterPetInfo(produto.pet).label,
+          sinonimosPet,
+          nomesLojas,
+          produto.detalhes && produto.detalhes.tamanho,
+          produto.detalhes && produto.detalhes.material,
+          produto.detalhes && produto.detalhes.beneficio
+        ].join(" "));
+
+        let extras = "";
+        if (baseCrua.indexOf("higienic") !== -1 || baseCrua.indexOf("fralda") !== -1 || baseCrua.indexOf("odor") !== -1 || baseCrua.indexOf("educador") !== -1) {
+          extras += " xixi pipi sanitario banheiro";
+        }
+        if (baseCrua.indexOf("antipulga") !== -1 || baseCrua.indexOf("carrapato") !== -1) {
+          extras += " pulga remedio";
+        }
+        if (baseCrua.indexOf("bebedouro") !== -1 || baseCrua.indexOf("comedouro") !== -1) {
+          extras += " agua racao pote";
+        }
+        if (baseCrua.indexOf("cama") !== -1 || baseCrua.indexOf("colchonete") !== -1) {
+          extras += " caminha dormir";
+        }
+
+        const textoBusca = baseCrua + extras;
+
+        return termos.every(function (palavra) {
+          if (textoBusca.indexOf(palavra) !== -1) return true;
+          if (palavra.length > 3 && palavra.slice(-1) === "s") {
+            return textoBusca.indexOf(palavra.slice(0, -1)) !== -1;
           }
-
-          const menorPreco = obterMenorPreco(produto);
-          if (state.desconto50 && calcularDesconto(produto) < 50) return false;
-          if (state.ate25 && (menorPreco <= 0 || menorPreco > 25)) return false;
-          if (state.ate200 && (menorPreco <= 0 || menorPreco > 200)) return false;
-          if (state.campeoes && extrairVendasNumericas(produto) < 10000) return false;
-          if (termos.length === 0) return true;
-
-          const nomesLojas = ofertas.map(function (oferta) {
-            return obterLojaInfo(oferta.loja).nome;
-          }).join(" ");
-
-          const sinonimosPet = produto.pet === "caes"
-            ? "cachorro cao caes filhote dog shih tzu shihtzu"
-            : (produto.pet === "gatos"
-              ? "gato gatos felino gatinho cat"
-              : "cachorro cao caes gato gatos felino pet shih tzu shihtzu");
-
-          const baseCrua = normalizarTexto([
-            produto.nome,
-            produto.categoria,
-            obterPetInfo(produto.pet).label,
-            sinonimosPet,
-            nomesLojas,
-            produto.detalhes && produto.detalhes.tamanho,
-            produto.detalhes && produto.detalhes.material,
-            produto.detalhes && produto.detalhes.beneficio
-          ].join(" "));
-
-          let extras = "";
-          if (baseCrua.indexOf("higienic") !== -1 || baseCrua.indexOf("fralda") !== -1 || baseCrua.indexOf("odor") !== -1 || baseCrua.indexOf("educador") !== -1) {
-            extras += " xixi pipi sanitario banheiro";
-          }
-          if (baseCrua.indexOf("antipulga") !== -1 || baseCrua.indexOf("carrapato") !== -1) {
-            extras += " pulga remedio";
-          }
-          if (baseCrua.indexOf("bebedouro") !== -1 || baseCrua.indexOf("comedouro") !== -1) {
-            extras += " agua racao pote";
-          }
-          if (baseCrua.indexOf("cama") !== -1 || baseCrua.indexOf("colchonete") !== -1) {
-            extras += " caminha dormir";
-          }
-
-          const textoBusca = baseCrua + extras;
-
-          return termos.every(function (palavra) {
-            if (textoBusca.indexOf(palavra) !== -1) return true;
-            if (palavra.length > 3 && palavra.slice(-1) === "s") {
-              return textoBusca.indexOf(palavra.slice(0, -1)) !== -1;
-            }
-            return false;
-          });
+          return false;
         });
+      }
+
+      function produtoPassaFiltrosGerais(produto, ignorar) {
+        const ign = ignorar || {};
+        if (!ign.favoritos && state.apenasFavoritos && !ehFavorito(produto.id)) return false;
+        if (!ign.novidades && state.apenasNovidades && !ehProdutoNovo(produto)) return false;
+        if (!ign.pet && state.pet !== "todos" && produto.pet !== state.pet) return false;
+        if (!ign.categoria && state.categoria !== "todas" && produto.categoria !== state.categoria) return false;
+        if (!ign.subcategoria && state.subcategoria !== "todas" && (produto.subcategoria || "") !== state.subcategoria) return false;
+
+        const ofertas = obterOfertasProduto(produto);
+        if (!ign.soComparativo && (state.loja === "comparativo" || state.soComparativo) && ofertas.length < 2) return false;
+        if (!ign.loja && state.loja !== "todas" && state.loja !== "comparativo") {
+          const temLoja = ofertas.some(function (oferta) { return oferta.loja === state.loja; });
+          if (!temLoja) return false;
+        }
+
+        const menorPreco = obterMenorPreco(produto);
+        if (!ign.desconto50 && state.desconto50 && calcularDesconto(produto) < 50) return false;
+        if (!ign.ate25 && state.ate25 && (menorPreco <= 0 || menorPreco > 25)) return false;
+        if (!ign.ate200 && state.ate200 && (menorPreco <= 0 || menorPreco > 200)) return false;
+        if (!ign.campeoes && state.campeoes && extrairVendasNumericas(produto) < 10000) return false;
+
+        const textoCru = state.busca.trim();
+        const termo = normalizarTexto(textoCru);
+        const termos = termo ? termo.split(/\s+/).filter(Boolean) : [];
+        return produtoPassaBuscaTexto(produto, textoCru, termos, ofertas);
+      }
+
+      function filtrarProdutos() {
+        return listaProdutos.filter(function (produto) {
+          return produtoPassaFiltrosGerais(produto);
+        });
+      }
+
+      function atualizarContadoresDinamicos() {
+        const qtdNovos = listaProdutos.filter(function (p) {
+          return produtoPassaFiltrosGerais(p, { novidades: true, favoritos: true }) && ehProdutoNovo(p);
+        }).length;
+        if (els.newCountBadge) {
+          els.newCountBadge.textContent = String(qtdNovos);
+        }
+
+        if (els.countDesconto50Badge) {
+          const q50 = listaProdutos.filter(function (p) {
+            return produtoPassaFiltrosGerais(p, { desconto50: true }) && calcularDesconto(p) >= 50;
+          }).length;
+          els.countDesconto50Badge.textContent = q50 + (q50 === 1 ? " item" : " itens");
+        }
+        if (els.countAte25Badge) {
+          const q25 = listaProdutos.filter(function (p) {
+            const pr = obterMenorPreco(p);
+            return produtoPassaFiltrosGerais(p, { ate25: true, ate200: true }) && pr > 0 && pr <= 25;
+          }).length;
+          els.countAte25Badge.textContent = q25 + (q25 === 1 ? " item" : " itens");
+        }
+        if (els.countAte200Badge) {
+          const q200 = listaProdutos.filter(function (p) {
+            const pr = obterMenorPreco(p);
+            return produtoPassaFiltrosGerais(p, { ate25: true, ate200: true }) && pr > 0 && pr <= 200;
+          }).length;
+          els.countAte200Badge.textContent = q200 + (q200 === 1 ? " item" : " itens");
+        }
+        if (els.countCampeoesBadge) {
+          const qTop = listaProdutos.filter(function (p) {
+            return produtoPassaFiltrosGerais(p, { campeoes: true }) && extrairVendasNumericas(p) >= 10000;
+          }).length;
+          els.countCampeoesBadge.textContent = qTop + (qTop === 1 ? " item" : " itens");
+        }
+      }
+
+      function renderizarSubcategoriasUI() {
+        if (!els.subcategoriesRail) return;
+        if (state.categoria === "todas" || state.apenasFavoritos || state.apenasNovidades) {
+          els.subcategoriesRail.hidden = true;
+          els.subcategoriesRail.innerHTML = "";
+          return;
+        }
+
+        const baseCat = listaProdutos.filter(function (p) {
+          return produtoPassaFiltrosGerais(p, { subcategoria: true });
+        });
+
+        const mapaSub = {};
+        baseCat.forEach(function (p) {
+          const sub = (p.subcategoria || "").trim();
+          if (!sub) return;
+          mapaSub[sub] = (mapaSub[sub] || 0) + 1;
+        });
+
+        const subsOrdenadas = Object.keys(mapaSub).sort(function (a, b) {
+          return mapaSub[b] - mapaSub[a] || a.localeCompare(b, "pt-BR");
+        });
+
+        if (subsOrdenadas.length <= 1) {
+          els.subcategoriesRail.hidden = true;
+          els.subcategoriesRail.innerHTML = "";
+          return;
+        }
+
+        els.subcategoriesRail.innerHTML = "";
+        const frag = document.createDocumentFragment();
+
+        const btnTodas = document.createElement("button");
+        btnTodas.type = "button";
+        btnTodas.className = "subcat-chip" + (state.subcategoria === "todas" ? " is-active" : "");
+        btnTodas.dataset.subcat = "todas";
+        btnTodas.textContent = "Todas em " + state.categoria + " (" + baseCat.length + ")";
+        frag.appendChild(btnTodas);
+
+        subsOrdenadas.forEach(function (subNome) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "subcat-chip" + (state.subcategoria === subNome ? " is-active" : "");
+          btn.dataset.subcat = subNome;
+          btn.textContent = subNome + " (" + mapaSub[subNome] + ")";
+          frag.appendChild(btn);
+        });
+
+        els.subcategoriesRail.appendChild(frag);
+        els.subcategoriesRail.hidden = false;
+      }
+
+      function renderizarChipsFiltrosAtivos() {
+        if (!els.activeFiltersBar) return;
+        const chips = [];
+
+        if (state.apenasFavoritos) {
+          chips.push({ label: "❤️ Salvos", clear: function () { state.apenasFavoritos = false; } });
+        }
+        if (state.apenasNovidades) {
+          chips.push({ label: "🆕 Novidades", clear: function () { state.apenasNovidades = false; } });
+        }
+        if (state.pet !== "todos") {
+          chips.push({
+            label: obterPetInfo(state.pet).label,
+            clear: function () { state.pet = "todos"; els.petSelect.value = "todos"; }
+          });
+        }
+        if (state.categoria !== "todas") {
+          chips.push({
+            label: "🏷️ " + state.categoria,
+            clear: function () { state.categoria = "todas"; state.subcategoria = "todas"; els.categorySelect.value = "todas"; }
+          });
+        }
+        if (state.subcategoria !== "todas") {
+          chips.push({ label: "↳ " + state.subcategoria, clear: function () { state.subcategoria = "todas"; } });
+        }
+        if (state.loja !== "todas") {
+          const lojaLabel = state.loja === "comparativo" ? "⚖️ 2+ Lojas" : "🏪 " + obterLojaInfo(state.loja).nome;
+          chips.push({
+            label: lojaLabel,
+            clear: function () { state.loja = "todas"; els.storeSelect.value = "todas"; }
+          });
+        }
+        if (state.soComparativo) {
+          chips.push({ label: "⚖️ Comparativo Lojas", clear: function () { state.soComparativo = false; } });
+        }
+        if (state.desconto50) {
+          chips.push({ label: "🔥 +50% OFF", clear: function () { state.desconto50 = false; } });
+        }
+        if (state.ate25) {
+          chips.push({ label: "💸 Até R$ 25", clear: function () { state.ate25 = false; } });
+        }
+        if (state.ate200) {
+          chips.push({ label: "💰 Até R$ 200", clear: function () { state.ate200 = false; } });
+        }
+        if (state.campeoes) {
+          chips.push({ label: "🏆 +10 mil vendidos", clear: function () { state.campeoes = false; } });
+        }
+        if (state.busca.trim() !== "") {
+          chips.push({
+            label: '🔍 "' + state.busca.trim() + '"',
+            clear: function () {
+              state.busca = "";
+              els.searchInput.value = "";
+              els.clearSearchBtn.hidden = true;
+              if (els.searchKbdHint) els.searchKbdHint.hidden = false;
+            }
+          });
+        }
+
+        els.activeFiltersBar.innerHTML = "";
+        if (chips.length === 0) {
+          els.activeFiltersBar.hidden = true;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        chips.forEach(function (c) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "active-filter-tag";
+          btn.title = "Remover filtro " + c.label;
+          const spanTxt = document.createElement("span");
+          spanTxt.textContent = c.label;
+          const spanX = document.createElement("span");
+          spanX.className = "active-filter-x";
+          spanX.setAttribute("aria-hidden", "true");
+          spanX.textContent = "×";
+          btn.appendChild(spanTxt);
+          btn.appendChild(spanX);
+          btn.addEventListener("click", function () {
+            c.clear();
+            renderizarVitrine();
+          });
+          frag.appendChild(btn);
+        });
+
+        els.activeFiltersBar.appendChild(frag);
+        els.activeFiltersBar.hidden = false;
       }
 
       function criarCard(produto, opcoes) {
@@ -1039,6 +1511,21 @@
         petBadge.className = "pet-badge card-media-pet " + petInfo.className;
         petBadge.textContent = petInfo.label;
         media.appendChild(petBadge);
+
+        if (ehProdutoNovo(produto) && imagens.length <= 1) {
+          const newBadge = document.createElement("span");
+          newBadge.className = "badge-novo";
+          newBadge.textContent = "✨ Novo";
+          media.appendChild(newBadge);
+        }
+
+        const codCurto = obterCodigoLive(produto);
+        if (codCurto) {
+          const codeEl = document.createElement("span");
+          codeEl.className = "card-live-code";
+          codeEl.textContent = codCurto;
+          media.appendChild(codeEl);
+        }
 
         const favBtn = document.createElement("button");
         favBtn.type = "button";
@@ -1160,7 +1647,19 @@
 
         const currentPrice = document.createElement("span");
         currentPrice.className = "price-current";
-        currentPrice.textContent = menorPreco > 0 ? formatarPreco(menorPreco) : "Ver preço na loja";
+        if (menorPreco > 0) {
+          const formatado = formatarPreco(menorPreco).replace(/^R\$\s*/, "");
+          const currSym = document.createElement("span");
+          currSym.className = "price-currency";
+          currSym.textContent = "R$";
+          const currVal = document.createElement("span");
+          currVal.className = "price-amount";
+          currVal.textContent = formatado;
+          currentPrice.appendChild(currSym);
+          currentPrice.appendChild(currVal);
+        } else {
+          currentPrice.textContent = "Ver na loja";
+        }
         priceMainRow.appendChild(currentPrice);
 
         if (desconto > 0) {
@@ -1216,16 +1715,21 @@
 
         const buyLabelFull = document.createElement("span");
         buyLabelFull.className = "btn-label-full";
-        buyLabelFull.textContent = melhorLojaInfo.comprarCard;
+        buyLabelFull.textContent = melhorOferta.loja === "shopee" ? "Comprar na Shopee ↗" : melhorLojaInfo.comprarCard;
         buyLink.appendChild(buyLabelFull);
 
         const buyLabelShort = document.createElement("span");
         buyLabelShort.className = "btn-label-short";
-        buyLabelShort.textContent = "Ver oferta ↗";
+        buyLabelShort.textContent = melhorOferta.loja === "shopee"
+          ? "Ir p/ Shopee ↗"
+          : melhorOferta.loja === "mercadolivre"
+          ? "Ir p/ ML ↗"
+          : "Ir p/ Amazon ↗";
         buyLink.appendChild(buyLabelShort);
 
         buyLink.addEventListener("click", function (event) {
           event.stopPropagation();
+          rastrearCliqueLoja(produto, melhorOferta, "card");
         });
 
         body.appendChild(title);
@@ -1262,8 +1766,96 @@
         title.addEventListener("keydown", abrirPorTeclado);
         pricing.addEventListener("click", abrirDetalhesCard);
 
+        card.addEventListener("pointerenter", function () {
+          ajustarOrigemZoomCard(card);
+        });
+
         return card;
       }
+
+      // Efeito Dock-Zoom inteligente (mouse no PC + deslizar o dedo no celular sem cortar bordas)
+      let cardTouchAtivo = null;
+      let timerLimparTouchZoom = null;
+      let touchMoveRaf = null;
+
+      function ajustarOrigemZoomCard(card) {
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const margem = 26;
+        if (rect.left < margem) {
+          card.style.transformOrigin = "left center";
+        } else if (window.innerWidth - rect.right < margem) {
+          card.style.transformOrigin = "right center";
+        } else {
+          card.style.transformOrigin = "center center";
+        }
+      }
+
+      function ativarTouchZoomCard(card) {
+        clearTimeout(timerLimparTouchZoom);
+        if (cardTouchAtivo === card) return;
+        if (cardTouchAtivo) {
+          cardTouchAtivo.classList.remove("is-touch-zoom");
+          const antPai = cardTouchAtivo.parentElement;
+          if (antPai) antPai.classList.remove("has-touch-zoom");
+        }
+        cardTouchAtivo = card;
+        if (card) {
+          ajustarOrigemZoomCard(card);
+          card.classList.add("is-touch-zoom");
+          if (card.parentElement) {
+            card.parentElement.classList.add("has-touch-zoom");
+          }
+        }
+      }
+
+      function agendarLimpezaTouchZoom(delayMs) {
+        clearTimeout(timerLimparTouchZoom);
+        timerLimparTouchZoom = setTimeout(function () {
+          if (cardTouchAtivo) {
+            cardTouchAtivo.classList.remove("is-touch-zoom");
+            if (cardTouchAtivo.parentElement) {
+              cardTouchAtivo.parentElement.classList.remove("has-touch-zoom");
+            }
+            cardTouchAtivo = null;
+          }
+        }, typeof delayMs === "number" ? delayMs : 280);
+      }
+
+      document.addEventListener("touchstart", function (event) {
+        if (state.produtoAberto || !event.touches || event.touches.length !== 1) return;
+        const alvoCard = event.target && event.target.closest ? event.target.closest(".product-card") : null;
+        if (alvoCard) {
+          ativarTouchZoomCard(alvoCard);
+        } else if (cardTouchAtivo) {
+          agendarLimpezaTouchZoom(0);
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchmove", function (event) {
+        if (state.produtoAberto || !event.touches || event.touches.length !== 1) return;
+        if (touchMoveRaf !== null) return;
+        const x = event.touches[0].clientX;
+        const y = event.touches[0].clientY;
+        touchMoveRaf = requestAnimationFrame(function () {
+          touchMoveRaf = null;
+          const el = document.elementFromPoint(x, y);
+          const cardSobDedo = el && el.closest ? el.closest(".product-card") : null;
+          if (cardSobDedo) {
+            ativarTouchZoomCard(cardSobDedo);
+          } else if (cardTouchAtivo) {
+            agendarLimpezaTouchZoom(120);
+          }
+        });
+      }, { passive: true });
+
+      document.addEventListener("touchend", function () {
+        if (cardTouchAtivo) agendarLimpezaTouchZoom(260);
+      }, { passive: true });
+
+      document.addEventListener("touchcancel", function () {
+        if (cardTouchAtivo) agendarLimpezaTouchZoom(0);
+      }, { passive: true });
 
       function iniciarLoopCarrosseis() {
         if (carouselRows.length === 0) return;
@@ -1363,6 +1955,7 @@
 
         const filtroAtivo = state.pet !== "todos"
           || state.categoria !== "todas"
+          || state.subcategoria !== "todas"
           || state.loja !== "todas"
           || state.busca.trim() !== ""
           || state.desconto50
@@ -1370,6 +1963,7 @@
           || state.ate200
           || state.campeoes
           || state.soComparativo
+          || state.apenasNovidades
           || state.apenasFavoritos;
         els.resetFiltersBtn.hidden = !filtroAtivo;
         if (els.shortcutClearBtn) {
@@ -1379,6 +1973,9 @@
         atualizarAtalhosUI();
         atualizarRailUI();
         atualizarFavoritosBadgeUI();
+        atualizarContadoresDinamicos();
+        renderizarSubcategoriasUI();
+        renderizarChipsFiltrosAtivos();
 
         const total = ordenados.length;
         els.resultsCount.textContent = "";
@@ -1603,6 +2200,9 @@
           goBtn.rel = "noopener noreferrer";
           goBtn.textContent = ehMelhor ? "Pegar oferta ↗" : "Ver ↗";
           goBtn.setAttribute("aria-label", "Ir para oferta na " + lojaInfo.nome);
+          goBtn.addEventListener("click", function () {
+            rastrearCliqueLoja(state.produtoAberto, oferta, "modal_comparativo");
+          });
 
           rightCol.appendChild(priceCol);
           rightCol.appendChild(goBtn);
@@ -1628,6 +2228,23 @@
         state.produtoAberto = produto;
         state.modalImagens = imagens;
         state.modalImagemIndex = 0;
+        registrarVistoRecente(produto.id);
+
+        if (els.modalLiveCode) {
+          const cod = obterCodigoLive(produto);
+          els.modalLiveCode.textContent = cod ? "Item " + cod : "";
+          els.modalLiveCode.hidden = !cod;
+        }
+
+        if (els.modalTrustSealText) {
+          const destinoTxt = ofertas.length > 1
+            ? "da loja oficial que você escolher acima (Shopee, Mercado Livre ou Amazon)"
+            : ("da <strong>" + melhorLojaInfo.nome + "</strong>");
+          els.modalTrustSealText.innerHTML =
+            "<strong>Link Oficial Verificado:</strong> link 100% seguro — você finaliza a compra diretamente no app ou site oficial " +
+            destinoTxt +
+            " com garantia oficial.";
+        }
 
         sincronizarBotaoFavEl(els.modalFavBtn, ehFavorito(produto.id));
 
@@ -1784,6 +2401,7 @@
       function resetarFiltros() {
         state.pet = "todos";
         state.categoria = "todas";
+        state.subcategoria = "todas";
         state.loja = "todas";
         state.busca = "";
         state.desconto50 = false;
@@ -1791,6 +2409,7 @@
         state.ate200 = false;
         state.campeoes = false;
         state.soComparativo = false;
+        state.apenasNovidades = false;
         state.apenasFavoritos = false;
         state.ordenacao = "desconto";
         els.searchInput.value = "";
@@ -1855,15 +2474,101 @@
         abrirModal(lista[proxIdx]);
       }
 
+      function localizarProdutoPorSlugOuCodigo(valor) {
+        const limpo = String(valor || "").trim().toLowerCase();
+        if (!limpo) return null;
+        const codMatch = limpo.match(/^#?\s*0*(\d{1,4})$/);
+        if (codMatch) {
+          const n = Number(codMatch[1]);
+          const porNum = listaProdutos.find(function (item) { return numeroLiveMap[item.id] === n; });
+          if (porNum) return porNum;
+        }
+        return listaProdutos.find(function (item) {
+          return item.id.toLowerCase() === limpo;
+        }) || null;
+      }
+
       function verificarParametroUrl() {
         const params = new URLSearchParams(window.location.search);
+        let alterouFiltroUrl = false;
+
+        const petParam = normalizarTexto(params.get("pet") || "");
+        if (petParam && PET_CONFIG[petParam]) {
+          state.pet = petParam;
+          els.petSelect.value = petParam;
+          alterouFiltroUrl = true;
+        }
+
+        const catParam = params.get("cat");
+        if (catParam) {
+          const catsValidas = ["Brinquedos", "Higiene & Pelos", "Alimentação", "Conforto", "Acessórios"];
+          const catMatch = catsValidas.find(function (c) {
+            return normalizarTexto(c) === normalizarTexto(catParam);
+          });
+          if (catMatch) {
+            state.categoria = catMatch;
+            els.categorySelect.value = catMatch;
+            alterouFiltroUrl = true;
+          }
+        }
+
+        const subParam = params.get("sub");
+        if (subParam && state.categoria !== "todas") {
+          const subMatch = listaProdutos.find(function (p) {
+            return p.categoria === state.categoria && normalizarTexto(p.subcategoria) === normalizarTexto(subParam);
+          });
+          if (subMatch && subMatch.subcategoria) {
+            state.subcategoria = subMatch.subcategoria;
+            alterouFiltroUrl = true;
+          }
+        }
+
+        const lojaParam = normalizarTexto(params.get("loja") || "");
+        if (lojaParam && (LOJAS_CONFIG[lojaParam] || lojaParam === "comparativo")) {
+          state.loja = lojaParam;
+          els.storeSelect.value = lojaParam;
+          alterouFiltroUrl = true;
+        }
+
+        const offParam = Number(params.get("off"));
+        if (offParam >= 50) {
+          state.desconto50 = true;
+          alterouFiltroUrl = true;
+        }
+
+        const ateParam = Number(params.get("ate"));
+        if (ateParam === 25) {
+          state.ate25 = true;
+          alterouFiltroUrl = true;
+        } else if (ateParam === 200) {
+          state.ate200 = true;
+          alterouFiltroUrl = true;
+        }
+
+        if (params.get("novos") === "1") {
+          state.apenasNovidades = true;
+          state.ordenacao = "recentes";
+          els.sortSelect.value = "recentes";
+          alterouFiltroUrl = true;
+        }
+
+        const qParam = params.get("q") || params.get("busca");
+        if (qParam && qParam.trim() !== "") {
+          state.busca = qParam.trim();
+          els.searchInput.value = state.busca;
+          els.clearSearchBtn.hidden = false;
+          if (els.searchKbdHint) els.searchKbdHint.hidden = true;
+          alterouFiltroUrl = true;
+        }
+
+        if (alterouFiltroUrl) {
+          renderizarVitrine();
+        }
+
         const slug = params.get("p");
         if (!slug) return;
 
-        const encontrado = listaProdutos.find(function (item) {
-          return item.id.toLowerCase() === slug.trim().toLowerCase();
-        });
-
+        const encontrado = localizarProdutoPorSlugOuCodigo(slug);
         if (encontrado) {
           abrirModal(encontrado, { atualizarUrl: false });
         }
@@ -1891,20 +2596,59 @@
       els.petSelect.addEventListener("change", function (event) {
         state.pet = event.target.value;
         state.apenasFavoritos = false;
+        state.apenasNovidades = false;
         renderizarVitrine();
       });
 
       els.categorySelect.addEventListener("change", function (event) {
         state.categoria = event.target.value;
+        state.subcategoria = "todas";
         state.apenasFavoritos = false;
+        state.apenasNovidades = false;
         renderizarVitrine();
       });
+
+      if (els.subcategoriesRail) {
+        els.subcategoriesRail.addEventListener("click", function (event) {
+          const btn = event.target.closest("[data-subcat]");
+          if (!btn) return;
+          const alvo = btn.dataset.subcat || "todas";
+          state.subcategoria = state.subcategoria === alvo ? "todas" : alvo;
+          renderizarVitrine();
+        });
+      }
+
+      // Botão Novidades
+      if (els.newRailBtn) {
+        els.newRailBtn.addEventListener("click", function () {
+          state.apenasNovidades = !state.apenasNovidades;
+          if (state.apenasNovidades) {
+            state.apenasFavoritos = false;
+            state.ordenacao = "recentes";
+            els.sortSelect.value = "recentes";
+          }
+          renderizarVitrine();
+        });
+      }
 
       // Botão Salvos
       if (els.favRailBtn) {
         els.favRailBtn.addEventListener("click", function () {
           state.apenasFavoritos = !state.apenasFavoritos;
+          if (state.apenasFavoritos) {
+            state.apenasNovidades = false;
+          }
           renderizarVitrine();
+        });
+      }
+
+      // Limpar histórico de vistos recentemente
+      if (els.clearRecentBtn) {
+        els.clearRecentBtn.addEventListener("click", function () {
+          state.recentes = [];
+          salvarRecentes();
+          renderizarVistosRecentemente();
+          mostrarToast("Histórico de vistos recentemente limpo");
         });
       }
 
@@ -1950,7 +2694,9 @@
           state.ate200 = false;
           state.campeoes = false;
           state.soComparativo = false;
+          state.apenasNovidades = false;
           state.apenasFavoritos = false;
+          state.subcategoria = "todas";
           state.busca = sugestao;
           els.petSelect.value = "todos";
           els.categorySelect.value = "todas";
@@ -2045,6 +2791,14 @@
       }
 
       // Eventos do modal
+      if (els.modalBuyBtn) {
+        els.modalBuyBtn.addEventListener("click", function () {
+          if (state.produtoAberto) {
+            rastrearCliqueLoja(state.produtoAberto, obterMelhorOferta(state.produtoAberto), "modal_principal");
+          }
+        });
+      }
+
       if (els.modalFavBtn) {
         els.modalFavBtn.addEventListener("click", function () {
           if (state.produtoAberto) {
@@ -2124,9 +2878,7 @@
         const params = new URLSearchParams(window.location.search);
         const slug = params.get("p");
         if (slug) {
-          const encontrado = listaProdutos.find(function (item) {
-            return item.id.toLowerCase() === slug.trim().toLowerCase();
-          });
+          const encontrado = localizarProdutoPorSlugOuCodigo(slug);
           if (encontrado) {
             abrirModal(encontrado, { atualizarUrl: false });
             return;
@@ -2135,29 +2887,14 @@
         fecharModal({ atualizarUrl: false });
       });
 
-      // Inicialização + Contadores reais dos 4 cartões de ofertas em destaque
+      // Inicialização + Contadores dinâmicos e Vistos Recentemente
       els.totalDealsBadge.textContent = listaProdutos.length + " ofertas verificadas";
-      if (els.countDesconto50Badge) {
-        els.countDesconto50Badge.textContent =
-          listaProdutos.filter(function (p) { return calcularDesconto(p) >= 50; }).length + " itens";
-      }
-      if (els.countAte25Badge) {
-        els.countAte25Badge.textContent =
-          listaProdutos.filter(function (p) { const pr = obterMenorPreco(p); return pr > 0 && pr <= 25; }).length + " itens";
-      }
-      if (els.countAte200Badge) {
-        els.countAte200Badge.textContent =
-          listaProdutos.filter(function (p) { const pr = obterMenorPreco(p); return pr > 0 && pr <= 200; }).length + " itens";
-      }
-      if (els.countCampeoesBadge) {
-        els.countCampeoesBadge.textContent =
-          listaProdutos.filter(function (p) { return extrairVendasNumericas(p) >= 10000; }).length + " itens";
-      }
       els.petSelect.value = state.pet;
       els.categorySelect.value = state.categoria;
       els.storeSelect.value = state.loja;
       els.sortSelect.value = state.ordenacao;
       renderizarVitrine();
+      renderizarVistosRecentemente();
       verificarParametroUrl();
 
       // Sincroniza o link configurado da Live no YouTube em segundo plano (sem bloquear a loja)

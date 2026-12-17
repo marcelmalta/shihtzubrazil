@@ -3780,6 +3780,403 @@ button {
   color: #0f5132;
 }
 
+/* ============================================================================
+   V49 — PACOTE EVOLUÇÕES KA COSMÉTICOS ADAPTADO À LOJA MULTI-LOJA SHIHTZUZ:
+   DOCK-ZOOM (PC + TOUCH), SELO NOVO, VISTOS RECENTEMENTE, CHIPS DE FILTROS
+   ATIVOS, SUBCATEGORIAS, CÓDIGO CURTO #01 DA LIVE & AVISO OFICIAL NO RODAPÉ
+   ============================================================================ */
+
+/* Padding compensado no carrossel para o Dock-Zoom nunca cortar sombras nas bordas */
+.carousel-row {
+  overflow: visible;
+}
+
+.carousel-track {
+  padding: 11px 7px 14px;
+  margin: -9px -5px -11px;
+}
+
+.product-card {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(0) scale(1);
+  transform-origin: center center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+  touch-action: manipulation;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1.34, 0.36, 1),
+    box-shadow 0.26s ease,
+    border-color 0.18s ease,
+    opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .products-grid:has(.product-card:hover) .product-card:not(:hover),
+  .carousel-track:has(.product-card:hover) .product-card:not(:hover),
+  .recently-viewed-track:has(.product-card:hover) .product-card:not(:hover) {
+    opacity: 0.88;
+  }
+
+  .product-card:hover {
+    z-index: 35;
+    transform: translateY(-6px) scale(1.085);
+    border-color: var(--brand-gold);
+    box-shadow:
+      0 0 0 1.5px var(--brand-gold),
+      0 18px 36px -6px rgba(20, 17, 14, 0.26);
+  }
+
+  .product-card--shopee:hover {
+    border-color: var(--shopee);
+    box-shadow:
+      0 0 0 1.5px var(--shopee),
+      0 18px 36px -6px rgba(238, 77, 45, 0.3);
+  }
+
+  .hot-deals-showcase .product-card:hover {
+    box-shadow:
+      0 0 0 1.5px var(--brand-gold-bright),
+      0 20px 40px -6px rgba(0, 0, 0, 0.62),
+      0 0 22px rgba(240, 193, 75, 0.32);
+  }
+}
+
+.has-touch-zoom .product-card:not(.is-touch-zoom) {
+  opacity: 0.88;
+}
+
+.product-card.is-touch-zoom {
+  z-index: 35;
+  transform: translateY(-5px) scale(1.07);
+  border-color: var(--brand-gold);
+  box-shadow:
+    0 0 0 1.5px var(--brand-gold),
+    0 16px 32px -6px rgba(20, 17, 14, 0.28);
+}
+
+.product-card--shopee.is-touch-zoom {
+  border-color: var(--shopee);
+  box-shadow:
+    0 0 0 1.5px var(--shopee),
+    0 16px 32px -6px rgba(238, 77, 45, 0.32);
+}
+
+.card-media:hover img.is-active,
+.product-card:hover .card-media img.is-active,
+.product-card.is-touch-zoom .card-media img.is-active {
+  transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card:hover,
+  .product-card.is-touch-zoom {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Tipografia refinada de preço (R$ compacto + valor em destaque) e código #01 da Live */
+.price-currency {
+  font-size: 0.72em;
+  font-weight: 700;
+  margin-right: 1.5px;
+}
+
+.card-live-code {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 3;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(20, 17, 14, 0.76);
+  color: #fde047;
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.modal-live-code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #14110e;
+  border: 1px solid rgba(240, 193, 75, 0.65);
+  color: #fde047;
+  font-size: 0.66rem;
+  font-weight: 900;
+}
+
+/* Badge automático ✨ Novo */
+.badge-novo {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #14110e 0%, #2d2114 100%);
+  border: 1px solid rgba(253, 224, 71, 0.75);
+  color: #fde047;
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 6px rgba(20, 17, 14, 0.28);
+  pointer-events: none;
+}
+
+.deal-extra-pill--new:not(.is-active) {
+  border-color: #f0c14b;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  color: #78350f;
+}
+
+.new-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #14110e;
+  color: #fde047;
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+
+.deal-extra-pill.is-active .new-count-pill {
+  background: #fde047;
+  color: #14110e;
+}
+
+/* Subcategorias clicáveis dinâmicas e Chips de filtros ativos com × */
+.subcategories-rail {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.subcategories-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.subcategories-rail[hidden] {
+  display: none;
+}
+
+.subcat-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: #fffaf0;
+  color: var(--ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.subcat-chip:hover {
+  border-color: var(--brand-gold-deep);
+  background: var(--brand-gold-soft);
+}
+
+.subcat-chip.is-active {
+  background: var(--brand-dark);
+  border-color: var(--brand-gold);
+  color: var(--brand-gold-bright);
+}
+
+.active-filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 1px 0 7px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.active-filters-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.active-filters-bar[hidden] {
+  display: none;
+}
+
+.active-filter-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 0.65rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.active-filter-tag:hover {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.active-filter-x {
+  font-size: 0.85rem;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.82;
+}
+
+/* Faixa horizontal "👀 Vistos recentemente por você" (localStorage zero-login) */
+.recently-viewed-section {
+  margin-top: 20px;
+  padding: 10px 8px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(23, 19, 15, 0.04);
+}
+
+.recently-viewed-section[hidden] {
+  display: none;
+}
+
+.recently-viewed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.recently-viewed-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.recently-clear-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-light);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.recently-clear-btn:hover {
+  color: #be123c;
+  background: #fff1f2;
+}
+
+.recently-viewed-track {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 10px 6px 14px;
+  margin: -8px -4px -10px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.recently-viewed-track::-webkit-scrollbar {
+  display: none;
+}
+
+.recently-viewed-track .product-card {
+  flex: 0 0 calc((100% - 14px) / 3);
+  min-width: 0;
+}
+
+.footer-affiliate-notice {
+  margin: 8px auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(240, 193, 75, 0.25);
+  font-size: 0.76rem;
+  line-height: 1.42;
+  max-width: 820px;
+}
+
+@media (min-width: 600px) {
+  .badge-novo {
+    left: 6px;
+    bottom: 6px;
+    font-size: 0.56rem;
+    padding: 2px 7px;
+  }
+
+  .card-live-code {
+    right: 6px;
+    bottom: 6px;
+    font-size: 0.54rem;
+    padding: 1.5px 6px;
+  }
+
+  .recently-viewed-section {
+    margin-top: 24px;
+    padding: 14px 14px 16px;
+  }
+
+  .recently-viewed-title {
+    font-size: 0.88rem;
+  }
+
+  .recently-viewed-track {
+    gap: 9px;
+  }
+
+  .recently-viewed-track .product-card {
+    flex: 0 0 calc((100% - 27px) / 4);
+  }
+}
+
+@media (min-width: 900px) {
+  .recently-viewed-track .product-card {
+    flex: 0 0 calc((100% - 48px) / 5);
+  }
+}
+
+@media (min-width: 1200px) {
+  .recently-viewed-track .product-card {
+    flex: 0 0 calc((100% - 60px) / 6);
+  }
+}
+
 /* Barra Inferior Fixa no Celular (App Shell Unificado) */
 .store-mobile-bottom-nav {
   display: none;
