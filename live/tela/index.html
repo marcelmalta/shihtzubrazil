@@ -9,14 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../live.css?v=25">
+  <link rel="stylesheet" href="../live.css?v=27">
   <script>
-    // Aplica fundo transparente imediatamente se ?bg=transparent estiver na URL do OBS
+    // Aplica fundo transparente (?bg=transparent) e layout vertical 9:16 (?layout=vertical) imediatamente no OBS
     (function () {
       var params = new URLSearchParams(window.location.search);
       var bg = (params.get("bg") || "").toLowerCase();
       if (bg === "transparent" || bg === "transparente" || params.get("transparent") === "1") {
         document.documentElement.classList.add("obs-transparent");
+      }
+      var layout = (params.get("layout") || params.get("aspect") || "").toLowerCase();
+      if (layout === "vertical" || layout === "9x16" || layout === "9:16" || layout === "shorts") {
+        document.documentElement.classList.add("is-vertical-9x16");
       }
     })();
   </script>
@@ -39,6 +43,21 @@
 
       <!-- CAMADA DE CHUVA DE REAÇÕES & MASCOTES (Acionada em 1 clique no /live/admin ou nos Alertas) -->
       <div id="obsReactionLayer" class="obs-reaction-layer" aria-hidden="true"></div>
+
+      <!-- BARRA DE SIMULAÇÃO EMBUTIDA (Aparece SOMENTE com ?sim=1 na URL) -->
+      <div id="obsSimToolbar" class="obs-sim-toolbar" hidden>
+        <span class="obs-sim-tag">🕹️ SIMULADOR ?sim=1</span>
+        <button type="button" data-sim-act="chat1">⚡ +1 Chat (1P)</button>
+        <button type="button" data-sim-act="chat2">⚡ +1 Chat (2P)</button>
+        <button type="button" data-sim-act="crit1">💥 Crítico 2x (1P)</button>
+        <button type="button" data-sim-act="crit2">💥 Crítico 2x (2P)</button>
+        <button type="button" data-sim-act="shield1">🛡️ Escudo 1P</button>
+        <button type="button" data-sim-act="super1">🌟 Super 100% 1P</button>
+        <button type="button" data-sim-act="beltup">🥋 Subir Faixa</button>
+        <button type="button" data-sim-act="burst">🔥 Chuva 30 Votos</button>
+        <button type="button" data-sim-act="aspect">📐 16:9 ↔ 9:16</button>
+        <button type="button" data-sim-act="ko">🏁 Forçar K.O.</button>
+      </div>
 
       <!-- OVERLAY ANIMADO DE ALERTAS COM MASCOTE (Novos Inscritos, Super Chat, Membros, Pix e Chamadas) -->
       <aside id="obsAlertOverlay" class="obs-alert-overlay" aria-live="assertive">
@@ -120,7 +139,7 @@
             <img id="obsMainImg" src="" alt="Foto do pet na Live" class="obs-photo-main">
             <video id="obsMainVideo" class="obs-photo-main obs-video-main" playsinline hidden></video>
 
-            <!-- CAMADA INTERATIVA 1: ARENA RPG STREET FIGHTER WORLD TOUR (Bonequinhos 2D + Poderes!) -->
+            <!-- CAMADA INTERATIVA 1: ARENA RPG STREET FIGHTER WORLD TOUR (Fotos Gigantes + Guerreiros c/ Faixas + Tutorial 1 vs 2!) -->
             <div id="obsDuelLayer" class="obs-interactive-layer" hidden>
               <img id="obsDuelStageBg" src="../assets/stages/stage-rio.webp" alt="" class="obs-duel-stage-bg" aria-hidden="true">
               <div class="obs-duel-stage-scrim" aria-hidden="true"></div>
@@ -128,39 +147,49 @@
               <div class="sf-hud-top">
                 <div class="sf-world-banner">
                   <span id="obsDuelStageChip" class="sf-stage-chip">✈️ ARENA: 🇧🇷 RIO DE JANEIRO — CRISTO REDENTOR</span>
+                  <span id="obsDuelKingPill" class="sf-stage-chip sf-stage-chip--king" hidden>👑 REI DA ARENA</span>
                   <span id="obsDuelThemePill" class="sf-stage-chip">⚔️ Duelo de Fofuras</span>
                 </div>
 
                 <div class="sf-bars-row">
                   <div class="sf-bar-col sf-bar-col--1">
-                    <span id="obsDuelHudName1" class="sf-player-label">1P • PET 1</span>
+                    <div class="sf-bar-label-line">
+                      <span id="obsDuelHudName1" class="sf-player-label">1P • PET 1</span>
+                      <span id="obsDuelComebackTag1" class="sf-comeback-tag" hidden>🔥 MODO VIRADA!</span>
+                    </div>
                     <div class="sf-health-shell sf-health-shell--1">
+                      <div id="obsDuelTrail1" class="sf-health-trail sf-health-trail--1" style="width:100%;"></div>
                       <div id="obsDuelHealth1" class="sf-health-fill sf-health-fill--1" style="width:100%;"></div>
                     </div>
                   </div>
 
                   <div class="sf-ko-center">
-                    <span class="sf-ko-tag">TIME</span>
+                    <span class="sf-ko-tag">TEMPO</span>
                     <span id="obsDuelTimerBadge" class="sf-ko-timer">36</span>
                   </div>
 
                   <div class="sf-bar-col sf-bar-col--2">
-                    <span id="obsDuelHudName2" class="sf-player-label">PET 2 • 2P</span>
+                    <div class="sf-bar-label-line sf-bar-label-line--2">
+                      <span id="obsDuelComebackTag2" class="sf-comeback-tag" hidden>🔥 MODO VIRADA!</span>
+                      <span id="obsDuelHudName2" class="sf-player-label">PET 2 • 2P</span>
+                    </div>
                     <div class="sf-health-shell sf-health-shell--2">
+                      <div id="obsDuelTrail2" class="sf-health-trail sf-health-trail--2" style="width:100%;"></div>
                       <div id="obsDuelHealth2" class="sf-health-fill sf-health-fill--2" style="width:100%;"></div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Retratos com a Foto Real + Ficha de Raça, Peso e Poderes -->
+              <!-- FOTOS GRANDES DOS 2 CÃES EM MOLDURA DE GUERREIRO + CHAMADA GIGANTE "DIGITE 1 / DIGITE 2"! -->
               <div class="sf-portraits-row">
                 <div id="obsDuelFighter1" class="sf-portrait-card sf-portrait-card--1">
-                  <div class="sf-portrait-thumb-wrap">
+                  <div id="obsDuelThumbWrap1" class="sf-portrait-thumb-wrap">
+                    <span id="obsDuelBeltRibbon1" class="sf-portrait-belt-ribbon">🥋 FAIXA BRANCA • NV.1</span>
                     <img id="obsDuelBlur1" src="" alt="" hidden>
                     <img id="obsDuelImg1" src="" alt="Pet 1">
                     <video id="obsDuelVideo1" playsinline hidden></video>
-                    <span id="obsDuelCmd1" class="sf-portrait-cmd">VOTE 1</span>
+                    <span id="obsDuelCmd1" class="sf-portrait-cmd">1️⃣ DIGITE 1</span>
                   </div>
                   <div class="sf-portrait-info">
                     <div class="sf-fighter-top-row">
@@ -168,25 +197,31 @@
                       <span id="obsDuelScore1" class="obs-duel-score-pill">50% • 0</span>
                     </div>
                     <div class="sf-fighter-meta-row">
+                      <span id="obsDuelBeltBadge1" class="sf-belt-pill">🥋 Faixa Branca</span>
                       <span id="obsDuelBreed1" class="sf-stat-badge">🐕 Shih Tzu</span>
                       <span id="obsDuelWeight1" class="sf-stat-badge">⚖️ 5 a 7 kg</span>
                       <span id="obsDuelCity1" class="obs-duel-pet-city"></span>
                       <span id="obsDuelCrown1" class="sf-stat-badge" style="background:#facc15;color:#14110e;" hidden>👑 VENCEDOR!</span>
                     </div>
                     <div id="obsDuelSkills1" class="sf-skills-row"></div>
+                    <div id="obsDuelVoteCall1" class="sf-vote-call-banner sf-vote-call-banner--1">
+                      ⌨️ DIGITE <strong>1</strong> NO CHAT PARA VOTAR!
+                    </div>
                   </div>
                 </div>
 
                 <div class="sf-vs-center-col" aria-hidden="true">
                   <div class="sf-vs-emblem">VS</div>
+                  <span class="sf-vs-howto-chip">CHAT 1 OU 2</span>
                 </div>
 
                 <div id="obsDuelFighter2" class="sf-portrait-card sf-portrait-card--2">
-                  <div class="sf-portrait-thumb-wrap">
+                  <div id="obsDuelThumbWrap2" class="sf-portrait-thumb-wrap">
+                    <span id="obsDuelBeltRibbon2" class="sf-portrait-belt-ribbon">🥋 FAIXA BRANCA • NV.1</span>
                     <img id="obsDuelBlur2" src="" alt="" hidden>
                     <img id="obsDuelImg2" src="" alt="Pet 2">
                     <video id="obsDuelVideo2" playsinline hidden></video>
-                    <span id="obsDuelCmd2" class="sf-portrait-cmd">VOTE 2</span>
+                    <span id="obsDuelCmd2" class="sf-portrait-cmd">2️⃣ DIGITE 2</span>
                   </div>
                   <div class="sf-portrait-info">
                     <div class="sf-fighter-top-row">
@@ -194,35 +229,81 @@
                       <span id="obsDuelScore2" class="obs-duel-score-pill">50% • 0</span>
                     </div>
                     <div class="sf-fighter-meta-row">
+                      <span id="obsDuelBeltBadge2" class="sf-belt-pill">🥋 Faixa Branca</span>
                       <span id="obsDuelBreed2" class="sf-stat-badge">🐕 Shih Tzu</span>
                       <span id="obsDuelWeight2" class="sf-stat-badge">⚖️ 5 a 7 kg</span>
                       <span id="obsDuelCity2" class="obs-duel-pet-city"></span>
                       <span id="obsDuelCrown2" class="sf-stat-badge" style="background:#facc15;color:#14110e;" hidden>👑 VENCEDOR!</span>
                     </div>
                     <div id="obsDuelSkills2" class="sf-skills-row"></div>
+                    <div id="obsDuelVoteCall2" class="sf-vote-call-banner sf-vote-call-banner--2">
+                      ⌨️ DIGITE <strong>2</strong> NO CHAT PARA VOTAR!
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Palco Aberto 2.5D: Bonequinhos RPG Lutando no Cenário Mundial e Soltando Poderes! -->
+              <!-- Palco Aberto 2.5D: Guerreiros Personalizados c/ Faixas, Quimonos, Capas, Combos e Poderes! -->
               <div class="sf-rpg-battlefield">
                 <div id="obsDuelActionCallout" class="sf-action-callout">⚔️ LUTA INICIADA! DIGITE 1 OU 2 NO CHAT PARA SOLTAR PODER!</div>
-                <div id="obsDuelKoSplash" class="sf-ko-splash" hidden>K.O. FOFURA!</div>
+                <div id="obsDuelKoSplash" class="sf-ko-splash" hidden>K.O. DE FOFURA!</div>
                 <div id="obsDuelFxLayer" class="sf-fx-layer" aria-hidden="true"></div>
 
-                <div class="sf-sprite-slot">
+                <div id="obsWarriorSlot1" class="sf-sprite-slot sf-sprite-slot--1">
                   <div class="sf-sprite-shadow" aria-hidden="true"></div>
-                  <img id="obsDuelSprite1" src="../assets/fighters/fighter-shihtzu.webp" alt="" class="sf-sprite-img sf-sprite-img--1">
+                  <div id="obsWarriorAura1" class="sf-warrior-aura" aria-hidden="true"></div>
+                  <div id="obsComboBadge1" class="sf-combo-counter sf-combo-counter--1" hidden>🔥 2 HIT COMBO!</div>
+                  <div id="obsShieldBubble1" class="sf-shield-bubble" hidden>🛡️ ESCUDO ATIVO!</div>
+                  <div id="obsWarriorRig1" class="sf-warrior-rig sf-warrior-rig--1">
+                    <img id="obsDuelSprite1" src="../assets/fighters/fighter-shihtzu.webp" alt="" class="sf-sprite-img sf-sprite-img--1">
+                    <div id="obsWarriorGear1" class="sf-warrior-gear-layer" aria-hidden="true"></div>
+                  </div>
+                  <div class="sf-warrior-crest sf-warrior-crest--1">
+                    <img id="obsWarriorCrestImg1" src="" alt="" class="sf-warrior-crest-photo">
+                    <span id="obsWarriorCrestTag1" class="sf-warrior-crest-tag">1P • 🥋 FAIXA BRANCA</span>
+                  </div>
                 </div>
 
-                <div class="sf-sprite-slot">
+                <div id="obsWarriorSlot2" class="sf-sprite-slot sf-sprite-slot--2">
                   <div class="sf-sprite-shadow" aria-hidden="true"></div>
-                  <img id="obsDuelSprite2" src="../assets/fighters/fighter-caramelo.webp" alt="" class="sf-sprite-img sf-sprite-img--2">
+                  <div id="obsWarriorAura2" class="sf-warrior-aura" aria-hidden="true"></div>
+                  <div id="obsComboBadge2" class="sf-combo-counter sf-combo-counter--2" hidden>🔥 2 HIT COMBO!</div>
+                  <div id="obsShieldBubble2" class="sf-shield-bubble" hidden>🛡️ ESCUDO ATIVO!</div>
+                  <div id="obsWarriorRig2" class="sf-warrior-rig sf-warrior-rig--2">
+                    <img id="obsDuelSprite2" src="../assets/fighters/fighter-caramelo.webp" alt="" class="sf-sprite-img sf-sprite-img--2">
+                    <div id="obsWarriorGear2" class="sf-warrior-gear-layer" aria-hidden="true"></div>
+                  </div>
+                  <div class="sf-warrior-crest sf-warrior-crest--2">
+                    <img id="obsWarriorCrestImg2" src="" alt="" class="sf-warrior-crest-photo">
+                    <span id="obsWarriorCrestTag2" class="sf-warrior-crest-tag">2P • 🥋 FAIXA BRANCA</span>
+                  </div>
                 </div>
               </div>
 
-              <!-- Pista Neon Compacta de Corrida + Placar de Votos -->
+              <!-- Barra Inferior: Super Meter (Poder Especial 0-100%) + Pista Neon + Tutorial Claro de Votação -->
               <div class="sf-race-box">
+                <div class="sf-super-meters-row">
+                  <div class="sf-super-col sf-super-col--1">
+                    <div class="sf-super-head">
+                      <span>⚡ ESPECIAL 1P</span>
+                      <span id="obsSuperPct1">0%</span>
+                    </div>
+                    <div id="obsSuperShell1" class="sf-super-shell">
+                      <div id="obsSuperFill1" class="sf-super-fill sf-super-fill--1" style="width:0%;"></div>
+                    </div>
+                  </div>
+                  <span class="sf-super-mid-hint">🌟 100% = GOLPE SUPREMO</span>
+                  <div class="sf-super-col sf-super-col--2">
+                    <div class="sf-super-head sf-super-head--2">
+                      <span id="obsSuperPct2">0%</span>
+                      <span>ESPECIAL 2P ⚡</span>
+                    </div>
+                    <div id="obsSuperShell2" class="sf-super-shell sf-super-shell--2">
+                      <div id="obsSuperFill2" class="sf-super-fill sf-super-fill--2" style="width:0%;"></div>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="sf-race-lanes" aria-hidden="true">
                   <div class="sf-race-lane sf-race-lane--1">
                     <div id="obsDuelRacer1" class="sf-racer" style="left:8%;">
@@ -242,8 +323,13 @@
                 </div>
                 <div id="obsDuelTug1" hidden></div>
                 <div id="obsDuelTug2" hidden></div>
-                <div id="obsDuelVoterFeed" class="obs-game-voter-feed">
-                  💬 Digite 1 ou 2 no Chat do YouTube (cada voto dispara um Super Poder na arena)!
+
+                <div id="obsDuelHowToBar" class="sf-howto-bar">
+                  <span id="obsHowToLeft" class="sf-howto-pill sf-howto-pill--1">1️⃣ DIGITE 1 ➔ LUTADOR 1</span>
+                  <div id="obsDuelVoterFeed" class="obs-game-voter-feed">
+                    💬 Digite 1 ou 2 no Chat (ou dispare Golpe Crítico 2x em shihtzuz.com.br/live)!
+                  </div>
+                  <span id="obsHowToRight" class="sf-howto-pill sf-howto-pill--2">2️⃣ DIGITE 2 ➔ LUTADOR 2</span>
                 </div>
               </div>
             </div>
@@ -387,13 +473,18 @@
     </main>
   </div>
 
-  <script src="../live-config.js?v=25"></script>
-  <script src="../live-service.js?v=25"></script>
+  <script src="../live-config.js?v=27"></script>
+  <script src="../live-service.js?v=27"></script>
   <script>
     (function () {
       "use strict";
 
       const Live = window.ShihtzuzLive;
+      const URL_PARAMS = new URLSearchParams(window.location.search || "");
+      const IS_SIM_MODE = URL_PARAMS.get("sim") === "1";
+      const SFX_VOLUME_PCT = URL_PARAMS.has("sfx")
+        ? Math.max(0, Math.min(100, Number(URL_PARAMS.get("sfx")) || 0))
+        : 75;
       const MASCOT_ASSETS = {
         amor: "../assets/mascote-amor.webp",
         caramelo: "../assets/mascote-caramelo.webp",
@@ -430,16 +521,30 @@
         mainVideo: document.getElementById("obsMainVideo"),
 
         duelLayer: document.getElementById("obsDuelLayer"),
+        simToolbar: document.getElementById("obsSimToolbar"),
         duelStageBg: document.getElementById("obsDuelStageBg"),
         duelStageChip: document.getElementById("obsDuelStageChip"),
+        duelKingPill: document.getElementById("obsDuelKingPill"),
         duelThemePill: document.getElementById("obsDuelThemePill"),
         duelHudName1: document.getElementById("obsDuelHudName1"),
         duelHudName2: document.getElementById("obsDuelHudName2"),
+        duelComebackTag1: document.getElementById("obsDuelComebackTag1"),
+        duelComebackTag2: document.getElementById("obsDuelComebackTag2"),
+        duelTrail1: document.getElementById("obsDuelTrail1"),
+        duelTrail2: document.getElementById("obsDuelTrail2"),
         duelHealth1: document.getElementById("obsDuelHealth1"),
         duelHealth2: document.getElementById("obsDuelHealth2"),
         duelTimerBadge: document.getElementById("obsDuelTimerBadge"),
         duelFighter1: document.getElementById("obsDuelFighter1"),
         duelFighter2: document.getElementById("obsDuelFighter2"),
+        duelThumbWrap1: document.getElementById("obsDuelThumbWrap1"),
+        duelThumbWrap2: document.getElementById("obsDuelThumbWrap2"),
+        duelBeltRibbon1: document.getElementById("obsDuelBeltRibbon1"),
+        duelBeltRibbon2: document.getElementById("obsDuelBeltRibbon2"),
+        duelBeltBadge1: document.getElementById("obsDuelBeltBadge1"),
+        duelBeltBadge2: document.getElementById("obsDuelBeltBadge2"),
+        duelVoteCall1: document.getElementById("obsDuelVoteCall1"),
+        duelVoteCall2: document.getElementById("obsDuelVoteCall2"),
         duelCmd1: document.getElementById("obsDuelCmd1"),
         duelCmd2: document.getElementById("obsDuelCmd2"),
         duelCrown1: document.getElementById("obsDuelCrown1"),
@@ -465,8 +570,30 @@
         duelActionCallout: document.getElementById("obsDuelActionCallout"),
         duelKoSplash: document.getElementById("obsDuelKoSplash"),
         duelFxLayer: document.getElementById("obsDuelFxLayer"),
+        warriorSlot1: document.getElementById("obsWarriorSlot1"),
+        warriorSlot2: document.getElementById("obsWarriorSlot2"),
+        warriorAura1: document.getElementById("obsWarriorAura1"),
+        warriorAura2: document.getElementById("obsWarriorAura2"),
+        comboBadge1: document.getElementById("obsComboBadge1"),
+        comboBadge2: document.getElementById("obsComboBadge2"),
+        shieldBubble1: document.getElementById("obsShieldBubble1"),
+        shieldBubble2: document.getElementById("obsShieldBubble2"),
+        warriorRig1: document.getElementById("obsWarriorRig1"),
+        warriorRig2: document.getElementById("obsWarriorRig2"),
         duelSprite1: document.getElementById("obsDuelSprite1"),
         duelSprite2: document.getElementById("obsDuelSprite2"),
+        warriorGear1: document.getElementById("obsWarriorGear1"),
+        warriorGear2: document.getElementById("obsWarriorGear2"),
+        warriorCrestImg1: document.getElementById("obsWarriorCrestImg1"),
+        warriorCrestImg2: document.getElementById("obsWarriorCrestImg2"),
+        warriorCrestTag1: document.getElementById("obsWarriorCrestTag1"),
+        warriorCrestTag2: document.getElementById("obsWarriorCrestTag2"),
+        superPct1: document.getElementById("obsSuperPct1"),
+        superPct2: document.getElementById("obsSuperPct2"),
+        superShell1: document.getElementById("obsSuperShell1"),
+        superShell2: document.getElementById("obsSuperShell2"),
+        superFill1: document.getElementById("obsSuperFill1"),
+        superFill2: document.getElementById("obsSuperFill2"),
         duelRacer1: document.getElementById("obsDuelRacer1"),
         duelRacer2: document.getElementById("obsDuelRacer2"),
         duelRacerImg1: document.getElementById("obsDuelRacerImg1"),
@@ -475,6 +602,9 @@
         duelRacerTag2: document.getElementById("obsDuelRacerTag2"),
         duelTug1: document.getElementById("obsDuelTug1"),
         duelTug2: document.getElementById("obsDuelTug2"),
+        duelHowToBar: document.getElementById("obsDuelHowToBar"),
+        howToLeft: document.getElementById("obsHowToLeft"),
+        howToRight: document.getElementById("obsHowToRight"),
         duelVoterFeed: document.getElementById("obsDuelVoterFeed"),
 
         quizLayer: document.getElementById("obsQuizLayer"),
@@ -534,9 +664,13 @@
       };
 
       function fitStageToViewport() {
-        const vw = window.innerWidth || 1920;
-        const vh = window.innerHeight || 1080;
-        const scale = Math.min(vw / 1920, vh / 1080);
+        const isVert = document.documentElement.classList.contains("is-vertical-9x16");
+        const baseW = isVert ? 1080 : 1920;
+        const baseH = isVert ? 1920 : 1080;
+        const vw = window.innerWidth || baseW;
+        const vh = window.innerHeight || baseH;
+        const scale = Math.min(vw / baseW, vh / baseH);
+        els.stage.classList.toggle("is-vertical-9x16", isVert);
         els.stage.style.transform = Math.abs(scale - 1) < 0.005 ? "none" : "scale(" + scale.toFixed(4) + ")";
       }
       window.addEventListener("resize", fitStageToViewport);
@@ -579,7 +713,9 @@
         gamePollTimer: null,
         gamePhaseTimers: [],
         waitingQuizIdleTimer: null,
+        voteQueueTimer: null,
         leaderboard: [],
+        currentKing: null,
         rafId: null,
         settings: {
           motionEnabled: true,
@@ -1026,6 +1162,10 @@
           clearInterval(state.gamePollTimer);
           state.gamePollTimer = null;
         }
+        if (state.voteQueueTimer) {
+          clearInterval(state.voteQueueTimer);
+          state.voteQueueTimer = null;
+        }
         state.gamePhaseTimers.forEach(function (tid) {
           clearTimeout(tid);
         });
@@ -1042,9 +1182,62 @@
         els.duelImg2.hidden = false;
       }
 
-      function renderLeaderboardDom(board) {
+      function getPetWinsFromLeaderboard(pet) {
+        if (!pet) return 0;
+        if (typeof pet._simWins === "number") return pet._simWins;
+        const list = state.leaderboard || [];
+        const hit = list.find(function (entry) {
+          const eid = entry.petId || entry.id || "";
+          return (
+            (eid && eid === pet.id) ||
+            String(entry.petName || "").toLowerCase() === String(pet.petName || "").toLowerCase()
+          );
+        });
+        return hit ? Math.max(0, Number(hit.wins) || 0) : 0;
+      }
+
+      function applyFighterBeltTierVisuals(slotNum, pet, winsOverride) {
+        const isOne = String(slotNum) === "1";
+        const wins = typeof winsOverride === "number" ? winsOverride : getPetWinsFromLeaderboard(pet);
+        const tier = Live.getFighterEvolutionTier(wins);
+        const cardEl = isOne ? els.duelFighter1 : els.duelFighter2;
+        const thumbEl = isOne ? els.duelThumbWrap1 : els.duelThumbWrap2;
+        const ribbonEl = isOne ? els.duelBeltRibbon1 : els.duelBeltRibbon2;
+        const badgeEl = isOne ? els.duelBeltBadge1 : els.duelBeltBadge2;
+        const gearEl = isOne ? els.warriorGear1 : els.warriorGear2;
+        const crestTagEl = isOne ? els.warriorCrestTag1 : els.warriorCrestTag2;
+        const auraEl = isOne ? els.warriorAura1 : els.warriorAura2;
+
+        const accentBorder = tier.key === "preta" ? "#facc15" : tier.color;
+        thumbEl.style.borderColor = accentBorder;
+        thumbEl.style.boxShadow = "0 14px 30px rgba(0,0,0,0.72), 0 0 22px " + tier.glow;
+        cardEl.setAttribute("data-belt-tier", tier.key);
+
+        ribbonEl.textContent = tier.emoji + " " + tier.beltName.toUpperCase() + " • NV." + tier.level;
+        ribbonEl.style.background = tier.color;
+        ribbonEl.style.color = tier.textOnBelt;
+        ribbonEl.style.borderColor = tier.border;
+
+        badgeEl.textContent = tier.emoji + " Nv." + tier.level + " • " + tier.beltName + (wins > 0 ? " (" + wins + "🏆)" : "");
+        badgeEl.style.background = tier.color;
+        badgeEl.style.color = tier.textOnBelt;
+        badgeEl.style.borderColor = tier.border;
+
+        gearEl.innerHTML = Live.buildWarriorGearSvg(tier);
+        crestTagEl.textContent = (isOne ? "1P" : "2P") + " • " + tier.emoji + " " + tier.beltName.toUpperCase();
+        crestTagEl.style.borderColor = accentBorder;
+
+        auraEl.classList.toggle("is-tier-aura", Boolean(tier.hasAura));
+        auraEl.style.borderColor = accentBorder;
+        return tier;
+      }
+
+      function renderLeaderboardDom(board, kingObj) {
         if (Array.isArray(board)) {
           state.leaderboard = board;
+        }
+        if (kingObj !== undefined) {
+          state.currentKing = kingObj || null;
         }
         const top3 = (state.leaderboard || []).slice(0, 3);
         const medals = ["🥇", "🥈", "🥉"];
@@ -1063,12 +1256,13 @@
           top3.forEach(function (entry, idx) {
             const row = document.createElement("div");
             row.className = "obs-ranking-row";
-            const left = document.createElement("span");
-            left.textContent = medals[idx] + " " + entry.petName;
-            const right = document.createElement("span");
-            right.className = "obs-ranking-score";
             const w = Number(entry.wins) || 0;
             const v = Number(entry.votes) || 0;
+            const tier = Live.getFighterEvolutionTier(w);
+            const left = document.createElement("span");
+            left.textContent = medals[idx] + " " + entry.petName + " " + tier.emoji;
+            const right = document.createElement("span");
+            right.className = "obs-ranking-score";
             right.textContent = (w > 0 ? w + "🏆 • " : "") + v + " 🐾";
             row.appendChild(left);
             row.appendChild(right);
@@ -1085,7 +1279,7 @@
       Live.fetchGameState()
         .then(function (gs) {
           if (gs && gs.ok && Array.isArray(gs.leaderboard)) {
-            renderLeaderboardDom(gs.leaderboard);
+            renderLeaderboardDom(gs.leaderboard, gs.currentKing);
           }
         })
         .catch(function () {});
@@ -1095,6 +1289,16 @@
         state.activeGameMode = "";
         els.stage.classList.remove("is-duel-fullscreen");
         els.showcaseView.classList.remove("is-duel-fullscreen");
+        els.duelLayer.classList.remove("is-shaking");
+        els.duelFxLayer.innerHTML = "";
+        els.comboBadge1.hidden = true;
+        els.comboBadge2.hidden = true;
+        els.shieldBubble1.hidden = true;
+        els.shieldBubble2.hidden = true;
+        els.duelComebackTag1.hidden = true;
+        els.duelComebackTag2.hidden = true;
+        els.warriorSlot1.classList.remove("is-comeback-aura");
+        els.warriorSlot2.classList.remove("is-comeback-aura");
         els.duelLayer.hidden = true;
         els.quizLayer.hidden = true;
         els.gameDetailsWrap.hidden = true;
@@ -1102,21 +1306,75 @@
         els.miniRankingBox.hidden = (state.leaderboard || []).length === 0;
       }
 
+      const SIM_MOCK_FIGHTERS = [
+        {
+          id: "sim_theo_imperador",
+          petName: "Theo Imperador",
+          tutorCity: "São Paulo/SP",
+          fighterBreed: "Shih Tzu • Preto e Branco",
+          fighterWeight: "5 a 7 kg",
+          fighterSkill1: "👀 Olhar pidão no almoço",
+          fighterSkill2: "🛋️ Dono do sofá e da cama",
+          photoData: "../assets/mascote-vip.webp",
+          _simWins: 1
+        },
+        {
+          id: "sim_pacoca_caramelo",
+          petName: "Paçoca Caramelo",
+          tutorCity: "Maceió/AL",
+          fighterBreed: "Vira-Lata Caramelo",
+          fighterWeight: "10 a 18 kg",
+          fighterSkill1: "🥰 Mordida de carinho",
+          fighterSkill2: "🍖 Rouba petisco e corre",
+          photoData: "../assets/mascote-caramelo.webp",
+          _simWins: 0
+        }
+      ];
+
       function pickDuelPair() {
-        const all = state.approvedPets;
+        const all = state.approvedPets.length >= 2
+          ? state.approvedPets
+          : IS_SIM_MODE
+          ? SIM_MOCK_FIGHTERS
+          : [];
         if (all.length < 2) return null;
         const wantVideo15 = state.settings.duelMediaMode === "video15";
         const videoCandidates = wantVideo15 ? all.filter(isPlayableVideoPet) : [];
         const pool = videoCandidates.length >= 2 ? videoCandidates : all;
         const useVideoClips = wantVideo15 && videoCandidates.length >= 2;
 
-        // Escolhe par variado evitando repetir exatamente a mesma dupla seguida
+        // Se houver um Rei da Arena ativo (até 3 vitórias seguidas), mantém o Campeão no canto 1P!
+        let kingPet = null;
+        if (
+          state.currentKing &&
+          state.currentKing.petId &&
+          Number(state.currentKing.streak || 0) >= 1 &&
+          Number(state.currentKing.streak || 0) <= 3 &&
+          pool.length >= 2
+        ) {
+          kingPet = pool.find(function (p) { return p.id === state.currentKing.petId; }) || null;
+        }
+
         const shuffled = pool.slice().sort(function () {
           return Math.random() - 0.5;
         });
+
         let p1 = shuffled[0];
         let p2 = shuffled[1];
-        if (pool.length > 2) {
+
+        if (kingPet) {
+          p1 = kingPet;
+          const challengers = shuffled.filter(function (p) { return p.id !== kingPet.id; });
+          p2 = challengers[0] || shuffled[1];
+          if (challengers.length > 1) {
+            const fresh = challengers.find(function (c) {
+              const kA = p1.id + ":" + c.id;
+              const kB = c.id + ":" + p1.id;
+              return kA !== state.lastDuelPairKey && kB !== state.lastDuelPairKey;
+            });
+            if (fresh) p2 = fresh;
+          }
+        } else if (pool.length > 2) {
           for (let i = 0; i < shuffled.length - 1; i++) {
             const keyA = shuffled[i].id + ":" + shuffled[i + 1].id;
             const keyB = shuffled[i + 1].id + ":" + shuffled[i].id;
@@ -1128,7 +1386,7 @@
           }
         }
         state.lastDuelPairKey = p1.id + ":" + p2.id;
-        return { pet1: p1, pet2: p2, useVideoClips: useVideoClips };
+        return { pet1: p1, pet2: p2, useVideoClips: useVideoClips, isKingDefending: Boolean(kingPet) };
       }
 
       function pickNextQuizItem() {
@@ -1295,7 +1553,8 @@
         return "🐾⚡💥";
       }
 
-      function playArcadeAttackSfx(isImpact) {
+      function playArcadeAttackSfx(kind) {
+        if (SFX_VOLUME_PCT <= 0) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
@@ -1304,24 +1563,58 @@
             sharedAlertAudioCtx.resume().catch(function () {});
           }
           const ctx = sharedAlertAudioCtx;
+          const volScale = SFX_VOLUME_PCT / 100;
+          const now = ctx.currentTime;
+
+          if (kind === "super") {
+            [392, 523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+              const o = ctx.createOscillator();
+              const g = ctx.createGain();
+              o.type = "sawtooth";
+              o.frequency.setValueAtTime(f, now + i * 0.045);
+              g.gain.setValueAtTime(0.09 * volScale, now + i * 0.045);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.22);
+              o.connect(g);
+              g.connect(ctx.destination);
+              o.start(now + i * 0.045);
+              o.stop(now + i * 0.045 + 0.24);
+            });
+            return;
+          }
+
+          if (kind === "shield") {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(420, now);
+            o.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+            g.gain.setValueAtTime(0.1 * volScale, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now);
+            o.stop(now + 0.23);
+            return;
+          }
+
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          const now = ctx.currentTime;
-          if (isImpact) {
+          if (kind === true || kind === "impact" || kind === "crit") {
+            const isCrit = kind === "crit";
             osc.type = "square";
-            osc.frequency.setValueAtTime(210, now);
-            osc.frequency.exponentialRampToValueAtTime(58, now + 0.16);
-            gain.gain.setValueAtTime(0.11, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.frequency.setValueAtTime(isCrit ? 280 : 210, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + (isCrit ? 0.22 : 0.16));
+            gain.gain.setValueAtTime((isCrit ? 0.15 : 0.11) * volScale, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + (isCrit ? 0.24 : 0.18));
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(now);
-            osc.stop(now + 0.19);
+            osc.stop(now + (isCrit ? 0.25 : 0.19));
           } else {
             osc.type = "sawtooth";
             osc.frequency.setValueAtTime(320, now);
             osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
-            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.setValueAtTime(0.06 * volScale, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -1363,77 +1656,279 @@
       }
 
       let duelRpgState = {
+        roundId: "",
         hp1: 100,
         hp2: 100,
+        super1: 0,
+        super2: 0,
+        shield1Charges: 0,
+        shield2Charges: 0,
+        comboCount1: 0,
+        comboCount2: 0,
+        lastHitMs1: 0,
+        lastHitMs2: 0,
         comboDmg1: 0,
         comboDmg2: 0,
         prevVotes1: 0,
         prevVotes2: 0,
+        seenEventKeys: new Set(),
+        attackQueue: [],
+        forceFinishNow: null,
         turnToggle: 1,
+        tierBefore1: null,
+        tierBefore2: null,
         pet1: null,
         pet2: null
       };
 
-      function fireRpgSpecialPower(attackerSlot, isVoteSuper, voterName) {
+      function capFxLayerDomNodes() {
+        while (els.duelFxLayer.childNodes.length >= 6) {
+          els.duelFxLayer.removeChild(els.duelFxLayer.firstChild);
+        }
+      }
+
+      function triggerArenaScreenShake() {
+        els.duelLayer.classList.remove("is-shaking");
+        void els.duelLayer.offsetWidth;
+        els.duelLayer.classList.add("is-shaking");
+        setTimeout(function () {
+          els.duelLayer.classList.remove("is-shaking");
+        }, 190);
+      }
+
+      function syncSuperAndComebackUi() {
+        const s1 = Math.min(100, Math.max(0, Math.round(duelRpgState.super1)));
+        const s2 = Math.min(100, Math.max(0, Math.round(duelRpgState.super2)));
+        els.superFill1.style.width = s1 + "%";
+        els.superFill2.style.width = s2 + "%";
+        els.superPct1.textContent = s1 + "%";
+        els.superPct2.textContent = s2 + "%";
+        els.superShell1.classList.toggle("is-super-ready", s1 >= 85);
+        els.superShell2.classList.toggle("is-super-ready", s2 >= 85);
+
+        const comeback1 = duelRpgState.hp1 <= 28;
+        const comeback2 = duelRpgState.hp2 <= 28;
+        els.duelComebackTag1.hidden = !comeback1;
+        els.duelComebackTag2.hidden = !comeback2;
+        els.warriorSlot1.classList.toggle("is-comeback-aura", comeback1);
+        els.warriorSlot2.classList.toggle("is-comeback-aura", comeback2);
+      }
+
+      function syncHealthBarsWithTrail() {
+        els.duelHealth1.style.width = duelRpgState.hp1 + "%";
+        els.duelHealth2.style.width = duelRpgState.hp2 + "%";
+        els.duelTrail1.style.width = duelRpgState.hp1 + "%";
+        els.duelTrail2.style.width = duelRpgState.hp2 + "%";
+      }
+
+      function enqueueDuelAttackEvent(evObj) {
+        if (state.activeGameMode !== "duel") return;
+        if (duelRpgState.attackQueue.length >= 16) {
+          // Coalesce excess burst into last matching attacker so 40 votes/s never lags OBS!
+          const last = duelRpgState.attackQueue[duelRpgState.attackQueue.length - 1];
+          if (last && last.slot === evObj.slot) {
+            last.burstBonus = (last.burstBonus || 1) + 1;
+            return;
+          }
+          duelRpgState.attackQueue.shift();
+        }
+        duelRpgState.attackQueue.push(evObj);
+      }
+
+      function activateFighterShield(slotStr, voterName) {
+        if (state.activeGameMode !== "duel") return;
+        const isOne = String(slotStr) === "1";
+        const pet = isOne ? duelRpgState.pet1 : duelRpgState.pet2;
+        if (!pet) return;
+        if (isOne) {
+          duelRpgState.shield1Charges = Math.min(2, duelRpgState.shield1Charges + 1);
+          els.shieldBubble1.hidden = false;
+        } else {
+          duelRpgState.shield2Charges = Math.min(2, duelRpgState.shield2Charges + 1);
+          els.shieldBubble2.hidden = false;
+        }
+        playArcadeAttackSfx("shield");
+        els.duelActionCallout.textContent =
+          "🛡️ ESCUDO DO SITE (" + (voterName || "Tutor") + ") PROTEGEU " + pet.petName.toUpperCase() + "!";
+      }
+
+      function fireRpgSpecialPower(attackerSlot, attackType, voterName, burstBonus) {
         if (state.activeGameMode !== "duel" || !duelRpgState.pet1 || !duelRpgState.pet2) return;
         const isOne = String(attackerSlot) === "1";
+        const kind = attackType === true ? "chat" : (attackType || "auto");
+        if (kind === "shield") {
+          activateFighterShield(attackerSlot, voterName);
+          return;
+        }
+
         const attacker = isOne ? duelRpgState.pet1 : duelRpgState.pet2;
-        const atkSprite = isOne ? els.duelSprite1 : els.duelSprite2;
-        const defSprite = isOne ? els.duelSprite2 : els.duelSprite1;
+        const defender = isOne ? duelRpgState.pet2 : duelRpgState.pet1;
+        const atkRig = isOne ? els.warriorRig1 : els.warriorRig2;
+        const defRig = isOne ? els.warriorRig2 : els.warriorRig1;
+        const defCard = isOne ? els.duelFighter2 : els.duelFighter1;
+        const comboEl = isOne ? els.comboBadge1 : els.comboBadge2;
+        const otherComboEl = isOne ? els.comboBadge2 : els.comboBadge1;
+
+        const isCrit = kind === "crit2x";
+        const isUltimate = kind === "ultimate";
+        const isVote = kind !== "auto";
+        const mult = Math.min(4, Math.max(1, Number(burstBonus) || 1));
+
+        // Atualiza Contador de Combos consecutivos (janela de 4.5s)
+        const nowMs = Date.now();
+        if (isVote) {
+          if (isOne) {
+            duelRpgState.comboCount1 = (nowMs - duelRpgState.lastHitMs1 <= 4500 ? duelRpgState.comboCount1 : 0) + mult;
+            duelRpgState.lastHitMs1 = nowMs;
+            duelRpgState.comboCount2 = 0;
+          } else {
+            duelRpgState.comboCount2 = (nowMs - duelRpgState.lastHitMs2 <= 4500 ? duelRpgState.comboCount2 : 0) + mult;
+            duelRpgState.lastHitMs2 = nowMs;
+            duelRpgState.comboCount1 = 0;
+          }
+          otherComboEl.hidden = true;
+          const activeCombo = isOne ? duelRpgState.comboCount1 : duelRpgState.comboCount2;
+          if (activeCombo >= 2) {
+            comboEl.textContent = "🔥 " + activeCombo + " HIT COMBO!";
+            comboEl.hidden = false;
+            comboEl.classList.remove("is-popping");
+            void comboEl.offsetWidth;
+            comboEl.classList.add("is-popping");
+          }
+        }
+
+        // Carrega Barra de Poder Especial (Super Meter 0-100%)
+        const comebackBonus = (isOne ? duelRpgState.hp1 <= 28 : duelRpgState.hp2 <= 28) ? 16 : 0;
+        const superGain = isUltimate ? 0 : (isCrit ? 36 : isVote ? 20 : 12) + comebackBonus;
+        if (isOne && !isUltimate) {
+          duelRpgState.super1 = Math.min(100, duelRpgState.super1 + superGain);
+        } else if (!isOne && !isUltimate) {
+          duelRpgState.super2 = Math.min(100, duelRpgState.super2 + superGain);
+        }
 
         const skillsPool = [attacker.fighterSkill1, attacker.fighterSkill2].filter(Boolean);
         const chosenSkill = skillsPool.length
           ? skillsPool[Math.floor(Math.random() * skillsPool.length)]
           : "🥰 Mordida de carinho";
 
-        const dmg = isVoteSuper ? 18 + Math.floor(Math.random() * 7) : 7 + Math.floor(Math.random() * 8);
+        let rawDmg = isUltimate
+          ? 28
+          : isCrit
+          ? 18 + Math.floor(Math.random() * 6)
+          : isVote
+          ? 11 + Math.floor(Math.random() * 5)
+          : 6 + Math.floor(Math.random() * 5);
+        if (mult > 1) rawDmg = Math.min(32, rawDmg + (mult - 1) * 4);
+
+        // Verifica se o defensor tem Escudo ativo
+        let absorbedByShield = false;
+        if (isOne && duelRpgState.shield2Charges > 0 && !isUltimate) {
+          duelRpgState.shield2Charges -= 1;
+          absorbedByShield = true;
+          rawDmg = 2;
+          if (duelRpgState.shield2Charges <= 0) els.shieldBubble2.hidden = true;
+        } else if (!isOne && duelRpgState.shield1Charges > 0 && !isUltimate) {
+          duelRpgState.shield1Charges -= 1;
+          absorbedByShield = true;
+          rawDmg = 2;
+          if (duelRpgState.shield1Charges <= 0) els.shieldBubble1.hidden = true;
+        }
+
         if (isOne) {
-          duelRpgState.comboDmg1 += dmg;
-          duelRpgState.hp2 = Math.max(12, duelRpgState.hp2 - dmg);
+          duelRpgState.comboDmg1 += rawDmg;
+          duelRpgState.hp2 = Math.max(10, duelRpgState.hp2 - rawDmg);
         } else {
-          duelRpgState.comboDmg2 += dmg;
-          duelRpgState.hp1 = Math.max(12, duelRpgState.hp1 - dmg);
+          duelRpgState.comboDmg2 += rawDmg;
+          duelRpgState.hp1 = Math.max(10, duelRpgState.hp1 - rawDmg);
         }
 
         els.duelActionCallout.classList.remove("is-popping");
         void els.duelActionCallout.offsetWidth;
-        els.duelActionCallout.textContent = isVoteSuper
-          ? "🔥 SUPER VOTO (" + (voterName || "Chat") + ")! " + attacker.petName.toUpperCase() + " USOU " + chosenSkill.toUpperCase() + "!"
-          : "⚡ " + attacker.petName.toUpperCase() + " USOU: " + chosenSkill.toUpperCase() + "!";
+        if (isUltimate) {
+          els.duelActionCallout.textContent =
+            "🌟 GOLPE SUPREMO DE FOFURA! " + attacker.petName.toUpperCase() + " LIBEROU 100% DE PODER!";
+        } else if (isCrit) {
+          els.duelActionCallout.textContent =
+            "💥 CRÍTICO 2X DO SITE (" + (voterName || "Site") + ")! " + attacker.petName.toUpperCase() + " USOU " + chosenSkill.toUpperCase() + "!";
+        } else if (isVote) {
+          els.duelActionCallout.textContent =
+            "🔥 VOTO DE " + (voterName || "Chat").toUpperCase() + "! " + attacker.petName.toUpperCase() + " USOU " + chosenSkill.toUpperCase() + "!";
+        } else {
+          els.duelActionCallout.textContent =
+            "⚡ " + attacker.petName.toUpperCase() + " USOU: " + chosenSkill.toUpperCase() + "!";
+        }
         els.duelActionCallout.classList.add("is-popping");
 
-        atkSprite.classList.remove("is-attacking", "is-hit");
-        void atkSprite.offsetWidth;
-        atkSprite.classList.add("is-attacking");
-        playArcadeAttackSfx(false);
+        atkRig.classList.remove("is-attacking", "is-hit");
+        void atkRig.offsetWidth;
+        atkRig.classList.add("is-attacking");
+        playArcadeAttackSfx(isUltimate ? "super" : false);
 
+        capFxLayerDomNodes();
         const proj = document.createElement("div");
-        proj.className = "sf-projectile " + (isOne ? "sf-projectile--from-1" : "sf-projectile--from-2");
-        proj.textContent = pickProjectileEmojis(chosenSkill);
+        proj.className =
+          "sf-projectile " +
+          (isOne ? "sf-projectile--from-1" : "sf-projectile--from-2") +
+          (isUltimate ? " sf-projectile--ultimate" : isCrit ? " sf-projectile--crit" : "");
+        proj.textContent = isUltimate ? "🌟👑💥✨" : pickProjectileEmojis(chosenSkill);
         els.duelFxLayer.appendChild(proj);
+
+        syncSuperAndComebackUi();
+
+        // Se atingiu 100% de Super Meter, dispara automaticamente o Golpe Supremo na sequência!
+        if (!isUltimate) {
+          if (isOne && duelRpgState.super1 >= 100) {
+            duelRpgState.super1 = 0;
+            syncSuperAndComebackUi();
+            enqueueDuelAttackEvent({ slot: "1", kind: "ultimate", name: attacker.petName });
+          } else if (!isOne && duelRpgState.super2 >= 100) {
+            duelRpgState.super2 = 0;
+            syncSuperAndComebackUi();
+            enqueueDuelAttackEvent({ slot: "2", kind: "ultimate", name: attacker.petName });
+          }
+        }
 
         setTimeout(function () {
           if (proj.parentNode) proj.parentNode.removeChild(proj);
-          atkSprite.classList.remove("is-attacking");
+          atkRig.classList.remove("is-attacking");
           if (state.activeGameMode !== "duel") return;
 
-          defSprite.classList.remove("is-hit");
-          void defSprite.offsetWidth;
-          defSprite.classList.add("is-hit");
-          playArcadeAttackSfx(true);
+          defRig.classList.remove("is-hit");
+          defCard.classList.remove("is-hit-flash");
+          void defRig.offsetWidth;
+          defRig.classList.add("is-hit");
+          defCard.classList.add("is-hit-flash");
+          if (isCrit || isUltimate) {
+            triggerArenaScreenShake();
+            playArcadeAttackSfx("crit");
+          } else {
+            playArcadeAttackSfx("impact");
+          }
 
-          els.duelHealth1.style.width = duelRpgState.hp1 + "%";
-          els.duelHealth2.style.width = duelRpgState.hp2 + "%";
+          syncHealthBarsWithTrail();
+          syncSuperAndComebackUi();
 
+          capFxLayerDomNodes();
           const pop = document.createElement("div");
-          pop.className = "sf-dmg-popup " + (isOne ? "sf-dmg-popup--2" : "sf-dmg-popup--1");
-          pop.textContent = (isVoteSuper ? "💥 SUPER -" : "💥 -") + (dmg * 10) + " HP!";
+          pop.className =
+            "sf-dmg-popup " +
+            (isOne ? "sf-dmg-popup--2" : "sf-dmg-popup--1") +
+            (isCrit || isUltimate ? " sf-dmg-popup--crit" : "");
+          pop.textContent = absorbedByShield
+            ? "🛡️ ESCUDO BLOQUEOU!"
+            : isUltimate
+            ? "🌟 SUPREMO -" + (rawDmg * 10) + "!"
+            : isCrit
+            ? "💥 CRÍTICO 2X -" + (rawDmg * 10) + "!"
+            : "⚡ -" + (rawDmg * 10) + "!";
           els.duelFxLayer.appendChild(pop);
+
           setTimeout(function () {
             if (pop.parentNode) pop.parentNode.removeChild(pop);
-            defSprite.classList.remove("is-hit");
-          }, 980);
-        }, 470);
+            defRig.classList.remove("is-hit");
+            defCard.classList.remove("is-hit-flash");
+          }, 880);
+        }, 440);
       }
 
       function updateDuelScoresUi(votesObj, recentVoters, raceProgressRatio) {
@@ -1442,24 +1937,38 @@
         const total = v1 + v2;
         const pct1 = total > 0 ? Math.round((v1 / total) * 100) : 50;
         const pct2 = total > 0 ? 100 - pct1 : 50;
-        els.duelScore1.textContent = pct1 + "% • " + v1;
-        els.duelScore2.textContent = pct2 + "% • " + v2;
+        els.duelScore1.textContent = pct1 + "% • " + v1 + (v1 === 1 ? " voto" : " votos");
+        els.duelScore2.textContent = pct2 + "% • " + v2 + (v2 === 1 ? " voto" : " votos");
 
-        // Dispara Super Golpe imediato a cada voto novo vindo do Chat ou do Celular!
-        const lastVoter =
-          Array.isArray(recentVoters) && recentVoters.length > 0
-            ? recentVoters[recentVoters.length - 1].name
-            : "Chat";
+        // Enfileira cada novo evento de voto sem engasgar o OBS!
+        if (Array.isArray(recentVoters) && recentVoters.length > 0) {
+          recentVoters.forEach(function (rv, idx) {
+            const evKey = (rv.ts ? String(rv.ts) : "idx" + idx) + ":" + rv.name + ":" + rv.choice;
+            if (!duelRpgState.seenEventKeys.has(evKey)) {
+              duelRpgState.seenEventKeys.add(evKey);
+              enqueueDuelAttackEvent({
+                slot: String(rv.choice) === "2" ? "2" : "1",
+                kind: rv.kind || "chat",
+                name: rv.name || "Chat"
+              });
+            }
+          });
+        }
+
         if (v1 > duelRpgState.prevVotes1) {
+          if (!Array.isArray(recentVoters) || recentVoters.length === 0) {
+            enqueueDuelAttackEvent({ slot: "1", kind: "chat", name: "Chat" });
+          }
           duelRpgState.prevVotes1 = v1;
-          fireRpgSpecialPower("1", true, lastVoter);
         }
         if (v2 > duelRpgState.prevVotes2) {
+          if (!Array.isArray(recentVoters) || recentVoters.length === 0) {
+            enqueueDuelAttackEvent({ slot: "2", kind: "chat", name: "Chat" });
+          }
           duelRpgState.prevVotes2 = v2;
-          fireRpgSpecialPower("2", true, lastVoter);
         }
 
-        // Posição dinâmica dos 2 pets na Pista de Corrida (avança com o tempo + vantagem de votos/combos!)
+        // Posição dinâmica dos 2 pets na Pista de Corrida
         const baseProg = typeof raceProgressRatio === "number" ? Math.max(0, Math.min(1, raceProgressRatio)) : 0.15;
         const comboDiff = duelRpgState.comboDmg1 - duelRpgState.comboDmg2;
         const lead1 = total > 0 ? ((pct1 - 50) / 50) * 18 : Math.max(-10, Math.min(10, comboDiff * 0.35));
@@ -1469,10 +1978,12 @@
         els.duelRacer1.style.left = pos1.toFixed(1) + "%";
         els.duelRacer2.style.left = pos2.toFixed(1) + "%";
 
-        if (Array.isArray(recentVoters) && recentVoters.length > 0) {
+        if (Array.isArray(recentVoters) && recentVoters.length > 0 && duelRpgState.pet1 && duelRpgState.pet2) {
           const last = recentVoters[recentVoters.length - 1];
+          const chosenName = String(last.choice) === "2" ? duelRpgState.pet2.petName : duelRpgState.pet1.petName;
+          const tagPrefix = last.kind === "crit2x" ? "💥 CRÍTICO 2X!" : last.kind === "shield" ? "🛡️ ESCUDO!" : "🔥 VOTO!";
           els.duelVoterFeed.textContent =
-            "🔥 SUPER GOLPE! " + last.name + " votou no Lutador " + last.choice + "! Digite 1 ou 2 no chat!";
+            tagPrefix + " " + last.name + " votou em " + chosenName + " (#" + last.choice + ")!";
         }
       }
 
@@ -1491,7 +2002,7 @@
         const pet1 = pair.pet1;
         const pet2 = pair.pet2;
         const useVideoClips = pair.useVideoClips;
-        const durationSec = useVideoClips ? 40 : 36;
+        const durationSec = useVideoClips ? 40 : 38;
         const roundId = "duel_" + Date.now();
         const themeTitle = state.settings.duelThemeTitle || "⚔️ Duelo de Fofuras";
 
@@ -1510,14 +2021,31 @@
           preloadPhoto(sprite2Src)
         ]);
 
+        const tierBefore1 = Live.getFighterEvolutionTier(getPetWinsFromLeaderboard(pet1));
+        const tierBefore2 = Live.getFighterEvolutionTier(getPetWinsFromLeaderboard(pet2));
+
         duelRpgState = {
+          roundId: roundId,
           hp1: 100,
           hp2: 100,
+          super1: 0,
+          super2: 0,
+          shield1Charges: 0,
+          shield2Charges: 0,
+          comboCount1: 0,
+          comboCount2: 0,
+          lastHitMs1: 0,
+          lastHitMs2: 0,
           comboDmg1: 0,
           comboDmg2: 0,
           prevVotes1: 0,
           prevVotes2: 0,
+          seenEventKeys: new Set(),
+          attackQueue: [],
+          forceFinishNow: null,
           turnToggle: Math.random() < 0.5 ? 1 : 2,
+          tierBefore1: tierBefore1,
+          tierBefore2: tierBefore2,
           pet1: pet1,
           pet2: pet2
         };
@@ -1532,31 +2060,65 @@
 
         els.duelStageBg.src = worldStage.src;
         els.duelStageChip.textContent = "✈️ ARENA: " + worldStage.label;
+        if (pair.isKingDefending && state.currentKing && state.currentKing.streak >= 1) {
+          els.duelKingPill.textContent =
+            "👑 REI DA ARENA: " + pet1.petName.toUpperCase() + " (" + state.currentKing.streak + " VIT SEGUIDAS)";
+          els.duelKingPill.hidden = false;
+        } else {
+          els.duelKingPill.hidden = true;
+        }
         els.duelThemePill.textContent = themeTitle + (useVideoClips ? " (15s + 15s)" : "");
-        els.duelHudName1.textContent = "1P • " + pet1.petName;
-        els.duelHudName2.textContent = pet2.petName + " • 2P";
-        els.duelHealth1.style.width = "100%";
-        els.duelHealth2.style.width = "100%";
+        els.duelHudName1.textContent = "1P • " + pet1.petName + " (" + tierBefore1.beltName + ")";
+        els.duelHudName2.textContent = "(" + tierBefore2.beltName + ") " + pet2.petName + " • 2P";
+
+        // Reseta barras instantaneamente sem atraso residual da rodada anterior
+        els.duelTrail1.style.transition = "none";
+        els.duelTrail2.style.transition = "none";
+        syncHealthBarsWithTrail();
+        void els.duelTrail1.offsetWidth;
+        els.duelTrail1.style.transition = "";
+        els.duelTrail2.style.transition = "";
+        syncSuperAndComebackUi();
         els.duelTimerBadge.textContent = String(durationSec);
 
         els.duelFighter1.className = "sf-portrait-card sf-portrait-card--1";
         els.duelFighter2.className = "sf-portrait-card sf-portrait-card--2";
         els.duelCrown1.hidden = true;
         els.duelCrown2.hidden = true;
-        els.duelCmd1.textContent = "VOTE 1";
-        els.duelCmd2.textContent = "VOTE 2";
+        els.comboBadge1.hidden = true;
+        els.comboBadge2.hidden = true;
+        els.shieldBubble1.hidden = true;
+        els.shieldBubble2.hidden = true;
+        els.duelCmd1.textContent = "1️⃣ DIGITE 1";
+        els.duelCmd2.textContent = "2️⃣ DIGITE 2";
+
+        // CHAMADAS GIGANTES EXPLICANDO EXATAMENTE QUAL NÚMERO DIGITAR PARA CADA CACHORRO!
+        const p1Upper = pet1.petName.toUpperCase();
+        const p2Upper = pet2.petName.toUpperCase();
+        els.duelVoteCall1.innerHTML = "⌨️ DIGITE <strong>1</strong> NO CHAT P/ VOTAR EM <strong>" + p1Upper + "</strong>!";
+        els.duelVoteCall2.innerHTML = "⌨️ DIGITE <strong>2</strong> NO CHAT P/ VOTAR EM <strong>" + p2Upper + "</strong>!";
+        els.howToLeft.textContent = "1️⃣ DIGITE 1 ➔ " + p1Upper;
+        els.howToRight.textContent = "2️⃣ DIGITE 2 ➔ " + p2Upper;
 
         els.duelFxLayer.innerHTML = "";
         els.duelKoSplash.hidden = true;
         els.duelActionCallout.textContent =
-          "🥊 ROUND 1 — FIGHT! " + pet1.petName.toUpperCase() + " VS " + pet2.petName.toUpperCase() + "!";
+          "🥊 DIGITE 1 PARA " + p1Upper + "  •  OU DIGITE 2 PARA " + p2Upper + "!";
         els.duelSprite1.src = sprite1Src;
         els.duelSprite2.src = sprite2Src;
+        els.warriorRig1.className = "sf-warrior-rig sf-warrior-rig--1";
+        els.warriorRig2.className = "sf-warrior-rig sf-warrior-rig--2";
         els.duelSprite1.className = "sf-sprite-img sf-sprite-img--1";
         els.duelSprite2.className =
           "sf-sprite-img sf-sprite-img--2" + (sprite1Src === sprite2Src ? " is-mirror-2p" : "");
 
-        // Sempre carrega foto estática limpa e ficha Street Fighter dos dois competidores
+        // Equipa Faixas, Quimonos, Capas e Brasão com a Foto Real de cada Guerreiro!
+        applyFighterBeltTierVisuals("1", pet1, tierBefore1.wins);
+        applyFighterBeltTierVisuals("2", pet2, tierBefore2.wins);
+        els.warriorCrestImg1.src = pet1.photoData;
+        els.warriorCrestImg2.src = pet2.photoData;
+
+        // Fotos Grandes dos 2 Cachorros + Ficha de Guerreiro
         els.duelBlur1.src = pet1.photoData;
         els.duelImg1.src = pet1.photoData;
         els.duelName1.textContent = "1 • " + pet1.petName;
@@ -1578,7 +2140,7 @@
         els.duelRacerTag2.textContent = "2 • " + pet2.petName;
 
         els.duelVoterFeed.textContent =
-          "💬 Digite 1 (" + pet1.petName + ") ou 2 (" + pet2.petName + ") no Chat ou em shihtzuz.com.br/live!";
+          "💬 Golpe 2x e Escudo no celular: shihtzuz.com.br/live";
         updateDuelScoresUi({ "1": 0, "2": 0 }, [], 0.04);
 
         els.petDetailsWrap.hidden = true;
@@ -1595,11 +2157,18 @@
         els.duelLayer.hidden = false;
         playBroadcastAlertChime("reaction");
 
-        // Se estiver no modo Desafio Vídeo 15s (ex: Obedecendo comandos / Passeando), roda 15s Pet 1 -> 15s Pet 2 -> 10s final!
-        // No modo padrão ("static"), mantém 100% fotos estáticas leves!
+        // Consumidor de fila (Vote Batching a 60 FPS — drena 1 golpe a cada 230ms sem travar o OBS!)
+        state.voteQueueTimer = setInterval(function () {
+          if (state.activeGameMode !== "duel" || duelRpgState.attackQueue.length === 0) return;
+          const nextAtk = duelRpgState.attackQueue.shift();
+          if (nextAtk) {
+            fireRpgSpecialPower(nextAtk.slot, nextAtk.kind, nextAtk.name, nextAtk.burstBonus || 1);
+          }
+        }, 230);
+
         if (useVideoClips) {
           els.duelFighter1.classList.add("is-spotlight");
-          els.duelCmd1.textContent = "▶️ VÍDEO 1 (15s) • VOTE 1";
+          els.duelCmd1.textContent = "▶️ VÍDEO 1 • DIGITE 1";
           els.duelImg1.hidden = true;
           els.duelVideo1.src = pet1.videoUrl;
           els.duelVideo1.muted = Boolean(pet1.videoMuted);
@@ -1617,10 +2186,10 @@
               els.duelVideo1.hidden = true;
               els.duelImg1.hidden = false;
               els.duelFighter1.classList.remove("is-spotlight");
-              els.duelCmd1.textContent = "DIGITE 1 NO CHAT";
+              els.duelCmd1.textContent = "1️⃣ DIGITE 1";
 
               els.duelFighter2.classList.add("is-spotlight");
-              els.duelCmd2.textContent = "▶️ VÍDEO 2 (15s) • VOTE 2";
+              els.duelCmd2.textContent = "▶️ VÍDEO 2 • DIGITE 2";
               els.duelImg2.hidden = true;
               els.duelVideo2.src = pet2.videoUrl;
               els.duelVideo2.muted = Boolean(pet2.videoMuted);
@@ -1640,8 +2209,8 @@
               els.duelVideo2.hidden = true;
               els.duelImg2.hidden = false;
               els.duelFighter2.classList.remove("is-spotlight");
-              els.duelCmd2.textContent = "DIGITE 2 NO CHAT";
-              els.duelVoterFeed.textContent = "🔥 ÚLTIMOS 10 SEGUNDOS! Quem fez melhor? Digite 1 ou 2!";
+              els.duelCmd2.textContent = "2️⃣ DIGITE 2";
+              els.duelVoterFeed.textContent = "🔥 ÚLTIMOS 10 SEGUNDOS! Digite 1 ou 2 agora!";
             }, 30000)
           );
         }
@@ -1649,28 +2218,43 @@
         state.slideStartMs = performance.now();
         state.activeSlideDurationSec = durationSec;
 
-        Live.startInteractiveRound(
-          {
-            roundId: roundId,
-            mode: "duel",
-            themeTitle: themeTitle,
-            durationSec: durationSec,
-            pet1: { id: pet1.id, petName: pet1.petName, tutorCity: pet1.tutorCity || "" },
-            pet2: { id: pet2.id, petName: pet2.petName, tutorCity: pet2.tutorCity || "" }
-          },
-          forcedByAdmin
-        )
-          .then(function (gs) {
-            if (gs && gs.ok && gs.leaderboard) renderLeaderboardDom(gs.leaderboard);
-          })
-          .catch(function () {});
+        const isSimMockRound = String(pet1.id || "").indexOf("sim_") === 0;
+        if (!isSimMockRound) {
+          Live.startInteractiveRound(
+            {
+              roundId: roundId,
+              mode: "duel",
+              themeTitle: themeTitle,
+              durationSec: durationSec,
+              pet1: {
+                id: pet1.id,
+                petName: pet1.petName,
+                tutorCity: pet1.tutorCity || "",
+                fighterBreed: pet1.fighterBreed || "Shih Tzu",
+                fighterWeight: pet1.fighterWeight || ""
+              },
+              pet2: {
+                id: pet2.id,
+                petName: pet2.petName,
+                tutorCity: pet2.tutorCity || "",
+                fighterBreed: pet2.fighterBreed || "Shih Tzu",
+                fighterWeight: pet2.fighterWeight || ""
+              }
+            },
+            forcedByAdmin
+          )
+            .then(function (gs) {
+              if (gs && gs.ok && gs.leaderboard) renderLeaderboardDom(gs.leaderboard, gs.currentKing);
+            })
+            .catch(function () {});
+        }
 
         if (globalTtsEnabled && !isPlayingAlert && !useVideoClips) {
           speakPortugueseText(
             themeTitle.replace(/[^\p{L}\p{N}\s,!?-]/gu, "") +
-              "! Digite 1 no chat para " +
+              "! Digite 1 no chat para votar em " +
               pet1.petName +
-              ", ou digite 2 para " +
+              ", ou digite 2 para votar em " +
               pet2.petName +
               "!"
           );
@@ -1678,112 +2262,161 @@
 
         const startedMs = Date.now();
         let latestVotes = { "1": 0, "2": 0 };
+        let roundConcluded = false;
 
-        // Combate RPG automático: os 2 bonequinhos trocam poderes na arena a cada 3.6 segundos!
-        for (let atkMs = 2200; atkMs <= (durationSec - 3) * 1000; atkMs += 3600) {
+        // Combate RPG automático: os 2 guerreiros trocam golpes na arena a cada 3.5 segundos
+        for (let atkMs = 2200; atkMs <= (durationSec - 3) * 1000; atkMs += 3500) {
           state.gamePhaseTimers.push(
             setTimeout(function () {
-              if (state.activeGameMode !== "duel") return;
+              if (state.activeGameMode !== "duel" || roundConcluded) return;
+              if (duelRpgState.attackQueue.length > 0) return;
               const slot = duelRpgState.turnToggle === 1 ? "1" : "2";
               duelRpgState.turnToggle = duelRpgState.turnToggle === 1 ? 2 : 1;
-              fireRpgSpecialPower(slot, false, "");
+              enqueueDuelAttackEvent({ slot: slot, kind: "auto", name: "" });
             }, atkMs)
           );
         }
 
         state.gamePollTimer = setInterval(async function () {
-          if (state.activeGameMode !== "duel") return;
+          if (state.activeGameMode !== "duel" || roundConcluded) return;
           const elapsedSec = (Date.now() - startedMs) / 1000;
           const remSec = Math.max(0, durationSec - Math.floor(elapsedSec));
           const progRatio = Math.min(1, elapsedSec / durationSec);
           els.duelTimerBadge.textContent = String(remSec);
+          if (remSec <= 8) {
+            els.duelTimerBadge.classList.add("is-urgent");
+          } else {
+            els.duelTimerBadge.classList.remove("is-urgent");
+          }
           updateDuelScoresUi(latestVotes, null, progRatio);
+          if (isSimMockRound) return;
           try {
             const gs = await Live.fetchGameState();
             if (gs && gs.ok) {
-              if (gs.leaderboard) renderLeaderboardDom(gs.leaderboard);
+              if (gs.leaderboard) renderLeaderboardDom(gs.leaderboard, gs.currentKing);
               if (gs.round && gs.round.roundId === roundId && gs.round.votes) {
                 latestVotes = gs.round.votes;
                 updateDuelScoresUi(gs.round.votes, gs.round.recentVoters, progRatio);
               }
             }
           } catch (e) {}
-        }, 1400);
+        }, 1250);
 
-        // Encerramento e revelação do Campeão da Rodada
-        state.gamePhaseTimers.push(
-          setTimeout(async function () {
-            if (state.activeGameMode !== "duel") return;
-            if (state.gamePollTimer) {
-              clearInterval(state.gamePollTimer);
-              state.gamePollTimer = null;
-            }
-            if (duelRpgState.comboDmg1 === duelRpgState.comboDmg2) {
-              duelRpgState.comboDmg1 += 5;
-            }
-            const preComboSlot = duelRpgState.comboDmg1 > duelRpgState.comboDmg2 ? "1" : "2";
+        async function concludeCurrentDuelRound() {
+          if (state.activeGameMode !== "duel" || roundConcluded) return;
+          roundConcluded = true;
+          els.duelTimerBadge.classList.remove("is-urgent");
+          if (state.gamePollTimer) {
+            clearInterval(state.gamePollTimer);
+            state.gamePollTimer = null;
+          }
+          if (state.voteQueueTimer) {
+            clearInterval(state.voteQueueTimer);
+            state.voteQueueTimer = null;
+          }
+          duelRpgState.attackQueue = [];
 
+          if (duelRpgState.comboDmg1 === duelRpgState.comboDmg2) {
+            duelRpgState.comboDmg1 += 5;
+          }
+          const preComboSlot = duelRpgState.comboDmg1 > duelRpgState.comboDmg2 ? "1" : "2";
+
+          if (!isSimMockRound) {
             try {
               const fin = await Live.finishInteractiveRound(roundId, preComboSlot);
               if (fin && fin.ok) {
-                if (fin.leaderboard) renderLeaderboardDom(fin.leaderboard);
+                if (fin.leaderboard) renderLeaderboardDom(fin.leaderboard, fin.currentKing);
                 if (fin.round && fin.round.votes) {
                   latestVotes = fin.round.votes;
                 }
               }
             } catch (e) {}
+          }
 
-            updateDuelScoresUi(latestVotes, null, 1);
-            const v1 = Number(latestVotes["1"]) || 0;
-            const v2 = Number(latestVotes["2"]) || 0;
-            els.duelTimerBadge.textContent = "KO";
-            spawnCelebrationBurst("paws", 20);
-            playBroadcastAlertChime("subscriber");
+          updateDuelScoresUi(latestVotes, null, 1);
+          const v1 = Number(latestVotes["1"]) || (isSimMockRound ? duelRpgState.prevVotes1 : 0);
+          const v2 = Number(latestVotes["2"]) || (isSimMockRound ? duelRpgState.prevVotes2 : 0);
+          els.duelTimerBadge.textContent = "KO";
+          spawnCelebrationBurst("paws", 20);
+          playBroadcastAlertChime("subscriber");
 
-            // Votos reais decidem sempre primeiro; se empatar (ex: 0x0 no piloto automático), desempata pelo Combo RPG!
-            let winnerSlot = v1 > v2 ? "1" : v2 > v1 ? "2" : "";
-            let wonByCombo = false;
-            if (!winnerSlot) {
-              wonByCombo = true;
-              winnerSlot = preComboSlot;
-            }
+          let winnerSlot = v1 > v2 ? "1" : v2 > v1 ? "2" : "";
+          let wonByCombo = false;
+          if (!winnerSlot) {
+            wonByCombo = true;
+            winnerSlot = preComboSlot;
+          }
 
-            els.duelKoSplash.textContent = "K.O. DE FOFURA!";
-            els.duelKoSplash.hidden = false;
+          const winnerPet = winnerSlot === "1" ? pet1 : pet2;
+          const prevTier = winnerSlot === "1" ? duelRpgState.tierBefore1 : duelRpgState.tierBefore2;
+          if (typeof winnerPet._simWins === "number") {
+            winnerPet._simWins += 1;
+          }
+          const nextWins = Math.max(prevTier.wins + 1, getPetWinsFromLeaderboard(winnerPet));
+          const newTier = applyFighterBeltTierVisuals(winnerSlot, winnerPet, nextWins);
+          const promotedBelt = newTier.level > prevTier.level;
 
-            if (winnerSlot === "1") {
-              els.duelHealth2.style.width = "0%";
-              els.duelRacer1.style.left = "94%";
-              els.duelFighter1.classList.add("is-winner");
-              els.duelSprite1.classList.add("is-victory");
-              els.duelSprite2.classList.add("is-ko");
-              els.duelCrown1.textContent = "👑 VENCEDOR!";
-              els.duelCrown1.hidden = false;
-              els.duelActionCallout.textContent =
-                "🏆 " + pet1.petName.toUpperCase() + (wonByCombo ? " VENCEU NO COMBO RPG!" : " VENCEU A VOTAÇÃO DO PÚBLICO!");
-              els.duelVoterFeed.textContent =
-                "🏆 " + pet1.petName + " venceu a batalha na arena e subiu no Ranking!";
-            } else {
-              els.duelHealth1.style.width = "0%";
-              els.duelRacer2.style.left = "94%";
-              els.duelFighter2.classList.add("is-winner");
-              els.duelSprite2.classList.add("is-victory");
-              els.duelSprite1.classList.add("is-ko");
-              els.duelCrown2.textContent = "👑 VENCEDOR!";
-              els.duelCrown2.hidden = false;
-              els.duelActionCallout.textContent =
-                "🏆 " + pet2.petName.toUpperCase() + (wonByCombo ? " VENCEU NO COMBO RPG!" : " VENCEU A VOTAÇÃO DO PÚBLICO!");
-              els.duelVoterFeed.textContent =
-                "🏆 " + pet2.petName + " venceu a batalha na arena e subiu no Ranking!";
-            }
+          els.duelKoSplash.textContent = promotedBelt
+            ? "K.O.! ⬆️ EVOLUIU P/ " + newTier.beltName.toUpperCase() + "!"
+            : "K.O. DE FOFURA! 👑 " + winnerPet.petName.toUpperCase();
+          els.duelKoSplash.hidden = false;
 
-            state.gamePhaseTimers.push(
-              setTimeout(function () {
-                closeInteractiveStage();
+          if (winnerSlot === "1") {
+            duelRpgState.hp2 = 0;
+            syncHealthBarsWithTrail();
+            els.duelRacer1.style.left = "94%";
+            els.duelFighter1.classList.add("is-winner");
+            els.warriorRig1.classList.add("is-victory");
+            els.warriorRig2.classList.add("is-ko");
+            els.duelCrown1.textContent = promotedBelt ? "⬆️ " + newTier.beltName.toUpperCase() + "!" : "👑 CAMPEÃO!";
+            els.duelCrown1.hidden = false;
+          } else {
+            duelRpgState.hp1 = 0;
+            syncHealthBarsWithTrail();
+            els.duelRacer2.style.left = "94%";
+            els.duelFighter2.classList.add("is-winner");
+            els.warriorRig2.classList.add("is-victory");
+            els.warriorRig1.classList.add("is-ko");
+            els.duelCrown2.textContent = promotedBelt ? "⬆️ " + newTier.beltName.toUpperCase() + "!" : "👑 CAMPEÃO!";
+            els.duelCrown2.hidden = false;
+          }
+
+          els.duelActionCallout.textContent = promotedBelt
+            ? "🥋 PARABÉNS! " + winnerPet.petName.toUpperCase() + " SUBIU PARA " + newTier.emoji + " " + newTier.beltName.toUpperCase() + "!"
+            : "🏆 " + winnerPet.petName.toUpperCase() + (wonByCombo ? " VENCEU NO COMBO RPG!" : " VENCEU A VOTAÇÃO DA LIVE!");
+          els.duelVoterFeed.textContent =
+            "🏆 " + winnerPet.petName + " agora soma " + nextWins + (nextWins === 1 ? " vitória (" : " vitórias (") + newTier.beltName + ")!";
+
+          state.gamePhaseTimers.push(
+            setTimeout(function () {
+              closeInteractiveStage();
+              if (IS_SIM_MODE && state.approvedPets.length < 2) {
+                startDuelRound(true);
+              } else {
                 transitionToNext(true);
-              }, 6200)
-            );
-          }, durationSec * 1000)
+              }
+            }, 6400)
+          );
+        }
+
+        duelRpgState.forceFinishNow = concludeCurrentDuelRound;
+        duelRpgState.simAddVote = function (slotStr, kindStr) {
+          const s = String(slotStr) === "2" ? "2" : "1";
+          const w = kindStr === "crit2x" ? 2 : 1;
+          latestVotes[s] = (Number(latestVotes[s]) || 0) + w;
+          if (s === "1") duelRpgState.prevVotes1 = latestVotes["1"];
+          else duelRpgState.prevVotes2 = latestVotes["2"];
+          enqueueDuelAttackEvent({
+            slot: s,
+            kind: kindStr || "chat",
+            name: kindStr === "crit2x" ? "Arcade Site" : "Simulador"
+          });
+          updateDuelScoresUi(latestVotes, null, 0.5);
+        };
+
+        // Encerramento oficial pelo cronômetro
+        state.gamePhaseTimers.push(
+          setTimeout(concludeCurrentDuelRound, durationSec * 1000)
         );
 
         return true;
@@ -1961,6 +2594,10 @@
         if (state.isTransitioning || state.activeGameMode) return;
 
         if (state.approvedPets.length === 0) {
+          if (IS_SIM_MODE) {
+            startDuelRound(true);
+            return;
+          }
           stopActiveVideoElements();
           state.currentPet = null;
           state.currentSig = null;
@@ -2474,6 +3111,56 @@
         alertQueue.push(newAlert);
         processAlertQueue();
       });
+
+      /* ======================================================================
+         MODO SIMULADOR DE VOTOS EMBUTIDO (?sim=1)
+         ====================================================================== */
+      if (IS_SIM_MODE && els.simToolbar) {
+        els.simToolbar.hidden = false;
+        els.simToolbar.addEventListener("click", async function (ev) {
+          const btn = ev.target.closest("[data-sim-act]");
+          if (!btn) return;
+          const act = btn.getAttribute("data-sim-act");
+          if (act === "aspect") {
+            document.documentElement.classList.toggle("is-vertical-9x16");
+            fitStageToViewport();
+            return;
+          }
+          if (state.activeGameMode !== "duel") {
+            await startDuelRound(true);
+          }
+          if (act === "chat1" && duelRpgState.simAddVote) duelRpgState.simAddVote("1", "chat");
+          else if (act === "chat2" && duelRpgState.simAddVote) duelRpgState.simAddVote("2", "chat");
+          else if (act === "crit1" && duelRpgState.simAddVote) duelRpgState.simAddVote("1", "crit2x");
+          else if (act === "crit2" && duelRpgState.simAddVote) duelRpgState.simAddVote("2", "crit2x");
+          else if (act === "shield1") activateFighterShield("1", "Simulador");
+          else if (act === "super1") {
+            duelRpgState.super1 = 100;
+            syncSuperAndComebackUi();
+            duelRpgState.super1 = 0;
+            syncSuperAndComebackUi();
+            enqueueDuelAttackEvent({ slot: "1", kind: "ultimate", name: "Simulador" });
+          } else if (act === "beltup" && duelRpgState.pet1) {
+            const curW = getPetWinsFromLeaderboard(duelRpgState.pet1);
+            const curT = Live.getFighterEvolutionTier(curW);
+            const nextW = curT.nextWins ? curT.nextWins : 0;
+            duelRpgState.pet1._simWins = nextW;
+            const nt = applyFighterBeltTierVisuals("1", duelRpgState.pet1, nextW);
+            els.duelHudName1.textContent = "1P • " + duelRpgState.pet1.petName + " (" + nt.beltName + ")";
+            els.duelActionCallout.textContent =
+              "🥋 " + duelRpgState.pet1.petName.toUpperCase() + " EVOLUIU: " + nt.emoji + " " + nt.beltName.toUpperCase() + " (" + nt.gearLabel.toUpperCase() + ")!";
+          } else if (act === "burst" && duelRpgState.simAddVote) {
+            for (let k = 0; k < 30; k++) {
+              duelRpgState.simAddVote(k % 2 === 0 ? "1" : "2", k % 5 === 0 ? "crit2x" : "chat");
+            }
+          } else if (act === "ko" && duelRpgState.forceFinishNow) {
+            duelRpgState.forceFinishNow();
+          }
+        });
+        setTimeout(function () {
+          if (!state.activeGameMode) startDuelRound(true);
+        }, 900);
+      }
     })();
   </script>
 </body>

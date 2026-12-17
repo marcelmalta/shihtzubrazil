@@ -2776,17 +2776,31 @@
 
   async function castInteractiveVote(voteInput) {
     const choice = String(voteInput.choice || "").trim().toUpperCase();
+    const powerKind = String(voteInput.powerKind || "").trim().toLowerCase();
     if (!isFirebaseConfigured()) {
       const cur = readDemoGameState();
       if (!cur.round || cur.round.finished) throw new Error("A rodada já encerrou.");
-      cur.round.votes[choice] = (Number(cur.round.votes[choice]) || 0) + 1;
+      const isCrit = cur.round.mode === "duel" && powerKind === "crit2x";
+      const weight = isCrit ? 2 : 1;
+      cur.round.votes[choice] = (Number(cur.round.votes[choice]) || 0) + weight;
       cur.round.recentVoters = (cur.round.recentVoters || []).concat([
-        { name: voteInput.chatAuthorName || voteInput.voterName || "Inscrito", choice: choice }
-      ]).slice(-6);
+        {
+          name: voteInput.chatAuthorName || voteInput.voterName || "Inscrito",
+          choice: choice,
+          kind: powerKind || "chat",
+          weight: weight,
+          ts: Date.now()
+        }
+      ]).slice(-10);
       if (cur.round.mode === "quiz" && !cur.round.firstCorrectAuthor && choice === cur.round.answer) {
         cur.round.firstCorrectAuthor = voteInput.chatAuthorName || "Inscrito";
       }
-      return writeDemoGameState(cur);
+      return Object.assign(writeDemoGameState(cur), {
+        votedChoice: choice,
+        powerKind: powerKind || "chat",
+        powerWeight: weight,
+        cooldownSec: 15
+      });
     }
 
     const headers = { "Content-Type": "application/json" };
@@ -2802,6 +2816,7 @@
       body: JSON.stringify({
         roundId: voteInput.roundId || "",
         choice: choice,
+        powerKind: powerKind,
         deviceToken: getVoterDeviceToken(),
         voterName: sanitizeText(voteInput.voterName || "", 22),
         chatAuthorId: voteInput.chatAuthorId || "",
@@ -2823,7 +2838,36 @@
         if (cur.round.mode === "duel") {
           const v1 = Number(cur.round.votes["1"]) || 0;
           const v2 = Number(cur.round.votes["2"]) || 0;
-          cur.round.winnerSlot = v1 > v2 ? "1" : v2 > v1 ? "2" : (comboWinnerSlot || "tie");
+          const winSlot = v1 > v2 ? "1" : v2 > v1 ? "2" : (comboWinnerSlot || "1");
+          cur.round.winnerSlot = winSlot;
+          const wPet = winSlot === "1" ? cur.round.pet1 : winSlot === "2" ? cur.round.pet2 : null;
+          if (wPet && wPet.id) {
+            const prevK = cur.currentKing;
+            cur.currentKing = {
+              petId: wPet.id,
+              petName: wPet.petName || "Pet",
+              tutorCity: wPet.tutorCity || "",
+              streak: prevK && prevK.petId === wPet.id ? (Number(prevK.streak) || 1) + 1 : 1
+            };
+            const lb = Array.isArray(cur.leaderboard) ? cur.leaderboard : [];
+            const idx = lb.findIndex(function (x) { return (x.petId || x.id) === wPet.id; });
+            if (idx >= 0) {
+              lb[idx].wins = (Number(lb[idx].wins) || 0) + 1;
+              lb[idx].votes = (Number(lb[idx].votes) || 0) + (winSlot === "1" ? v1 : v2);
+            } else {
+              lb.push({
+                petId: wPet.id,
+                petName: wPet.petName || "Pet",
+                tutorCity: wPet.tutorCity || "",
+                wins: 1,
+                votes: winSlot === "1" ? v1 : v2
+              });
+            }
+            lb.sort(function (a, b) {
+              return (b.wins - a.wins) || (b.votes - a.votes);
+            });
+            cur.leaderboard = lb;
+          }
         }
       }
       return writeDemoGameState(cur);
@@ -2854,6 +2898,667 @@
       throw new Error((data && data.error) || "Erro ao zerar ranking.");
     }
     return data;
+  }
+
+  /* ==========================================================================
+     EVOLUÇÃO DE GUERREIROS RPG: GRADUAÇÃO DE FAIXAS, ROUPAS VETORIAIS & CARD VIRAL
+     ========================================================================== */
+  const FIGHTER_BELT_TIERS = [
+    {
+      level: 1,
+      key: "branca",
+      minWins: 0,
+      nextWins: 1,
+      emoji: "🥋",
+      beltName: "Faixa Branca",
+      title: "Aprendiz do Dojo",
+      gearLabel: "Bandana & Faixa Branca",
+      color: "#f8fafc",
+      stripe: "#cbd5e1",
+      border: "#94a3b8",
+      textOnBelt: "#0f172a",
+      glow: "rgba(248, 250, 252, 0.55)",
+      vestFill: "",
+      hasVest: false,
+      hasAura: false,
+      hasCape: false,
+      hasCrown: false
+    },
+    {
+      level: 2,
+      key: "amarela",
+      minWins: 1,
+      nextWins: 2,
+      emoji: "🟡",
+      beltName: "Faixa Amarela",
+      title: "Guerreiro Júnior",
+      gearLabel: "Bandana & Faixa Amarela",
+      color: "#fde047",
+      stripe: "#eab308",
+      border: "#ca8a04",
+      textOnBelt: "#14110e",
+      glow: "rgba(250, 204, 21, 0.75)",
+      vestFill: "",
+      hasVest: false,
+      hasAura: false,
+      hasCape: false,
+      hasCrown: false
+    },
+    {
+      level: 3,
+      key: "laranja",
+      minWins: 2,
+      nextWins: 4,
+      emoji: "🟠",
+      beltName: "Faixa Laranja",
+      title: "Combatente Valente",
+      gearLabel: "Colete Dojo & Faixa Laranja",
+      color: "#fb923c",
+      stripe: "#ea580c",
+      border: "#c2410c",
+      textOnBelt: "#14110e",
+      glow: "rgba(251, 146, 60, 0.78)",
+      vestFill: "#fff7ed",
+      hasVest: true,
+      hasAura: false,
+      hasCape: false,
+      hasCrown: false
+    },
+    {
+      level: 4,
+      key: "azul",
+      minWins: 4,
+      nextWins: 6,
+      emoji: "🔵",
+      beltName: "Faixa Azul",
+      title: "Campeão Técnico",
+      gearLabel: "Quimono Elite & Faixa Azul",
+      color: "#38bdf8",
+      stripe: "#0284c7",
+      border: "#0369a1",
+      textOnBelt: "#082f49",
+      glow: "rgba(56, 189, 248, 0.8)",
+      vestFill: "#e0f2fe",
+      hasVest: true,
+      hasAura: false,
+      hasCape: false,
+      hasCrown: false
+    },
+    {
+      level: 5,
+      key: "roxa",
+      minWins: 6,
+      nextWins: 9,
+      emoji: "🟣",
+      beltName: "Faixa Roxa",
+      title: "Veterano Épico",
+      gearLabel: "Quimono Épico & Faixa Roxa",
+      color: "#c084fc",
+      stripe: "#9333ea",
+      border: "#7e22ce",
+      textOnBelt: "#1e1b4b",
+      glow: "rgba(192, 132, 252, 0.84)",
+      vestFill: "#3b0764",
+      hasVest: true,
+      hasAura: true,
+      hasCape: false,
+      hasCrown: false
+    },
+    {
+      level: 6,
+      key: "marrom",
+      minWins: 9,
+      nextWins: 12,
+      emoji: "🟤",
+      beltName: "Faixa Marrom",
+      title: "Sensei da Arena",
+      gearLabel: "Armadura Dojo & Faixa Marrom",
+      color: "#b45309",
+      stripe: "#fde047",
+      border: "#78350f",
+      textOnBelt: "#fef3c7",
+      glow: "rgba(217, 119, 6, 0.85)",
+      vestFill: "#291d12",
+      hasVest: true,
+      hasAura: true,
+      hasCape: false,
+      hasCrown: false
+    },
+    {
+      level: 7,
+      key: "preta",
+      minWins: 12,
+      nextWins: 16,
+      emoji: "⚫",
+      beltName: "Faixa Preta",
+      title: "Mestre Faixa Preta",
+      gearLabel: "Quimono Mestre, Capa & Faixa Preta",
+      color: "#18181b",
+      stripe: "#facc15",
+      border: "#facc15",
+      textOnBelt: "#fde047",
+      glow: "rgba(250, 204, 21, 0.92)",
+      vestFill: "#14110e",
+      hasVest: true,
+      hasAura: true,
+      hasCape: true,
+      hasCrown: false
+    },
+    {
+      level: 8,
+      key: "lenda",
+      minWins: 16,
+      nextWins: null,
+      emoji: "👑",
+      beltName: "Faixa Coral & Ouro",
+      title: "Grão-Mestre Imortal",
+      gearLabel: "Coroa Real, Manto & Faixa Coral",
+      color: "#f59e0b",
+      stripe: "#dc2626",
+      border: "#fef08a",
+      textOnBelt: "#14110e",
+      glow: "rgba(253, 224, 71, 0.98)",
+      vestFill: "#451a03",
+      hasVest: true,
+      hasAura: true,
+      hasCape: true,
+      hasCrown: true
+    }
+  ];
+
+  function getFighterEvolutionTier(winsCount) {
+    const w = Math.max(0, Math.floor(Number(winsCount) || 0));
+    let current = FIGHTER_BELT_TIERS[0];
+    let nextTier = FIGHTER_BELT_TIERS[1];
+    for (let i = 0; i < FIGHTER_BELT_TIERS.length; i++) {
+      if (w >= FIGHTER_BELT_TIERS[i].minWins) {
+        current = FIGHTER_BELT_TIERS[i];
+        nextTier = FIGHTER_BELT_TIERS[i + 1] || null;
+      }
+    }
+    let progressPct = 100;
+    let winsToNext = 0;
+    if (nextTier) {
+      const span = Math.max(1, nextTier.minWins - current.minWins);
+      progressPct = Math.min(99, Math.max(8, Math.round(((w - current.minWins) / span) * 100)));
+      winsToNext = Math.max(1, nextTier.minWins - w);
+    }
+    return Object.assign({}, current, {
+      wins: w,
+      nextBeltName: nextTier ? nextTier.beltName : "",
+      nextBeltEmoji: nextTier ? nextTier.emoji : "👑",
+      winsToNext: winsToNext,
+      progressPct: progressPct
+    });
+  }
+
+  function buildWarriorGearSvg(tierInput, options) {
+    const t = tierInput && tierInput.beltName ? tierInput : getFighterEvolutionTier(Number(tierInput) || 0);
+    const opts = options || {};
+    const c = t.color || "#f8fafc";
+    const b = t.border || "#94a3b8";
+    const st = t.stripe || b;
+    const isCoral = t.key === "lenda";
+    const isBlack = t.key === "preta";
+
+    // Camadas vetoriais leves posicionadas sobre o guerreiro 2D (0 requests HTTP, 60 FPS)
+    let parts = [];
+
+    if (t.hasCape) {
+      const capeMain = isCoral ? "#dc2626" : "#991b1b";
+      const capeTrim = "#facc15";
+      parts.push(
+        '<path d="M58 106 C28 128 18 176 28 214 L76 204 C74 166 76 132 82 112 Z" fill="' +
+          capeMain +
+          '" stroke="' +
+          capeTrim +
+          '" stroke-width="3" opacity="0.92"/>'
+      );
+    }
+
+    if (t.hasVest) {
+      const vestBg = t.vestFill || "#fff7ed";
+      parts.push(
+        '<g opacity="0.93">' +
+          '<path d="M76 118 L104 146 L120 128 L136 146 L164 118 L172 166 L68 166 Z" fill="' +
+          vestBg +
+          '" stroke="' +
+          b +
+          '" stroke-width="3.2" stroke-linejoin="round"/>' +
+          '<path d="M88 118 L120 152 L152 118" fill="none" stroke="' +
+          c +
+          '" stroke-width="5" stroke-linecap="round"/>' +
+        "</g>"
+      );
+    }
+
+    // Faixa de Artes Marciais na Cintura + Nó Central + Pontas com Graus
+    parts.push(
+      '<g class="sf-svg-waist-belt">' +
+        '<rect x="68" y="157" width="104" height="15" rx="7.5" fill="' +
+        c +
+        '" stroke="' +
+        b +
+        '" stroke-width="2.8"/>' +
+        (isCoral
+          ? '<rect x="86" y="158.5" width="18" height="12" fill="#dc2626"/><rect x="136" y="158.5" width="18" height="12" fill="#dc2626"/>'
+          : "") +
+        '<path d="M114 164 L100 206 L114 209 L123 170 Z" fill="' +
+        c +
+        '" stroke="' +
+        b +
+        '" stroke-width="2.4"/>' +
+        '<path d="M126 164 L141 205 L127 209 L118 170 Z" fill="' +
+        c +
+        '" stroke="' +
+        b +
+        '" stroke-width="2.4"/>' +
+        (isBlack || isCoral || t.level >= 4
+          ? '<line x1="103" y1="196" x2="115" y2="198" stroke="' +
+            st +
+            '" stroke-width="3.5"/><line x1="126" y1="198" x2="138" y2="196" stroke="' +
+            st +
+            '" stroke-width="3.5"/>'
+          : "") +
+        '<rect x="110" y="154" width="20" height="20" rx="6" fill="' +
+        c +
+        '" stroke="' +
+        b +
+        '" stroke-width="3"/>' +
+      "</g>"
+    );
+
+    // Bandana de Guerreiro na Testa com Fitas Esvoaçantes
+    if (!opts.hideHeadband) {
+      parts.push(
+        '<g class="sf-svg-headband">' +
+          '<path d="M62 56 C40 48 24 58 18 74 C34 72 48 68 64 66 Z" fill="' +
+          c +
+          '" stroke="' +
+          b +
+          '" stroke-width="2.4"/>' +
+          '<path d="M60 63 C38 66 24 80 22 95 C37 89 49 80 64 72 Z" fill="' +
+          c +
+          '" stroke="' +
+          b +
+          '" stroke-width="2.4"/>' +
+          '<path d="M66 54 Q120 42 174 54 L172 68 Q120 57 68 68 Z" fill="' +
+          c +
+          '" stroke="' +
+          b +
+          '" stroke-width="2.8"/>' +
+          '<circle cx="120" cy="57" r="7.5" fill="' +
+          (isBlack ? "#facc15" : st) +
+          '" stroke="' +
+          b +
+          '" stroke-width="2"/>' +
+        "</g>"
+      );
+    }
+
+    if (t.hasCrown) {
+      parts.push(
+        '<g class="sf-svg-crown">' +
+          '<path d="M88 44 L95 16 L120 32 L145 16 L152 44 Z" fill="#fde047" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>' +
+          '<circle cx="95" cy="15" r="4" fill="#ef4444"/>' +
+          '<circle cx="120" cy="29" r="4.5" fill="#ef4444"/>' +
+          '<circle cx="145" cy="15" r="4" fill="#ef4444"/>' +
+        "</g>"
+      );
+    }
+
+    return (
+      '<svg viewBox="0 0 240 240" class="sf-warrior-gear-svg" aria-hidden="true" focusable="false">' +
+      parts.join("") +
+      "</svg>"
+    );
+  }
+
+  const sharedCoatCache = new Map();
+
+  function analyzeCoatPaletteShared(photoSrc) {
+    return new Promise(function (resolve) {
+      if (!photoSrc) {
+        resolve("dourado");
+        return;
+      }
+      const cacheKey = photoSrc.length > 140 ? photoSrc.slice(0, 140) + ":" + photoSrc.length : photoSrc;
+      if (sharedCoatCache.has(cacheKey)) {
+        resolve(sharedCoatCache.get(cacheKey));
+        return;
+      }
+      const img = new Image();
+      if (!/^data:/i.test(photoSrc)) {
+        img.crossOrigin = "anonymous";
+      }
+      const timer = setTimeout(function () {
+        resolve("dourado");
+      }, 1600);
+      img.onload = function () {
+        clearTimeout(timer);
+        try {
+          const cv = document.createElement("canvas");
+          cv.width = 48;
+          cv.height = 48;
+          const ctx = cv.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 48, 48);
+          const data = ctx.getImageData(0, 0, 48, 48).data;
+          let total = 0;
+          let jetBlack = 0;
+          let dark = 0;
+          let brightWhite = 0;
+          let warmTan = 0;
+          for (let y = 7; y <= 41; y++) {
+            for (let x = 9; x <= 39; x++) {
+              const idx = (y * 48 + x) * 4;
+              const r = data[idx];
+              const g = data[idx + 1];
+              const b = data[idx + 2];
+              const a = data[idx + 3];
+              if (a < 128) continue;
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (g > r * 1.09 && g > b * 1.13) continue;
+              if (b > r * 1.24 && b > g * 1.08 && luma > 92) continue;
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+              total += 1;
+              if (luma < 68 && sat < 0.36) jetBlack += 1;
+              if (luma < 82) dark += 1;
+              if (luma > 152 && sat < 0.3) brightWhite += 1;
+              if (r - b >= 28 && r > g && sat >= 0.23 && luma >= 65 && luma <= 212) warmTan += 1;
+            }
+          }
+          let coat = "dourado";
+          if (total >= 40) {
+            const jetR = jetBlack / total;
+            const darkR = dark / total;
+            const whiteR = brightWhite / total;
+            const warmR = warmTan / total;
+            if (darkR >= 0.44 && whiteR < 0.11 && warmR < 0.22) coat = "preto";
+            else if (whiteR >= 0.46 && jetR < 0.07 && warmR < 0.23) coat = "branco";
+            else if ((jetR >= 0.075 && whiteR >= 0.09) || (darkR >= 0.16 && whiteR >= 0.14 && warmR < darkR + whiteR)) coat = "pb";
+            else if (warmR >= 0.5 && whiteR < 0.1 && jetR < 0.06) coat = "caramelo_puro";
+          }
+          sharedCoatCache.set(cacheKey, coat);
+          resolve(coat);
+        } catch (e) {
+          resolve("dourado");
+        }
+      };
+      img.onerror = function () {
+        clearTimeout(timer);
+        resolve("dourado");
+      };
+      img.src = photoSrc;
+    });
+  }
+
+  async function resolvePetFighterSpriteAsync(pet, assetPrefix) {
+    const pfx = typeof assetPrefix === "string" ? assetPrefix : "./assets/fighters/";
+    if (pet && pet.customSpriteUrl) return pet.customSpriteUrl;
+    const b = String(((pet && pet.fighterBreed) || "") + " " + ((pet && pet.petName) || "")).toLowerCase();
+    if (b.indexOf("gat") >= 0) return pfx + "fighter-gato.webp";
+    if (
+      b.indexOf("caramelo") >= 0 ||
+      b.indexOf("vira-lata") >= 0 ||
+      b.indexOf("srd") >= 0 ||
+      b.indexOf("resgat") >= 0 ||
+      b.indexOf("salsicha") >= 0 ||
+      b.indexOf("golden") >= 0
+    ) {
+      return pfx + "fighter-caramelo.webp";
+    }
+    if (b.indexOf("pinscher") >= 0 || b.indexOf("pug") >= 0 || b.indexOf("bulldog") >= 0 || b.indexOf("outra") >= 0) {
+      return pfx + "fighter-guard.webp";
+    }
+    if (b.indexOf("preto e branco") >= 0 || b.indexOf("panda") >= 0 || b.indexOf("frajola") >= 0) {
+      return pfx + "fighter-shihtzu-pb.webp";
+    }
+    if (b.indexOf("branquinho") >= 0 || b.indexOf("neve") >= 0 || b.indexOf("maltês") >= 0 || b.indexOf("poodle") >= 0) {
+      return pfx + "fighter-shihtzu-branco.webp";
+    }
+    if (b.indexOf("pretinho") >= 0 || b.indexOf("escuro") >= 0) {
+      return pfx + "fighter-shihtzu-preto.webp";
+    }
+    const coat = await analyzeCoatPaletteShared(pet && pet.photoData);
+    if (coat === "pb") return pfx + "fighter-shihtzu-pb.webp";
+    if (coat === "branco") return pfx + "fighter-shihtzu-branco.webp";
+    if (coat === "preto") return pfx + "fighter-shihtzu-preto.webp";
+    return pfx + "fighter-shihtzu.webp";
+  }
+
+  function cropSquarePetPhotoDataUrl(sourceDataUrl, zoomVal, panXVal, panYVal, maxCharsOverride) {
+    return new Promise(function (resolve, reject) {
+      if (!sourceDataUrl) {
+        reject(new Error("Foto vazia."));
+        return;
+      }
+      const img = new Image();
+      if (!/^data:/i.test(sourceDataUrl)) img.crossOrigin = "anonymous";
+      img.onload = function () {
+        try {
+          const srcW = img.naturalWidth || img.width;
+          const srcH = img.naturalHeight || img.height;
+          const zoom = Math.max(1, Math.min(2.6, Number(zoomVal) || 1));
+          const panX = Math.max(-1, Math.min(1, Number(panXVal) || 0));
+          const panY = Math.max(-1, Math.min(1, Number(panYVal) || 0));
+
+          const minSide = Math.min(srcW, srcH);
+          const cropSide = minSide / zoom;
+          const maxShiftX = Math.max(0, (srcW - cropSide) / 2);
+          const maxShiftY = Math.max(0, (srcH - cropSide) / 2);
+          const cx = srcW / 2 + panX * maxShiftX;
+          const cy = srcH / 2 + panY * maxShiftY;
+          const sx = Math.max(0, Math.min(srcW - cropSide, cx - cropSide / 2));
+          const sy = Math.max(0, Math.min(srcH - cropSide, cy - cropSide / 2));
+
+          const charLimit = Math.max(140000, Number(maxCharsOverride) || 380000);
+          const outDim = 720;
+          const cv = document.createElement("canvas");
+          cv.width = outDim;
+          cv.height = outDim;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#14110e";
+          ctx.fillRect(0, 0, outDim, outDim);
+          ctx.drawImage(img, sx, sy, cropSide, cropSide, 0, 0, outDim, outDim);
+
+          const qs = [0.8, 0.72, 0.62, 0.52, 0.42];
+          for (let i = 0; i < qs.length; i++) {
+            let url = cv.toDataURL("image/webp", qs[i]);
+            let mime = "image/webp";
+            if (url.indexOf("data:image/webp") !== 0) {
+              url = cv.toDataURL("image/jpeg", qs[i]);
+              mime = "image/jpeg";
+            }
+            if (url.length <= charLimit) {
+              const approxKB = Math.max(1, Math.round(((url.length * 3) / 4) / 1024));
+              resolve({ dataUrl: url, width: outDim, height: outDim, sizeKB: approxKB, mimeType: mime });
+              return;
+            }
+          }
+          const fallbackUrl = cv.toDataURL("image/jpeg", 0.38);
+          resolve({
+            dataUrl: fallbackUrl,
+            width: outDim,
+            height: outDim,
+            sizeKB: Math.max(1, Math.round(((fallbackUrl.length * 3) / 4) / 1024)),
+            mimeType: "image/jpeg"
+          });
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        reject(new Error("Erro ao recortar foto do guerreiro."));
+      };
+      img.src = sourceDataUrl;
+    });
+  }
+
+  async function downloadWarriorShareCard(pet, stats) {
+    const st = stats || {};
+    const wins = Number(st.wins) || 0;
+    const votes = Number(st.votes) || 0;
+    const tier = getFighterEvolutionTier(wins);
+    const spritePrefix = st.assetPrefix || (window.location.pathname.indexOf("/live") >= 0 ? "./assets/fighters/" : "./live/assets/fighters/");
+    const spriteUrl = await resolvePetFighterSpriteAsync(pet, spritePrefix);
+
+    function loadCanvasImg(src) {
+      return new Promise(function (resolve) {
+        if (!src) return resolve(null);
+        const im = new Image();
+        if (!/^data:/i.test(src)) im.crossOrigin = "anonymous";
+        im.onload = function () { resolve(im); };
+        im.onerror = function () { resolve(null); };
+        im.src = src;
+      });
+    }
+
+    const loaded = await Promise.all([
+      loadCanvasImg(pet && pet.photoData),
+      loadCanvasImg(spriteUrl)
+    ]);
+    const petImg = loaded[0];
+    const spriteImg = loaded[1];
+
+    const cv = document.createElement("canvas");
+    cv.width = 1080;
+    cv.height = 1350;
+    const ctx = cv.getContext("2d");
+
+    // Fundo Arcade RPG Dourado/Escuro
+    const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    bgGrad.addColorStop(0, "#1d150e");
+    bgGrad.addColorStop(0.5, "#120d09");
+    bgGrad.addColorStop(1, "#271b10");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // Moldura externa na cor da Faixa do Pet
+    ctx.strokeStyle = tier.color === "#18181b" ? "#facc15" : tier.color;
+    ctx.lineWidth = 14;
+    ctx.strokeRect(32, 32, 1016, 1286);
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.38)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(52, 52, 976, 1246);
+
+    // Cabeçalho Oficial
+    ctx.fillStyle = "#fde047";
+    ctx.font = "900 34px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("⚔️ ARENA DUELO DE FOFURAS • CANAL SHIHTZU BRAZIL", 540, 118);
+
+    // Faixa de Graduação em destaque
+    ctx.fillStyle = tier.color;
+    ctx.fillRect(190, 146, 700, 66);
+    ctx.strokeStyle = tier.border;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(190, 146, 700, 66);
+    ctx.fillStyle = tier.textOnBelt;
+    ctx.font = "900 32px sans-serif";
+    ctx.fillText(tier.emoji + " NÍVEL " + tier.level + " • " + tier.beltName.toUpperCase() + " (" + tier.title.toUpperCase() + ")", 540, 190);
+
+    // Foto Real do Pet em Moldura Quadrada Grande
+    const frameX = 165;
+    const frameY = 244;
+    const frameS = 560;
+    ctx.fillStyle = "#0c0907";
+    ctx.fillRect(frameX, frameY, frameS, frameS);
+    if (petImg) {
+      const sw = petImg.naturalWidth || petImg.width;
+      const sh = petImg.naturalHeight || petImg.height;
+      const side = Math.min(sw, sh);
+      ctx.drawImage(petImg, (sw - side) / 2, (sh - side) / 2, side, side, frameX, frameY, frameS, frameS);
+    }
+    ctx.strokeStyle = tier.color === "#18181b" ? "#facc15" : tier.color;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(frameX, frameY, frameS, frameS);
+
+    // Bonequinho 2D RPG ao lado compondo o Guerreiro
+    if (spriteImg) {
+      ctx.drawImage(spriteImg, 640, 440, 355, 355);
+    }
+
+    // Nome e Cidade do Pet
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 66px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(String((pet && pet.petName) || "Guerreiro Pet").toUpperCase(), 540, 892);
+
+    ctx.fillStyle = "#e2d6c5";
+    ctx.font = "700 30px sans-serif";
+    const subMeta = [
+      (pet && pet.fighterBreed) || "Shih Tzu",
+      pet && pet.tutorCity ? "📍 " + pet.tutorCity : ""
+    ].filter(Boolean).join("  •  ");
+    ctx.fillText(subMeta, 540, 942);
+
+    // Placar de Vitórias e Votos
+    ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
+    ctx.fillRect(110, 976, 860, 92);
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.65)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(110, 976, 860, 92);
+    ctx.fillStyle = "#fef08a";
+    ctx.font = "900 38px sans-serif";
+    ctx.fillText("🏆 " + wins + (wins === 1 ? " VITÓRIA" : " VITÓRIAS") + "   •   ❤️ " + votes + " VOTOS NA LIVE", 540, 1035);
+
+    // Golpes Especiais
+    const sk1 = (pet && pet.fighterSkill1) || "🥰 Mordida de carinho";
+    const sk2 = (pet && pet.fighterSkill2) || "";
+    ctx.fillStyle = "#fde047";
+    ctx.font = "800 28px sans-serif";
+    ctx.fillText("⚡ GOLPES: " + sk1 + (sk2 ? "  |  " + sk2 : ""), 540, 1126);
+
+    // Rodapé Viral
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(90, 1178, 900, 92);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 33px sans-serif";
+    ctx.fillText("🔴 VOTE AO VIVO EM: SHIHTZUZ.COM.BR/LIVE", 540, 1236);
+
+    const safeSlug = String((pet && pet.petName) || "pet")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "pet";
+
+    return new Promise(function (resolve) {
+      cv.toBlob(async function (blob) {
+        if (!blob) {
+          resolve(false);
+          return;
+        }
+        const fileName = "guerreiro-" + safeSlug + "-" + tier.key + ".png";
+        try {
+          const file = new File([blob], fileName, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: (pet && pet.petName) + " — " + tier.beltName + " na Arena Shihtzuz!",
+              text:
+                "Olha o card de guerreiro do " +
+                ((pet && pet.petName) || "meu pet") +
+                " (" +
+                tier.beltName +
+                ") na Live do Canal ShihTzu Brazil! Entra lá pra torcer e votar: https://shihtzuz.com.br/live",
+              files: [file]
+            });
+            resolve(true);
+            return;
+          }
+        } catch (e) {}
+
+        const a = document.createElement("a");
+        const objUrl = URL.createObjectURL(blob);
+        a.href = objUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(objUrl); }, 2500);
+        resolve(true);
+      }, "image/png");
+    });
   }
 
   function formatTimeHHMM(ms) {
@@ -2922,6 +3627,12 @@
     castInteractiveVote: castInteractiveVote,
     finishInteractiveRound: finishInteractiveRound,
     resetInteractiveLeaderboard: resetInteractiveLeaderboard,
+    beltTiers: FIGHTER_BELT_TIERS,
+    getFighterEvolutionTier: getFighterEvolutionTier,
+    buildWarriorGearSvg: buildWarriorGearSvg,
+    resolvePetFighterSpriteAsync: resolvePetFighterSpriteAsync,
+    cropSquarePetPhotoDataUrl: cropSquarePetPhotoDataUrl,
+    downloadWarriorShareCard: downloadWarriorShareCard,
     renderQrSvg: renderQrSvg,
     formatTimeHHMM: formatTimeHHMM
   };

@@ -1018,15 +1018,83 @@
 
     .ranking-avatar-stage {
       position: relative;
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 14px;
       background: radial-gradient(circle at 50% 65%, rgba(253, 224, 71, 0.28) 0%, rgba(18, 15, 12, 0.9) 75%);
-      border: 1.5px solid rgba(253, 224, 71, 0.48);
+      border: 2px solid rgba(253, 224, 71, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    .ranking-warrior-rig {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: heroFighterBounce1 1.45s ease-in-out infinite;
+    }
+
+    .ranking-warrior-rig .ranking-sprite-img {
+      animation: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ranking-warrior-gear {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .ranking-warrior-gear svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ranking-belt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      border: 1.5px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .home-belt-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #fff7e6;
+      border: 1px solid #ead3a1;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .home-share-card-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #14110e;
+      background: linear-gradient(135deg, #fef08a, #f0c14b);
+      color: #14110e;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 900;
+      cursor: pointer;
     }
 
     .ranking-sprite-img {
@@ -1800,9 +1868,9 @@
     </a>
   </nav>
 
-  <script src="produtos.js?v=17"></script>
-  <script src="live/live-config.js?v=26"></script>
-  <script src="live/live-service.js?v=26"></script>
+  <script src="produtos.js?v=18"></script>
+  <script src="live/live-config.js?v=27"></script>
+  <script src="live/live-service.js?v=27"></script>
   <script>
     (function () {
       "use strict";
@@ -1815,7 +1883,8 @@
         approvedArenaPets: [],
         spriteCache: {},
         leaderboard: [],
-        votedRounds: {}
+        votedRounds: {},
+        voteCooldownByRound: {}
       };
 
       var els = {
@@ -2040,6 +2109,47 @@
           row.appendChild(im);
           row.appendChild(info);
           card.appendChild(row);
+
+          var petWinsCount = rEntry ? Math.max(0, Number(rEntry.wins) || 0) : 0;
+          var petVotesCount = rEntry ? Math.max(0, Number(rEntry.votes) || 0) : 0;
+          var petBelt = Live.getFighterEvolutionTier(petWinsCount);
+
+          var beltStrip = document.createElement("div");
+          beltStrip.className = "home-belt-strip";
+          var bPill = document.createElement("span");
+          bPill.className = "ranking-belt-chip";
+          bPill.style.background = petBelt.color;
+          bPill.style.color = petBelt.textOnBelt;
+          bPill.style.borderColor = petBelt.border;
+          bPill.textContent = petBelt.emoji + " Nv." + petBelt.level + " • " + petBelt.beltName;
+          var bNext = document.createElement("span");
+          bNext.style.color = "#6b563b";
+          bNext.textContent = petBelt.nextBeltName
+            ? "Próxima: " + petBelt.nextBeltEmoji + " " + petBelt.nextBeltName + " (falta" + (petBelt.winsToNext > 1 ? "m " : " ") + petBelt.winsToNext + "🏆)"
+            : "👑 Grão-Mestre Lendário!";
+          beltStrip.appendChild(bPill);
+          beltStrip.appendChild(bNext);
+          card.appendChild(beltStrip);
+
+          var shareBtn = document.createElement("button");
+          shareBtn.type = "button";
+          shareBtn.className = "home-share-card-btn";
+          shareBtn.textContent = "📲 Baixar Card Oficial do Guerreiro (" + petBelt.beltName + ")";
+          shareBtn.addEventListener("click", async function () {
+            var oldTx = shareBtn.textContent;
+            shareBtn.disabled = true;
+            shareBtn.textContent = "✨ Gerando Card Oficial em HD...";
+            try {
+              await Live.downloadWarriorShareCard(pet, {
+                wins: petWinsCount,
+                votes: petVotesCount,
+                assetPrefix: "./live/assets/fighters/"
+              });
+            } catch (e) {}
+            shareBtn.disabled = false;
+            shareBtn.textContent = oldTx;
+          });
+          card.appendChild(shareBtn);
 
           if (pet.status === "approved") {
             var en = Live.getPetDuelEnergyState(pet, now);
@@ -2344,6 +2454,7 @@
         els.homeRankingList.innerHTML = "";
 
         topList.forEach(function (item, idx) {
+          var tier = Live.getFighterEvolutionTier(item.wins);
           var card = document.createElement("div");
           card.className = "ranking-fighter-card" + (idx === 0 ? " ranking-fighter-card--1" : "");
 
@@ -2353,11 +2464,20 @@
 
           var avStage = document.createElement("div");
           avStage.className = "ranking-avatar-stage";
+          avStage.style.borderColor = tier.key === "preta" ? "#facc15" : tier.color;
+
+          var rig = document.createElement("div");
+          rig.className = "ranking-warrior-rig";
           var spImg = document.createElement("img");
           spImg.className = "ranking-sprite-img";
           spImg.src = sprites[idx];
-          spImg.alt = "Bonequinho RPG de " + item.petName;
-          avStage.appendChild(spImg);
+          spImg.alt = "Guerreiro RPG de " + item.petName;
+          var gearWrap = document.createElement("div");
+          gearWrap.className = "ranking-warrior-gear";
+          gearWrap.innerHTML = Live.buildWarriorGearSvg(tier);
+          rig.appendChild(spImg);
+          rig.appendChild(gearWrap);
+          avStage.appendChild(rig);
 
           if (item.photoData) {
             var realImg = document.createElement("img");
@@ -2376,6 +2496,14 @@
           nm.className = "ranking-pet-name";
           nm.textContent = item.petName;
           nameRow.appendChild(nm);
+
+          var beltTag = document.createElement("span");
+          beltTag.className = "ranking-belt-chip";
+          beltTag.style.background = tier.color;
+          beltTag.style.color = tier.textOnBelt;
+          beltTag.style.borderColor = tier.border;
+          beltTag.textContent = tier.emoji + " " + tier.beltName;
+          nameRow.appendChild(beltTag);
 
           if (item.tutorCity) {
             var ct = document.createElement("span");
@@ -2396,7 +2524,7 @@
           sc.textContent =
             item.wins > 0 || item.votes > 0
               ? "🏆 " + item.wins + " vit • ❤️ " + item.votes
-              : "⚔️ Na Arena";
+              : "🥋 Na Arena";
 
           card.appendChild(med);
           card.appendChild(avStage);
@@ -2427,26 +2555,31 @@
               "🔥 DUELO AGORA: " + r.pet1.petName + " vs " + r.pet2.petName;
             els.heroRoundTimerChip.textContent = "⏱️ " + rem + "s";
             var myVote = state.votedRounds[r.roundId] || "";
+            var cdRem = Math.max(0, Math.ceil(((state.voteCooldownByRound[r.roundId] || 0) - Date.now()) / 1000));
+            var cooling = cdRem > 0;
             els.heroQuickVoteRow.innerHTML = "";
             [
-              { k: "1", label: "1️⃣ Votar " + r.pet1.petName },
-              { k: "2", label: "2️⃣ Votar " + r.pet2.petName }
+              { k: "1", label: cooling ? "💥 2x " + r.pet1.petName + " (" + cdRem + "s)" : "💥 Golpe 2x " + r.pet1.petName },
+              { k: "2", label: cooling ? "💥 2x " + r.pet2.petName + " (" + cdRem + "s)" : "💥 Golpe 2x " + r.pet2.petName }
             ].forEach(function (opt) {
               var b = document.createElement("button");
               b.type = "button";
-              b.className = "hero-quick-vote-btn" + (myVote === opt.k ? " is-voted" : "");
-              b.disabled = Boolean(myVote);
+              b.className = "hero-quick-vote-btn" + (myVote === opt.k && cooling ? " is-voted" : "");
+              b.disabled = cooling;
               b.textContent = opt.label;
               b.addEventListener("click", async function () {
                 b.disabled = true;
                 try {
-                  await Live.castInteractiveVote({
+                  var res = await Live.castInteractiveVote({
                     roundId: r.roundId,
                     choice: opt.k,
+                    powerKind: "crit2x",
                     voterName: state.user ? String(state.user.displayName || "Portal").split(" ")[0] : "Portal"
                   });
+                  var cdSec = Number((res && res.cooldownSec) || 15);
                   state.votedRounds[r.roundId] = opt.k;
-                  els.heroVoteFeedback.textContent = "🔥 Super Golpe disparado para o lutador " + opt.k + " na tela da Live!";
+                  state.voteCooldownByRound[r.roundId] = Date.now() + cdSec * 1000;
+                  els.heroVoteFeedback.textContent = "💥 Golpe Crítico 2x disparado na tela da Live! Recarga: " + cdSec + "s.";
                   els.heroVoteFeedback.hidden = false;
                   pollPortalGameState();
                 } catch (e) {}

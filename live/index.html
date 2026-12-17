@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="live.css?v=26">
+  <link rel="stylesheet" href="live.css?v=27">
 </head>
 <body class="has-bottom-nav">
 
@@ -360,6 +360,50 @@
                 </button>
               </div>
             </div>
+
+            <!-- TRANSFORMAÇÃO DA FOTO EM GUERREIRO DO JOGO + RECORTE 1:1 + EVOLUÇÃO DE FAIXAS -->
+            <div id="warriorTransformBox" class="warrior-transform-box" hidden>
+              <div class="warrior-transform-head">
+                <h4 class="warrior-transform-title">⚔️ Seu Pet Transformado em Guerreiro da Arena!</h4>
+                <span class="warrior-transform-tag">🥋 Começa: Faixa Branca • Nv. 1</span>
+              </div>
+
+              <div class="warrior-transform-grid">
+                <div class="warrior-crop-panel">
+                  <div id="warriorCropWrap" class="warrior-crop-canvas-wrap" title="Arraste para centralizar o rostinho do pet">
+                    <canvas id="warriorCropCanvas" width="320" height="320"></canvas>
+                  </div>
+                  <div class="warrior-crop-controls">
+                    <span>🔍 Enquadre o rostinho (arraste ou dê zoom):</span>
+                    <div class="warrior-crop-slider-row">
+                      <input type="range" id="warriorZoomInput" min="1" max="2.2" step="0.05" value="1" aria-label="Zoom do rosto do pet">
+                      <button type="button" id="warriorCropResetBtn" class="warrior-crop-reset-btn">🔄 Centralizar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="warrior-preview-stage">
+                  <div class="warrior-preview-rig">
+                    <img id="warriorPreviewSprite" src="assets/fighters/fighter-shihtzu.webp" alt="Guerreiro 2D do seu pet">
+                    <div id="warriorPreviewGear" class="sf-warrior-gear-layer" aria-hidden="true"></div>
+                    <img id="warriorPreviewCrest" src="" alt="" class="warrior-preview-crest">
+                  </div>
+                  <div id="warriorPreviewName" class="warrior-preview-name">Seu Guerreiro Pet</div>
+                  <div id="warriorPreviewMoves" class="warrior-preview-moves">⚡ Mordida de carinho • Late alto</div>
+                </div>
+              </div>
+
+              <div class="belt-ladder-strip" aria-label="Evolução de faixas por vitórias">
+                <span class="belt-ladder-chip is-start">🥋 Branca (0🏆)</span>
+                <span class="belt-ladder-chip">🟡 Amarela (1🏆)</span>
+                <span class="belt-ladder-chip">🟠 Laranja (2🏆)</span>
+                <span class="belt-ladder-chip">🔵 Azul (4🏆)</span>
+                <span class="belt-ladder-chip">🟣 Roxa (6🏆)</span>
+                <span class="belt-ladder-chip">🟤 Marrom (9🏆)</span>
+                <span class="belt-ladder-chip">⚫ Preta (12🏆)</span>
+                <span class="belt-ladder-chip">👑 Coral &amp; Ouro (16+🏆)</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -621,8 +665,8 @@
     <p>Canal <strong>ShihTzu Brazil</strong> • <a href="../">🏠 Portal Inicial</a> • <a href="https://www.youtube.com/@shihtzuz/live" target="_blank" rel="noopener noreferrer" data-yt-live-link>▶️ Assistir Live no YouTube ↗</a> • <a href="../loja/">🛍️ Loja Pet em shihtzuz.com.br/loja ↗</a></p>
   </footer>
 
-  <script src="live-config.js?v=26"></script>
-  <script src="live-service.js?v=26"></script>
+  <script src="live-config.js?v=27"></script>
+  <script src="live-service.js?v=27"></script>
   <script>
     (function () {
       "use strict";
@@ -733,7 +777,17 @@
         photoSlotsTip: document.getElementById("photoSlotsTip"),
         duelFighterFichaBox: document.getElementById("duelFighterFichaBox"),
         vitrineCuriositiesBox: document.getElementById("vitrineCuriositiesBox"),
-        vitrineMessageGroup: document.getElementById("vitrineMessageGroup")
+        vitrineMessageGroup: document.getElementById("vitrineMessageGroup"),
+        warriorTransformBox: document.getElementById("warriorTransformBox"),
+        warriorCropWrap: document.getElementById("warriorCropWrap"),
+        warriorCropCanvas: document.getElementById("warriorCropCanvas"),
+        warriorZoomInput: document.getElementById("warriorZoomInput"),
+        warriorCropResetBtn: document.getElementById("warriorCropResetBtn"),
+        warriorPreviewSprite: document.getElementById("warriorPreviewSprite"),
+        warriorPreviewGear: document.getElementById("warriorPreviewGear"),
+        warriorPreviewCrest: document.getElementById("warriorPreviewCrest"),
+        warriorPreviewName: document.getElementById("warriorPreviewName"),
+        warriorPreviewMoves: document.getElementById("warriorPreviewMoves")
       };
 
       const initialPurposeParam = new URLSearchParams(window.location.search).get("modo");
@@ -754,6 +808,10 @@
         selectedPhotoAnim: "realeza",
         selectedFighterSkills: ["🥰 Mordida de carinho", "🔊 Late alto pra tudo"],
         compressedPhoto: null,
+        rawFirstPhotoDataUrl: "",
+        cropZoom: 1,
+        cropPanX: 0,
+        cropPanY: 0,
         selectedPhotoFiles: [],
         compressedPhotos: [],
         activePreviewPhotoIdx: 0,
@@ -955,13 +1013,17 @@
             );
           });
           const rankEntry = rankIdx >= 0 ? lb[rankIdx] : null;
+          const petWins = rankEntry ? Math.max(0, Number(rankEntry.wins) || 0) : 0;
+          const petVotes = rankEntry ? Math.max(0, Number(rankEntry.votes) || 0) : 0;
+          const beltTier = Live.getFighterEvolutionTier(petWins);
+
           const statsLine = document.createElement("div");
           statsLine.className = "tutor-pet-stats";
           statsLine.textContent = rankEntry
             ? "🏆 " +
-              (rankEntry.wins || 0) +
+              petWins +
               " vitória(s) • ❤️ " +
-              (rankEntry.votes || 0) +
+              petVotes +
               " votos • #" +
               (rankIdx + 1) +
               " no Ranking!"
@@ -972,6 +1034,45 @@
           top.appendChild(thumb);
           top.appendChild(meta);
           row.appendChild(top);
+
+          // Linha de Graduação de Faixa + Próxima Evolução
+          const beltRow = document.createElement("div");
+          beltRow.className = "tutor-belt-row";
+          const beltChip = document.createElement("span");
+          beltChip.className = "tutor-belt-badge";
+          beltChip.style.background = beltTier.color;
+          beltChip.style.color = beltTier.textOnBelt;
+          beltChip.style.borderColor = beltTier.border;
+          beltChip.textContent = beltTier.emoji + " Nv." + beltTier.level + " • " + beltTier.beltName;
+
+          const beltNext = document.createElement("span");
+          beltNext.className = "tutor-belt-next";
+          beltNext.textContent = beltTier.nextBeltName
+            ? "Próxima: " + beltTier.nextBeltEmoji + " " + beltTier.nextBeltName + " (falta" + (beltTier.winsToNext > 1 ? "m " : " ") + beltTier.winsToNext + "🏆)"
+            : "👑 Graduação Máxima Lendária!";
+          beltRow.appendChild(beltChip);
+          beltRow.appendChild(beltNext);
+          row.appendChild(beltRow);
+
+          const shareCardBtn = document.createElement("button");
+          shareCardBtn.type = "button";
+          shareCardBtn.className = "tutor-share-card-btn";
+          shareCardBtn.textContent = "📲 Baixar Card Oficial do Guerreiro (" + beltTier.beltName + ")";
+          shareCardBtn.addEventListener("click", async function () {
+            const oldLabel = shareCardBtn.textContent;
+            shareCardBtn.disabled = true;
+            shareCardBtn.textContent = "✨ Gerando Card Oficial em HD...";
+            try {
+              await Live.downloadWarriorShareCard(pet, {
+                wins: petWins,
+                votes: petVotes,
+                assetPrefix: "./assets/fighters/"
+              });
+            } catch (e) {}
+            shareCardBtn.disabled = false;
+            shareCardBtn.textContent = oldLabel;
+          });
+          row.appendChild(shareCardBtn);
 
           if (pet.status === "approved") {
             const energy = Live.getPetDuelEnergyState(pet, now);
@@ -1333,6 +1434,149 @@
           btn.classList.toggle("is-active", active);
           btn.setAttribute("aria-pressed", active ? "true" : "false");
         });
+        refreshWarriorTransformPreview();
+      }
+
+      /* ======================================================================
+         PRÉVIA AO VIVO DO GUERREIRO RPG + ENQUADRAMENTO FACIAL 1:1 EM CANVAS
+         ====================================================================== */
+      let cropRawImgEl = null;
+      let cropCommitTimer = null;
+
+      function drawWarriorCropCanvasImmediate() {
+        if (!els.warriorCropCanvas || !cropRawImgEl) return;
+        const cv = els.warriorCropCanvas;
+        const ctx = cv.getContext("2d");
+        const outS = cv.width;
+        const srcW = cropRawImgEl.naturalWidth || cropRawImgEl.width;
+        const srcH = cropRawImgEl.naturalHeight || cropRawImgEl.height;
+        if (!srcW || !srcH) return;
+
+        const zoom = Math.max(1, Math.min(2.2, Number(state.cropZoom) || 1));
+        const minSide = Math.min(srcW, srcH);
+        const cropSide = minSide / zoom;
+        const maxShiftX = Math.max(0, (srcW - cropSide) / 2);
+        const maxShiftY = Math.max(0, (srcH - cropSide) / 2);
+        const cx = srcW / 2 + state.cropPanX * maxShiftX;
+        const cy = srcH / 2 + state.cropPanY * maxShiftY;
+        const sx = Math.max(0, Math.min(srcW - cropSide, cx - cropSide / 2));
+        const sy = Math.max(0, Math.min(srcH - cropSide, cy - cropSide / 2));
+
+        ctx.fillStyle = "#14110e";
+        ctx.fillRect(0, 0, outS, outS);
+        ctx.drawImage(cropRawImgEl, sx, sy, cropSide, cropSide, 0, 0, outS, outS);
+
+        // Guia sutil de enquadramento do rostinho
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(outS / 2, outS / 2, outS * 0.39, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      function scheduleCroppedPhotoCommit() {
+        clearTimeout(cropCommitTimer);
+        cropCommitTimer = setTimeout(async function () {
+          if (!state.rawFirstPhotoDataUrl || !state.compressedPhotos.length) return;
+          try {
+            const perLimit = state.compressedPhotos.length === 1 ? 390000 : 275000;
+            const cropped = await Live.cropSquarePetPhotoDataUrl(
+              state.rawFirstPhotoDataUrl,
+              state.cropZoom,
+              state.cropPanX,
+              state.cropPanY,
+              perLimit
+            );
+            cropped.mediaType = "photo";
+            state.compressedPhotos[0] = cropped;
+            state.compressedPhoto = cropped;
+            if (state.activePreviewPhotoIdx === 0) {
+              els.previewBlurImg.src = cropped.dataUrl;
+              els.previewMainImg.src = cropped.dataUrl;
+            }
+            els.warriorPreviewCrest.src = cropped.dataUrl;
+            renderThreePhotoSlots();
+            refreshWarriorTransformPreview();
+          } catch (e) {}
+        }, 180);
+      }
+
+      async function refreshWarriorTransformPreview() {
+        if (!els.warriorTransformBox) return;
+        const hasPhoto = state.mediaMode === "photos" && state.compressedPhotos.length > 0;
+        const showWarrior = hasPhoto && (state.purposeMode === "duplo" || state.purposeMode === "duelo");
+        els.warriorTransformBox.hidden = !showWarrior;
+        if (!showWarrior) return;
+
+        const firstPhoto = state.compressedPhotos[0] && state.compressedPhotos[0].dataUrl;
+        const pName = (els.petNameInput && els.petNameInput.value.trim()) || "Seu Guerreiro Pet";
+        const breedVal = (els.fighterBreedSelect && els.fighterBreedSelect.value) || "Shih Tzu";
+        els.warriorPreviewName.textContent = "⚔️ " + pName + " (" + breedVal.split("•")[0].trim() + ")";
+        els.warriorPreviewMoves.textContent = "⚡ " + state.selectedFighterSkills.join("  •  ");
+        if (firstPhoto) {
+          els.warriorPreviewCrest.src = firstPhoto;
+        }
+        els.warriorPreviewGear.innerHTML = Live.buildWarriorGearSvg(Live.getFighterEvolutionTier(0));
+
+        try {
+          const sp = await Live.resolvePetFighterSpriteAsync(
+            { petName: pName, fighterBreed: breedVal, photoData: firstPhoto },
+            "assets/fighters/"
+          );
+          els.warriorPreviewSprite.src = sp;
+        } catch (e) {}
+      }
+
+      if (els.petNameInput) {
+        els.petNameInput.addEventListener("input", refreshWarriorTransformPreview);
+      }
+      if (els.fighterBreedSelect) {
+        els.fighterBreedSelect.addEventListener("change", refreshWarriorTransformPreview);
+      }
+      if (els.warriorZoomInput) {
+        els.warriorZoomInput.addEventListener("input", function () {
+          state.cropZoom = Number(els.warriorZoomInput.value) || 1;
+          drawWarriorCropCanvasImmediate();
+          scheduleCroppedPhotoCommit();
+        });
+      }
+      if (els.warriorCropResetBtn) {
+        els.warriorCropResetBtn.addEventListener("click", function () {
+          state.cropZoom = 1;
+          state.cropPanX = 0;
+          state.cropPanY = 0;
+          els.warriorZoomInput.value = "1";
+          drawWarriorCropCanvasImmediate();
+          scheduleCroppedPhotoCommit();
+        });
+      }
+      if (els.warriorCropWrap) {
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        els.warriorCropWrap.addEventListener("pointerdown", function (ev) {
+          dragging = true;
+          lastX = ev.clientX;
+          lastY = ev.clientY;
+          try { els.warriorCropWrap.setPointerCapture(ev.pointerId); } catch (e) {}
+        });
+        els.warriorCropWrap.addEventListener("pointermove", function (ev) {
+          if (!dragging) return;
+          const dx = ev.clientX - lastX;
+          const dy = ev.clientY - lastY;
+          lastX = ev.clientX;
+          lastY = ev.clientY;
+          state.cropPanX = Math.max(-1, Math.min(1, state.cropPanX - dx / 75));
+          state.cropPanY = Math.max(-1, Math.min(1, state.cropPanY - dy / 75));
+          drawWarriorCropCanvasImmediate();
+        });
+        const finishDrag = function () {
+          if (!dragging) return;
+          dragging = false;
+          scheduleCroppedPhotoCommit();
+        };
+        els.warriorCropWrap.addEventListener("pointerup", finishDrag);
+        els.warriorCropWrap.addEventListener("pointercancel", finishDrag);
       }
 
       els.fighterSkillsGrid.addEventListener("click", function (ev) {
@@ -1635,6 +1879,7 @@
 
         syncTutorGateAndProfileUI();
         renderThreePhotoSlots();
+        refreshWarriorTransformPreview();
         syncSubmitAvailability();
       }
 
@@ -1682,6 +1927,16 @@
           state.selectedPhotoFiles = cleanFiles;
           state.compressedPhotos = results;
           state.compressedPhoto = results[0];
+          state.rawFirstPhotoDataUrl = results[0].dataUrl;
+          state.cropZoom = 1;
+          state.cropPanX = 0;
+          state.cropPanY = 0;
+          if (els.warriorZoomInput) els.warriorZoomInput.value = "1";
+          cropRawImgEl = new Image();
+          cropRawImgEl.onload = function () {
+            drawWarriorCropCanvasImmediate();
+          };
+          cropRawImgEl.src = state.rawFirstPhotoDataUrl;
           state.activePreviewPhotoIdx = 0;
 
           const isDuelNow = state.purposeMode === "duelo";
@@ -1705,6 +1960,7 @@
             : "✓ 1ª foto pronta (" + totalKB + " KB) — toque em + 2ª Foto ou + 3ª Foto acima se quiser!";
 
           els.photoPreviewBox.hidden = false;
+          refreshWarriorTransformPreview();
         } catch (err) {
           renderThreePhotoSlots();
           showError(err.message || "Não foi possível processar as fotos selecionadas.");
@@ -1749,6 +2005,7 @@
             "🎬 Vídeo pronto (" + vPrep.rawDurationSec + "s • " + vPrep.sizeMB + " MB" + trimNote + ")";
           els.videoDropzone.hidden = true;
           els.photoPreviewBox.hidden = false;
+          refreshWarriorTransformPreview();
         } catch (err) {
           state.compressedPhoto = null;
           els.videoInput.value = "";
@@ -2072,7 +2329,8 @@
         title: document.getElementById("liveVoteTitle"),
         btns: document.getElementById("liveVoteBtns"),
         status: document.getElementById("liveVoteStatus"),
-        votedByRound: {}
+        votedByRound: {},
+        cooldownUntilByRound: {}
       };
 
       async function pollMobileInteractiveBanner() {
@@ -2092,32 +2350,43 @@
           const remSec = Math.max(1, Math.ceil(((r.endsAtMs || 0) - nowServer) / 1000));
           voteUi.timer.textContent = "⏱️ " + remSec + "s";
           const myChoice = voteUi.votedByRound[r.roundId] || "";
+          const cdRemSec = Math.max(0, Math.ceil(((voteUi.cooldownUntilByRound[r.roundId] || 0) - Date.now()) / 1000));
+          const isCoolingDown = cdRemSec > 0;
 
           if (r.mode === "duel" && r.pet1 && r.pet2) {
-            voteUi.kicker.textContent = r.themeTitle || "⚔️ Duelo de Fofuras ao Vivo!";
-            voteUi.title.textContent = "Quem ganha seu voto agora no telão?";
+            voteUi.kicker.textContent = (r.themeTitle || "⚔️ Duelo ao Vivo") + " • CONTROLE ARCADE 2X!";
+            voteUi.title.textContent = isCoolingDown
+              ? "⚡ Recarregando Poder Especial (" + cdRemSec + "s)..."
+              : "Dispare Golpe Crítico 2x ou Escudo direto na tela da Live:";
             voteUi.btns.className = "live-vote-btns";
             voteUi.btns.innerHTML = "";
             [
-              { key: "1", label: "1️⃣ " + r.pet1.petName },
-              { key: "2", label: "2️⃣ " + r.pet2.petName }
+              { key: "1", label: "💥 2X EM " + r.pet1.petName.toUpperCase() },
+              { key: "2", label: "💥 2X EM " + r.pet2.petName.toUpperCase() }
             ].forEach(function (opt) {
               const b = document.createElement("button");
               b.type = "button";
-              b.className = "live-vote-btn" + (myChoice === opt.key ? " is-voted" : "");
-              b.disabled = Boolean(myChoice);
+              b.className = "live-vote-btn" + (myChoice === opt.key && isCoolingDown ? " is-voted" : "");
+              b.disabled = isCoolingDown;
               const count = Number((r.votes && r.votes[opt.key]) || 0);
-              b.textContent = opt.label + (myChoice ? " (" + count + ")" : "");
+              b.textContent = isCoolingDown
+                ? opt.label + " (" + count + ") • " + cdRemSec + "s"
+                : opt.label + " (" + count + ")";
               b.addEventListener("click", async function () {
                 b.disabled = true;
                 try {
-                  await Live.castInteractiveVote({
+                  const res = await Live.castInteractiveVote({
                     roundId: r.roundId,
                     choice: opt.key,
-                    voterName: els.tutorCityInput.value.trim().split("•")[0].trim()
+                    powerKind: "crit2x",
+                    voterName:
+                      (state.tutorUser && String(state.tutorUser.displayName || "").split(" ")[0]) ||
+                      els.tutorCityInput.value.trim().split("•")[0].trim()
                   });
+                  const cdSec = Number((res && res.cooldownSec) || 15);
                   voteUi.votedByRound[r.roundId] = opt.key;
-                  voteUi.status.textContent = "🐾 Voto computado na tela da Live!";
+                  voteUi.cooldownUntilByRound[r.roundId] = Date.now() + cdSec * 1000;
+                  voteUi.status.textContent = "💥 GOLPE CRÍTICO 2X enviado para o telão! Recarga: " + cdSec + "s.";
                   voteUi.status.hidden = false;
                   pollMobileInteractiveBanner();
                 } catch (err) {
@@ -2127,6 +2396,45 @@
               });
               voteUi.btns.appendChild(b);
             });
+
+            // Botões extras de Escudo (15s recarga compartilhada)
+            const shieldRow = document.createElement("div");
+            shieldRow.className = "live-vote-shield-row";
+            shieldRow.style.gridColumn = "1 / -1";
+            [
+              { key: "1", label: "🛡️ Escudo " + r.pet1.petName },
+              { key: "2", label: "🛡️ Escudo " + r.pet2.petName }
+            ].forEach(function (sh) {
+              const sb = document.createElement("button");
+              sb.type = "button";
+              sb.className = "live-vote-shield-btn";
+              sb.disabled = isCoolingDown;
+              sb.textContent = isCoolingDown ? sh.label + " (" + cdRemSec + "s)" : sh.label;
+              sb.addEventListener("click", async function () {
+                sb.disabled = true;
+                try {
+                  const res = await Live.castInteractiveVote({
+                    roundId: r.roundId,
+                    choice: sh.key,
+                    powerKind: "shield",
+                    voterName:
+                      (state.tutorUser && String(state.tutorUser.displayName || "").split(" ")[0]) ||
+                      els.tutorCityInput.value.trim().split("•")[0].trim()
+                  });
+                  const cdSec = Number((res && res.cooldownSec) || 15);
+                  voteUi.votedByRound[r.roundId] = sh.key;
+                  voteUi.cooldownUntilByRound[r.roundId] = Date.now() + cdSec * 1000;
+                  voteUi.status.textContent = "🛡️ ESCUDO ATIVADO na tela da Live! Recarga: " + cdSec + "s.";
+                  voteUi.status.hidden = false;
+                  pollMobileInteractiveBanner();
+                } catch (err) {
+                  voteUi.status.textContent = err.message || "Rodada encerrada.";
+                  voteUi.status.hidden = false;
+                }
+              });
+              shieldRow.appendChild(sb);
+            });
+            voteUi.btns.appendChild(shieldRow);
           } else if (r.mode === "quiz" && r.options) {
             voteUi.kicker.textContent = "🧠 Quiz Pet ao Vivo no Telão!";
             voteUi.title.textContent = r.question || "Qual a resposta certa?";
@@ -2167,7 +2475,7 @@
       }
 
       pollMobileInteractiveBanner();
-      setInterval(pollMobileInteractiveBanner, 3500);
+      setInterval(pollMobileInteractiveBanner, 1500);
     })();
   </script>
 </body>

@@ -886,6 +886,7 @@ function loadGameState(string $rawDir): array {
     $default = [
         'round' => null,
         'leaderboard' => [],
+        'currentKing' => null,
         'updatedAtMs' => (int)round(microtime(true) * 1000),
     ];
     if (!is_file($file)) {
@@ -915,12 +916,14 @@ function publicGamePayload(array $state): array {
     if ($round !== null) {
         unset($round['voterHashes']);
     }
-    $board = array_values(array_slice($state['leaderboard'] ?? [], 0, 10));
+    $board = array_values(array_slice($state['leaderboard'] ?? [], 0, 50));
+    $king = is_array($state['currentKing'] ?? null) ? $state['currentKing'] : null;
     return [
         'ok' => true,
         'serverNowMs' => (int)round(microtime(true) * 1000),
         'round' => $round,
         'leaderboard' => $board,
+        'currentKing' => $king,
     ];
 }
 
@@ -1051,34 +1054,62 @@ if ($action === 'cast_vote') {
     $idToken = getBearerToken();
     $isAdminChatBridge = $idToken !== '' && verifyFirebaseAdminToken($idToken) !== null;
     $chatAuthorId = trim((string)($body['chatAuthorId'] ?? ''));
+    $rawPowerKind = strtolower(trim((string)($body['powerKind'] ?? '')));
     $voterLabel = '';
+    $startedAtMs = (int)($round['startedAtMs'] ?? $nowMs);
+    $cooldownSec = 15;
+    $voteWeight = 1;
+    $powerKind = 'chat';
 
     if ($isAdminChatBridge && $chatAuthorId !== '') {
-        $voterHash = substr(hash('sha256', 'yt:' . $chatAuthorId . ':' . $round['roundId']), 0, 24);
+        // Chat do YouTube: Ataque Rápido 1x com janela anti-spam de 5s para permitir torcida contínua durante o round
+        $chatSlot = $mode === 'duel' ? (int)floor(max(0, $nowMs - $startedAtMs) / 5000) : 0;
+        $voterHash = substr(hash('sha256', 'yt:' . $chatAuthorId . ':' . $round['roundId'] . ':' . $chatSlot), 0, 24);
         $voterLabel = mb_substr(trim((string)($body['chatAuthorName'] ?? 'Chat YouTube')), 0, 26);
+        $cooldownSec = 5;
+        $voteWeight = 1;
+        $powerKind = 'chat';
     } else {
+        // Controle Arcade Mobile / Portal: Golpe Crítico 2x ou Escudo com recarga de 15s!
         $deviceToken = substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($body['deviceToken'] ?? '')), 0, 36);
         $ipHash = getClientIpHash();
-        $voterHash = substr(hash('sha256', 'web:' . $ipHash . ':' . $deviceToken . ':' . $round['roundId']), 0, 24);
+        $webSlot = $mode === 'duel' ? (int)floor(max(0, $nowMs - $startedAtMs) / 15000) : 0;
+        $voterHash = substr(hash('sha256', 'web:' . $ipHash . ':' . $deviceToken . ':' . $round['roundId'] . ':' . $webSlot), 0, 24);
         $rawNick = mb_substr(trim((string)($body['voterName'] ?? '')), 0, 22);
-        $voterLabel = $rawNick !== '' ? $rawNick : 'Voto pelo Celular';
+        $voterLabel = $rawNick !== '' ? $rawNick : 'Arcade Site';
+        $cooldownSec = 15;
+        if ($mode === 'duel') {
+            if ($rawPowerKind === 'shield') {
+                $powerKind = 'shield';
+                $voteWeight = 1;
+            } else {
+                $powerKind = 'crit2x';
+                $voteWeight = 2;
+            }
+        }
     }
 
     $hashes = is_array($round['voterHashes'] ?? null) ? $round['voterHashes'] : [];
     if (in_array($voterHash, $hashes, true)) {
-        respondJson(200, array_merge(publicGamePayload($state), ['alreadyVoted' => true]));
+        respondJson(200, array_merge(publicGamePayload($state), ['alreadyVoted' => true, 'cooldownSec' => $cooldownSec]));
     }
     $hashes[] = $voterHash;
-    if (count($hashes) > 600) {
-        $hashes = array_slice($hashes, -600);
+    if (count($hashes) > 800) {
+        $hashes = array_slice($hashes, -800);
     }
     $round['voterHashes'] = $hashes;
-    $round['votes'][$choice] = (int)($round['votes'][$choice] ?? 0) + 1;
+    $round['votes'][$choice] = (int)($round['votes'][$choice] ?? 0) + $voteWeight;
 
     $recent = is_array($round['recentVoters'] ?? null) ? $round['recentVoters'] : [];
-    $recent[] = ['name' => $voterLabel, 'choice' => $choice];
-    if (count($recent) > 6) {
-        $recent = array_slice($recent, -6);
+    $recent[] = [
+        'name' => $voterLabel,
+        'choice' => $choice,
+        'kind' => $powerKind,
+        'weight' => $voteWeight,
+        'ts' => $nowMs,
+    ];
+    if (count($recent) > 10) {
+        $recent = array_slice($recent, -10);
     }
     $round['recentVoters'] = $recent;
 
@@ -1099,7 +1130,7 @@ if ($action === 'cast_vote') {
                 }
             }
             if ($foundIdx >= 0) {
-                $board[$foundIdx]['votes'] = (int)($board[$foundIdx]['votes'] ?? 0) + 1;
+                $board[$foundIdx]['votes'] = (int)($board[$foundIdx]['votes'] ?? 0) + $voteWeight;
                 $board[$foundIdx]['petName'] = (string)($chosenPet['petName'] ?? $board[$foundIdx]['petName']);
                 if (!empty($chosenPet['tutorCity'])) {
                     $board[$foundIdx]['tutorCity'] = (string)$chosenPet['tutorCity'];
@@ -1110,7 +1141,7 @@ if ($action === 'cast_vote') {
                     'petName' => (string)($chosenPet['petName'] ?? 'Pet'),
                     'tutorCity' => (string)($chosenPet['tutorCity'] ?? ''),
                     'wins' => 0,
-                    'votes' => 1,
+                    'votes' => $voteWeight,
                 ];
             }
             usort($board, static function (array $a, array $b): int {
@@ -1120,13 +1151,18 @@ if ($action === 'cast_vote') {
                 }
                 return ((int)($b['votes'] ?? 0)) <=> ((int)($a['votes'] ?? 0));
             });
-            $state['leaderboard'] = array_slice($board, 0, 30);
+            $state['leaderboard'] = array_slice($board, 0, 50);
         }
     }
 
     $state['round'] = $round;
     saveGameState($rawDir, $state);
-    respondJson(200, array_merge(publicGamePayload($state), ['votedChoice' => $choice]));
+    respondJson(200, array_merge(publicGamePayload($state), [
+        'votedChoice' => $choice,
+        'powerKind' => $powerKind,
+        'powerWeight' => $voteWeight,
+        'cooldownSec' => $cooldownSec,
+    ]));
 }
 
 if ($action === 'finish_round') {
@@ -1171,6 +1207,21 @@ if ($action === 'finish_round') {
                 }
             }
 
+            // Atualiza Cinturão "Rei da Arena" (sequência invicta atual)
+            if (count($winners) === 1 && is_array($winners[0]) && !empty($winners[0]['id'])) {
+                $soleWinner = $winners[0];
+                $prevKing = is_array($state['currentKing'] ?? null) ? $state['currentKing'] : null;
+                $nextStreak = ($prevKing && ($prevKing['petId'] ?? '') === $soleWinner['id'])
+                    ? ((int)($prevKing['streak'] ?? 1) + 1)
+                    : 1;
+                $state['currentKing'] = [
+                    'petId' => (string)$soleWinner['id'],
+                    'petName' => (string)($soleWinner['petName'] ?? 'Campeão'),
+                    'tutorCity' => (string)($soleWinner['tutorCity'] ?? ''),
+                    'streak' => $nextStreak,
+                ];
+            }
+
             $board = is_array($state['leaderboard'] ?? null) ? $state['leaderboard'] : [];
             foreach ($winners as $wPet) {
                 if (!is_array($wPet) || empty($wPet['id'])) {
@@ -1183,9 +1234,13 @@ if ($action === 'finish_round') {
                         break;
                     }
                 }
+                $curStreakForWinner = (is_array($state['currentKing'] ?? null) && ($state['currentKing']['petId'] ?? '') === $wPet['id'])
+                    ? (int)($state['currentKing']['streak'] ?? 1)
+                    : 1;
                 if ($foundIdx >= 0) {
                     $board[$foundIdx]['wins'] = (int)($board[$foundIdx]['wins'] ?? 0) + 1;
                     $board[$foundIdx]['petName'] = (string)($wPet['petName'] ?? $board[$foundIdx]['petName']);
+                    $board[$foundIdx]['bestStreak'] = max((int)($board[$foundIdx]['bestStreak'] ?? 0), $curStreakForWinner);
                 } else {
                     $board[] = [
                         'petId' => (string)$wPet['id'],
@@ -1193,6 +1248,7 @@ if ($action === 'finish_round') {
                         'tutorCity' => (string)($wPet['tutorCity'] ?? ''),
                         'wins' => 1,
                         'votes' => $round['winnerSlot'] === '1' ? $v1 : $v2,
+                        'bestStreak' => $curStreakForWinner,
                     ];
                 }
             }
@@ -1203,7 +1259,7 @@ if ($action === 'finish_round') {
                 }
                 return ((int)($b['votes'] ?? 0)) <=> ((int)($a['votes'] ?? 0));
             });
-            $state['leaderboard'] = array_slice($board, 0, 30);
+            $state['leaderboard'] = array_slice($board, 0, 50);
         }
         $state['round'] = $round;
         saveGameState($rawDir, $state);
@@ -1222,6 +1278,7 @@ if ($action === 'reset_leaderboard') {
     }
     $state = loadGameState($rawDir);
     $state['leaderboard'] = [];
+    $state['currentKing'] = null;
     if (is_array($state['round'] ?? null)) {
         $state['round']['finished'] = true;
     }
